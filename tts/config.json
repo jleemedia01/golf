@@ -3,5 +3,5 @@
  "model": "ssfm-v30",
  "language": "kor",
  "tempo": 1.0,
- "note": "voice_id를 비워 두면 목소리 목록(voices.json)만 받아 온다"
+ "note": "voice_id를 비워 두면 목소리 목록(voices.json)만 받아 온다."
 }
