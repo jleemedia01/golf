@@ -311,14 +311,23 @@ function pickVoice(){if(!VO.length)loadVO();const chosen=VO.find(v=>v.name===S.v
 const PAR={3:'쓰리',4:'포',5:'파이브'};const SKN={1:'일',2:'이',3:'삼',4:'사',5:'오',6:'육',7:'칠',8:'팔',9:'구'};const pron=t=>t.replace(/파\s?([345])(?!\d)/g,(m,n)=>'파 '+PAR[n]).replace(/(^|[^\d])([1-9]|1[0-8])번/g,(m,a,n)=>a+(n.length>1?'십'+(SKN[n[1]]||''):SKN[n])+'번').replace(/(\d)퍼트/g,(m,n)=>({3:'쓰리',4:'포',5:'파이브'}[n]||n)+' 퍼트');
 function say(t){try{const u=new SpeechSynthesisUtterance(pron(t||sayText()));u.lang='ko-KR';u.rate=S.rate||1;u.pitch=1.05;const v=pickVoice();if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){gmsg('이 브라우저는 음성 안내를 지원하지 않아요.')}}
 
-const VOS=[['hyelee','혜리'],['heesu','희수']];let CLIPS={};const AE=new Audio();AE.preload='auto';
-VOS.forEach(([k])=>fetch(`audio/${k}/manifest.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ids)CLIPS[k]=new Set(j.ids)}).catch(()=>{}));
-let aUnl=false;document.addEventListener('click',()=>{if(aUnl)return;aUnl=true;try{AE.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';AE.play().catch(()=>{})}catch(_){}},true);
-let seqTok=0;
+const VOS=[['hyelee','혜리'],['heesu','희수']];let CLIPS={};
+const AB=(()=>{let p=location.pathname;if(!p.endsWith('/')&&!/\.[a-z0-9]+$/i.test(p))p+='/';return p.replace(/[^/]*$/,'')})();
+VOS.forEach(([k])=>fetch(`${AB}audio/${k}/manifest.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ids)CLIPS[k]=new Set(j.ids)}).catch(()=>{}));
+function ac(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume().catch(()=>{})}catch(_){}return AC}
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}
+let aUnl=false;const unlock=()=>{const c=ac();if(!c)return;try{const b=c.createBuffer(1,1,22050),src=c.createBufferSource();src.buffer=b;src.connect(c.destination);src.start(0)}catch(_){}aUnl=true};
+['touchend','click'].forEach(ev=>document.addEventListener(ev,unlock,true));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC)AC.resume().catch(()=>{})});
+const BUF=new Map();
+function clip(vo,id){const key=vo+'/'+id;if(!BUF.has(key))BUF.set(key,fetch(`${AB}audio/${vo}/${id}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((res,rej)=>ac().decodeAudioData(a,res,rej))).catch(e=>{BUF.delete(key);throw e}));return BUF.get(key)}
+let seqTok=0,curSrc=null;
 function speak(ids,fallback,vo){vo=vo||S.vo||'hyelee';ids=(ids||[]).filter(Boolean);try{speechSynthesis.cancel()}catch(_){}
-const tok=++seqTok;const C=CLIPS[vo];const ok=C&&ids.length&&ids.every(i=>C.has(i));if(!ok){say(fallback);return}
-let n=0;const next=()=>{if(tok!==seqTok||n>=ids.length)return;AE.onended=next;AE.src=`audio/${vo}/${ids[n++]}.mp3`;AE.playbackRate=S.rate||1;AE.play().catch(()=>{if(tok===seqTok)say(fallback)})};next()}
-function stopSpeak(){seqTok++;try{AE.pause()}catch(_){}try{speechSynthesis.cancel()}catch(_){}}
+if(curSrc){curSrc.forEach(x=>{try{x.stop()}catch(_){}});curSrc=null}
+const tok=++seqTok;const C=CLIPS[vo];if(vo==='tts'||!C||!ids.length||!ids.every(i=>C.has(i))||!ac()){say(fallback);return}
+Promise.all(ids.map(i=>clip(vo,i))).then(bufs=>{if(tok!==seqTok)return;const c=ac();let t=c.currentTime+0.05;const rate=S.rate||1;
+bufs.forEach(b=>{const src=c.createBufferSource();src.buffer=b;src.playbackRate.value=rate;src.connect(c.destination);src.start(t);t+=b.duration/rate+0.12;curSrc=curSrc||[];curSrc.push(src)})}).catch(()=>{if(tok===seqTok)say(fallback)})}
+function stopSpeak(){seqTok++;if(curSrc){curSrc.forEach(x=>{try{x.stop()}catch(_){}});curSrc=null}try{speechSynthesis.cancel()}catch(_){}}
 const r5=m=>Math.min(300,Math.max(5,Math.round(m/5)*5)),r10=m=>Math.min(300,Math.max(10,Math.round(m/10)*10));
 function clubId(rem,eff){const cl=playerClubs();if(rem<=3)return'c_putt';if(eff>cl[0])return'c_wood';if(eff<cl[cl.length-1]*0.7)return'c_appr';let k=cl.length-1;for(let j=cl.length-1;j>=0;j--){if(cl[j]>=eff){k=j;break}}return'c_'+k}
 function guideIds(){const i=S.cur,gd=gpsDist(),shots=S.shots[i]||[],rem=gd!=null?gd:Math.max(0,hole(i).m-shots.reduce((a,b)=>a+b,0)+pinOff()),eff=adj(rem);return[rem>3?'d_'+r5(eff):null,clubId(rem,eff),'g_'+(i%9+1)]}
@@ -380,7 +389,7 @@ ov.querySelector('.who').textContent=x.p.n;ov.querySelector('.msg').textContent=
 ov.hidden=false;sound(x);if(S.sound)setTimeout(()=>{if(!ov.hidden)speak(x.ids,`${x.p.n}, ${x.lbl.replace('+','플러스 ')}! ${x.msg} ${x.ex.join(' ')}`.replace(/…/g,', '),x.p.vo||'hyelee')},x.bad?1300:800);$('nx').focus()}
 
 let AC=null;
-function sound(x){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t0=AC.currentTime;
+function sound(x){if(!S.sound)return;try{ac();const t0=AC.currentTime;
 const seq=x.good?[523,659,784,1047,1319]:x.k==='par'?[587,880]:x.bad?[392,370,349,262]:[440,392];
 seq.forEach((f,j)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=x.bad?'sawtooth':'triangle';o.frequency.value=f;const s=t0+j*(x.bad?.28:.12),dur=x.bad&&j===seq.length-1?.7:.22;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(x.bad?.08:.15,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+dur);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+dur+.05)})}catch(e){}}
 
