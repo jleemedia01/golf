@@ -122,6 +122,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border
     <div class="mute" id="gLbl">GPS 꺼짐</div>
     <div class="big" id="gBig">GPS</div>
     <div class="mute" id="gSub">GPS를 켜면 내 위치에서 그린까지 실시간 거리가 나와요.</div>
+    <div class="lab" style="margin-top:10px">오늘 핀 위치 (카트·안내판 확인)</div><div class="seg" id="pinSeg"></div>
     <div id="map" hidden></div>
     <div class="gbtns">
       <button class="btn" id="gOn">GPS 켜기</button>
@@ -250,7 +251,7 @@ function playerClubs(){const p=S.players[sel]||S.players[0];return p&&p.cl?p.cl:
 function recClub(rem,eff){const cl=playerClubs();if(rem<=3)return'그린 도착! 퍼터 꺼내세요';if(eff>cl[0])return'드라이버보다 멀어요 · 우드로 끊어가기';if(eff<cl[cl.length-1]*0.7)return`${CLUBS[CLUBS.length-1][0]} 어프로치 · 굴리기도 OK`;let k=cl.length-1;for(let j=cl.length-1;j>=0;j--){if(cl[j]>=eff){k=j;break}}return`${CLUBS[k][0]} (${cl[k]}m)`}
 const adj=m=>Math.round(m*(1+slope*0.08+wind*0.1));
 function renderDist(){const i=S.cur,h=hole(i),cl=playerClubs(),shots=S.shots[i]||[];
-const gone=shots.reduce((a,b)=>a+b,0),gd=gpsDist(),rem=gd!=null?gd:Math.max(0,h.m-gone),eff=adj(rem),rec=recClub(rem,eff);
+const gone=shots.reduce((a,b)=>a+b,0),gd=gpsDist(),rem=gd!=null?gd:Math.max(0,h.m-gone+pinOff()),eff=adj(rem),rec=recClub(rem,eff);
 updGPS();
 $('distDyn').innerHTML=`<div class="card"><div class="mute">${i+1}번 홀 · 티에서 그린까지 ${h.m}m</div><div class="big">${rem}<small> m 남음</small></div><div class="mute">${Math.round(rem*1.0936)}y · ${gd!=null?'GPS 기준':'친 거리 '+gone+'m 뺀 값'}</div>
 <div class="lab">경사</div><div class="seg">${[['내리막',-1],['평지',0],['오르막',1]].map(([t,x])=>`<button data-sl="${x}" class="${slope===x?'on':''}">${t}</button>`).join('')}</div>
@@ -267,7 +268,9 @@ ${shots.length?'<button class="btn ghost" id="clrS">이 홀 샷 초기화</butto
 const hav=(a,b)=>{const R=6371000,r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return Math.round(2*R*Math.asin(Math.sqrt(x)))};
 let me=null,acc=null,watch=null,map=null,meM=null,grM=null,ln=null,tapM=null,setMode=false,shotFrom=null,fitFor=-1,mapLoading=false;
 const green=()=>(S.greens||{})[S.cur%9]||null;
-function gpsDist(){const g=green();return me&&g?hav(me,g):null}
+const PINM=8,pinOf=()=>((S.pins||{})[S.cur%9]||0),pinOff=()=>pinOf()*PINM,PINT=['앞핀','중핀','뒷핀'];
+function gpsCenter(){const g=green();return me&&g?hav(me,g):null}
+function gpsDist(){const c=gpsCenter();return c==null?null:Math.max(0,c+pinOff())}
 const gmsg=t=>{$('gMsg').textContent=t};
 function ensureMap(cb){if(map){cb();return}if(mapLoading)return;mapLoading=true;
 const css=document.createElement('link');css.rel='stylesheet';css.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(css);
@@ -277,11 +280,11 @@ L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/
 map.on('click',onTap);mapLoading=false;cb()};sc.onerror=()=>{mapLoading=false;gmsg('지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.')};document.head.appendChild(sc)}
 const pin=col=>L.divIcon({className:'',html:`<div class="gpin" style="background:${col}"></div>`,iconSize:[18,18],iconAnchor:[9,9]});
 function updGPS(){const g=green(),d=gpsDist();
-$('gLbl').textContent=watch==null?'GPS 꺼짐':me?`${S.cur+1}번 홀 · 그린 중앙까지`:'GPS 신호 찾는 중…';
-if(d!=null){$('gBig').innerHTML=`${d}<small> m</small>`;$('gSub').textContent=`${Math.round(d*1.0936)}y · 체감 ${adj(d)}m · 추천 ${recClub(d,adj(d))} · 정확도 ±${Math.round(acc||0)}m`}
+$('gLbl').textContent=watch==null?'GPS 꺼짐':me?`${S.cur+1}번 홀 · ${PINT[pinOf()+1]}까지`:'GPS 신호 찾는 중…';
+if(d!=null){$('gBig').innerHTML=`${d}<small> m</small>`;const c=gpsCenter();$('gSub').textContent=`앞 ${Math.max(0,c-PINM)} · 중앙 ${c} · 뒤 ${c+PINM}m · 체감 ${adj(d)}m · 추천 ${recClub(d,adj(d))} · 정확도 ±${Math.round(acc||0)}m`}
 else if(watch!=null&&me&&!g){$('gBig').innerHTML='그린?';$('gSub').textContent='이 홀 그린 위치를 아직 몰라요. 지도에서 그린을 찍거나, 그린에 섰을 때 "지금 위치 = 그린"을 누르세요.'}
 else if(watch==null){$('gBig').textContent='GPS';$('gSub').textContent='GPS를 켜면 내 위치에서 그린까지 실시간 거리가 나와요.'}
-$('gOn').textContent=watch==null?'GPS 켜기':'GPS 끄기';$('gSet').classList.toggle('act',setMode);
+$('pinSeg').innerHTML=PINT.map((t,k)=>`<button data-pin="${k-1}" class="${pinOf()===k-1?'on':''}">${t}</button>`).join('');$('gOn').textContent=watch==null?'GPS 켜기':'GPS 끄기';$('gSet').classList.toggle('act',setMode);
 $('gShot').textContent=shotFrom?'공 앞에서 누르기':'샷 거리 재기';
 if(!map)return;
 if(me){if(!meM)meM=L.circleMarker(me,{radius:9,color:'#fff',weight:3,fillColor:'#2f80ed',fillOpacity:1}).addTo(map);else meM.setLatLng(me)}
@@ -299,8 +302,8 @@ watch=navigator.geolocation.watchPosition(p=>{me=[p.coords.latitude,p.coords.lon
 
 let autoSay=false,lastSaid=null;
 const spk=t=>t.replace(/\s*\((\d+)m\)/,'').replace(/^(\d)번(?!우드)/,'$1번 아이언').replace('PW','피칭 웨지').replace('AW','어프로치 웨지').replace('SW','샌드 웨지').replace(/(\d+)m/g,'$1미터').replace(/·/g,',');
-function sayText(){const i=S.cur,h=hole(i),gd=gpsDist(),shots=S.shots[i]||[],rem=gd!=null?gd:Math.max(0,h.m-shots.reduce((a,b)=>a+b,0)),eff=adj(rem);
-let t=`${i+1}번 홀, 파 ${h.par}. `;t+=gd!=null?`그린 중앙까지 ${gd}미터. `:`남은 거리 약 ${rem}미터. `;if(eff!==rem)t+=`체감 거리 ${eff}미터. `;
+function sayText(){const i=S.cur,h=hole(i),gd=gpsDist(),shots=S.shots[i]||[],rem=gd!=null?gd:Math.max(0,h.m-shots.reduce((a,b)=>a+b,0)+pinOff()),eff=adj(rem);
+let t=`${i+1}번 홀, 파 ${h.par}. `;t+=gd!=null?`${PINT[pinOf()+1]}까지 ${gd}미터. `:`남은 거리 약 ${rem}미터. `;if(eff!==rem)t+=`체감 거리 ${eff}미터. `;
 t+=`추천 클럽은 ${spk(recClub(rem,eff))}. 공략법. ${h.plan.join('. ')}.`;return t}
 let VO=[];const loadVO=()=>{try{VO=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang))}catch(_){}};loadVO();try{speechSynthesis.onvoiceschanged=()=>{loadVO();if(tab==='players')renderPlayers()}}catch(_){}
 const qual=v=>(/premium|프리미엄/i.test(v.name)?3:/enhanced|향상|neural|natural|online/i.test(v.name)?2:/yuna|유나|google/i.test(v.name)?1:0);
@@ -318,7 +321,7 @@ let n=0;const next=()=>{if(tok!==seqTok||n>=ids.length)return;AE.onended=next;AE
 function stopSpeak(){seqTok++;try{AE.pause()}catch(_){}try{speechSynthesis.cancel()}catch(_){}}
 const r5=m=>Math.min(300,Math.max(5,Math.round(m/5)*5)),r10=m=>Math.min(300,Math.max(10,Math.round(m/10)*10));
 function clubId(rem,eff){const cl=playerClubs();if(rem<=3)return'c_putt';if(eff>cl[0])return'c_wood';if(eff<cl[cl.length-1]*0.7)return'c_appr';let k=cl.length-1;for(let j=cl.length-1;j>=0;j--){if(cl[j]>=eff){k=j;break}}return'c_'+k}
-function guideIds(){const i=S.cur,gd=gpsDist(),shots=S.shots[i]||[],rem=gd!=null?gd:Math.max(0,hole(i).m-shots.reduce((a,b)=>a+b,0)),eff=adj(rem);return[rem>3?'d_'+r5(eff):null,clubId(rem,eff),'g_'+(i%9+1)]}
+function guideIds(){const i=S.cur,gd=gpsDist(),shots=S.shots[i]||[],rem=gd!=null?gd:Math.max(0,hole(i).m-shots.reduce((a,b)=>a+b,0)+pinOff()),eff=adj(rem);return[rem>3?'d_'+r5(eff):null,clubId(rem,eff),'g_'+(i%9+1)]}
 let rt=0;function refreshNums(){const n=Date.now();if(n-rt<3000)return;rt=n;renderDist();const d=gpsDist();if(autoSay&&d!=null&&(lastSaid==null||Math.abs(lastSaid-d)>=25)){lastSaid=d;speak(guideIds(),sayText())}}
 const SHOTMSG=[[230,'괴물 장타! 오늘 공에 무슨 짓을 한 거예요?'],[200,'장타 폭발! 동반자들 조용해졌습니다'],[150,'시원하게 뻗었네요'],[80,'안정적인 한 방'],[0,'짧아도 앞으로 갔으면 된 겁니다']];
 
@@ -405,6 +408,7 @@ if(t.id==='rNew'){const c=Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz2345
 if(t.id==='rJoin'){const c=($('rCode').value||'').trim().toLowerCase();if(/^[a-z0-9]{6}$/.test(c))joinRoom(c,false);else $('rCode').focus();return}
 if(t.id==='rLeave'){leaveRoom();return}
 if(t.id==='rCopy'){const u=shareURL();navigator.clipboard.writeText('올림픽CC 같이 기록해요! '+u).then(()=>{t.textContent='복사했어요! 단톡방에 붙여넣기'},()=>{t.textContent=u});return}
+if(D.pin!==undefined){S.pins=S.pins||{};S.pins[S.cur%9]=+D.pin;pub({op:'pin',h:S.cur%9,v:+D.pin});save();renderDist();return}
 if(t.id==='gOn'){gpsToggle();return}
 if(t.id==='gSet'){setMode=!setMode;ensureMap(updGPS);gmsg(setMode?'지도에서 이 홀 그린 한가운데를 탭하세요.':'그린 지정을 취소했어요.');updGPS();return}
 if(t.id==='gHere'){if(!me){gmsg('먼저 GPS를 켜 주세요.');return}S.greens=S.greens||{};S.greens[S.cur%9]=me.slice();save();gmsg(`지금 위치를 ${S.cur%9+1}번 홀 그린으로 저장했어요.`);renderDist();return}
@@ -455,6 +459,7 @@ function pub(o,tries=0){if(!room)return;o.by=cid;fetch(TOP(room),{method:'POST',
 function applyOp(o,live){
 if(o.op==='player'){const x=S.players.find(p=>p.id===o.p.id);if(x){x.n=o.p.n;x.c=o.p.c;x.vo=o.p.vo}else if(S.players.length<4)S.players.push({id:o.p.id,n:o.p.n,c:o.p.c,vo:o.p.vo,cl:CLUBS.map(c=>c[1])})}
 else if(o.op==='del'){S.players=S.players.filter(p=>p.id!==o.id);delete S.scores[o.id]}
+else if(o.op==='pin'){S.pins=S.pins||{};S.pins[o.h]=o.v}
 else if(o.op==='holes'){S.holesN=o.n;if(S.cur>=S.holesN)S.cur=0}
 else if(o.op==='reset'){S.scores={};S.shots={};S.cur=0}
 else if(o.op==='score'){const a=(S.scores[o.id]=S.scores[o.id]||[]);while(a.length<S.holesN)a.push(null);a[o.i]={s:o.s,p:o.p};
