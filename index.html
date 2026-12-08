@@ -197,7 +197,7 @@ const KEY='occ-round-v1',HKEY='occ-hist-v1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const fresh=()=>({players:[],holesN:9,cur:0,scores:{},startedAt:Date.now(),updatedAt:0,sound:true,shots:{},greens:{}});
-let sheetMode=1,S=fresh(),HIST=[],tab='card',draft={},sel=0,slope=0,wind=0,editId=null,newChar=0;
+let sheetMode=1,S=fresh(),HIST=[],tab='card',draft={},sel=0,slope=0,wind=0,editId=null,newChar=0,newVo='hyelee';
 try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.players)S=Object.assign(fresh(),r);HIST=JSON.parse(localStorage.getItem(HKEY))||[]}catch(e){}
 
 const hole=i=>H[i%9];
@@ -308,13 +308,13 @@ function pickVoice(){if(!VO.length)loadVO();const chosen=VO.find(v=>v.name===S.v
 const PAR={3:'쓰리',4:'포',5:'파이브'};const pron=t=>t.replace(/파\s?([345])(?!\d)/g,(m,n)=>'파 '+PAR[n]);
 function say(t){try{const u=new SpeechSynthesisUtterance(pron(t||sayText()));u.lang='ko-KR';u.rate=S.rate||1;u.pitch=1.05;const v=pickVoice();if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){gmsg('이 브라우저는 음성 안내를 지원하지 않아요.')}}
 
-let CLIPS=null;const AE=new Audio();AE.preload='auto';
-fetch('audio/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ids)CLIPS=new Set(j.ids)}).catch(()=>{});
+const VOS=[['hyelee','혜리'],['heesu','희수']];let CLIPS={};const AE=new Audio();AE.preload='auto';
+VOS.forEach(([k])=>fetch(`audio/${k}/manifest.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ids)CLIPS[k]=new Set(j.ids)}).catch(()=>{}));
 let aUnl=false;document.addEventListener('click',()=>{if(aUnl)return;aUnl=true;try{AE.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';AE.play().catch(()=>{})}catch(_){}},true);
 let seqTok=0;
-function speak(ids,fallback){ids=(ids||[]).filter(Boolean);try{speechSynthesis.cancel()}catch(_){}
-const tok=++seqTok;const ok=CLIPS&&ids.length&&ids.every(i=>CLIPS.has(i));if(!ok){say(fallback);return}
-let n=0;const next=()=>{if(tok!==seqTok||n>=ids.length)return;AE.onended=next;AE.src='audio/'+ids[n++]+'.mp3';AE.playbackRate=S.rate||1;AE.play().catch(()=>{if(tok===seqTok)say(fallback)})};next()}
+function speak(ids,fallback,vo){vo=vo||S.vo||'hyelee';ids=(ids||[]).filter(Boolean);try{speechSynthesis.cancel()}catch(_){}
+const tok=++seqTok;const C=CLIPS[vo];const ok=C&&ids.length&&ids.every(i=>C.has(i));if(!ok){say(fallback);return}
+let n=0;const next=()=>{if(tok!==seqTok||n>=ids.length)return;AE.onended=next;AE.src=`audio/${vo}/${ids[n++]}.mp3`;AE.playbackRate=S.rate||1;AE.play().catch(()=>{if(tok===seqTok)say(fallback)})};next()}
 function stopSpeak(){seqTok++;try{AE.pause()}catch(_){}try{speechSynthesis.cancel()}catch(_){}}
 const r5=m=>Math.min(300,Math.max(5,Math.round(m/5)*5)),r10=m=>Math.min(300,Math.max(10,Math.round(m/10)*10));
 function clubId(rem,eff){const cl=playerClubs();if(rem<=3)return'c_putt';if(eff>cl[0])return'c_wood';if(eff<cl[cl.length-1]*0.7)return'c_appr';let k=cl.length-1;for(let j=cl.length-1;j>=0;j--){if(cl[j]>=eff){k=j;break}}return'c_'+k}
@@ -323,11 +323,12 @@ let rt=0;function refreshNums(){const n=Date.now();if(n-rt<3000)return;rt=n;rend
 const SHOTMSG=[[230,'괴물 장타! 오늘 공에 무슨 짓을 한 거예요?'],[200,'장타 폭발! 동반자들 조용해졌습니다'],[150,'시원하게 뻗었네요'],[80,'안정적인 한 방'],[0,'짧아도 앞으로 갔으면 된 겁니다']];
 
 function renderPlayers(){const ed=editId?S.players.find(p=>p.id===editId):null;
-$('v-players').innerHTML=roomCard()+`<div class="card"><h3 style="font-size:22px;margin-bottom:10px">오늘의 플레이어 (${S.players.length}/4)</h3><div class="plist">${S.players.map(p=>`<div class="pitem">${charSVG(p.c,'happy')}<div><b>${esc(p.n)}</b><span class="mute">${esc(charName(p.c))}</span></div><button class="btn ghost" data-ed="${p.id}">수정</button></div>`).join('')||'<p class="mute">아직 아무도 없어요.</p>'}</div></div>
+$('v-players').innerHTML=roomCard()+`<div class="card"><h3 style="font-size:22px;margin-bottom:10px">오늘의 플레이어 (${S.players.length}/4)</h3><div class="plist">${S.players.map(p=>`<div class="pitem">${charSVG(p.c,'happy')}<div><b>${esc(p.n)}</b><span class="mute">${esc(charName(p.c))} · ${(VOS.find(v=>v[0]===(p.vo||"hyelee"))||VOS[0])[1]} 목소리</span></div><button class="btn ghost" data-ed="${p.id}">수정</button></div>`).join('')||'<p class="mute">아직 아무도 없어요.</p>'}</div></div>
 ${S.players.length<4||ed?`<form class="card" id="pf"><h3 style="font-size:20px">${ed?'선수 수정':'선수 추가'}</h3><div class="chars">${CH.map((c,k)=>`<button type="button" data-ch="${k}" class="${newChar===k?'on':''}">${charSVG(k,'happy')}${c.k}</button>`).join('')}${(S.custom||[]).map(u=>`<button type="button" data-ch="${u.id}" class="${newChar===u.id?'on':''}">${charSVG(u.id,'happy')}${esc(u.k)}</button>`).join('')}</div>
 <div class="seg" style="margin-bottom:8px">${[['2x2 표정 시트',1],['사진 한 장',0]].map(([t,v])=>`<button type="button" data-sheet="${v}" class="${sheetMode==v?'on':''}">${t}</button>`).join('')}</div>
-<label class="btn ghost" style="display:flex;align-items:center;justify-content:center;margin-bottom:12px">내 이미지로 캐릭터 추가<input type="file" id="cup" accept="image/*" hidden></label><label for="nick" class="mute">닉네임</label><input id="nick" maxlength="10" placeholder="예: 장타왕" value="${ed?esc(ed.n):''}" required><div style="display:flex;gap:8px;margin-top:10px"><button class="btn o" style="flex:1">${ed?'저장':'추가'}</button>${ed?`<button type="button" class="btn ghost" id="delP">삭제</button><button type="button" class="btn ghost" id="cnP">취소</button>`:''}</div></form>`:''}
-<div class="card"><h3 style="font-size:20px;margin-bottom:8px">라운드 설정</h3><div class="seg">${[9,18].map(n=>`<button data-hn="${n}" class="${S.holesN===n?'on':''}">${n===9?'9홀':'18홀 (2바퀴)'}</button>`).join('')}</div><div class="lab">음성 목소리</div>${VO.length?`<select id="voSel" style="font:inherit;font-size:16px;width:100%;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px">${VO.slice().sort((a,b)=>qual(b)-qual(a)).map(v=>`<option ${pickVoice()&&pickVoice().name===v.name?'selected':''}>${esc(v.name)}</option>`).join('')}</select>`:'<p class="mute">한국어 목소리를 찾는 중이에요.</p>'}
+<label class="btn ghost" style="display:flex;align-items:center;justify-content:center;margin-bottom:12px">내 이미지로 캐릭터 추가<input type="file" id="cup" accept="image/*" hidden></label><div class="lab" style="margin-top:0">리액션 목소리</div><div class="seg" style="margin-bottom:10px">${VOS.map(([k,t])=>`<button type="button" data-pvo="${k}" class="${newVo===k?'on':''}">${t}</button>`).join('')}</div><label for="nick" class="mute">닉네임</label><input id="nick" maxlength="10" placeholder="예: 장타왕" value="${ed?esc(ed.n):''}" required><div style="display:flex;gap:8px;margin-top:10px"><button class="btn o" style="flex:1">${ed?'저장':'추가'}</button>${ed?`<button type="button" class="btn ghost" id="delP">삭제</button><button type="button" class="btn ghost" id="cnP">취소</button>`:''}</div></form>`:''}
+<div class="card"><h3 style="font-size:20px;margin-bottom:8px">라운드 설정</h3><div class="seg">${[9,18].map(n=>`<button data-hn="${n}" class="${S.holesN===n?'on':''}">${n===9?'9홀':'18홀 (2바퀴)'}</button>`).join('')}</div><div class="lab">거리·공략 안내 목소리</div><div class="seg">${VOS.concat([['tts','폰 기본']]).map(([k,t])=>`<button data-gvo="${k}" class="${(S.vo||'hyelee')===k?'on':''}">${t}</button>`).join('')}</div>
+<div class="lab">폰 기본 목소리 (녹음이 없을 때)</div>${VO.length?`<select id="voSel" style="font:inherit;font-size:16px;width:100%;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px">${VO.slice().sort((a,b)=>qual(b)-qual(a)).map(v=>`<option ${pickVoice()&&pickVoice().name===v.name?'selected':''}>${esc(v.name)}</option>`).join('')}</select>`:'<p class="mute">한국어 목소리를 찾는 중이에요.</p>'}
 <div class="seg" style="margin-top:8px">${[['느리게',.9],['보통',1],['빠르게',1.12]].map(([t,v])=>`<button data-rate="${v}" class="${(S.rate||1)==v?'on':''}">${t}</button>`).join('')}</div>
 <button class="btn ghost save" data-test="1">목소리 들어보기</button>
 <button class="btn save" id="newR">새 라운드 시작 (지금 기록 보관)</button></div>
@@ -373,7 +374,7 @@ if(x.bad)for(let j=0;j<30;j++)fx+=`<span class="rn" style="left:${Math.random()*
 ov.style.background=x.bg;ov.className='ov'+(x.bad?' bad':'');
 ov.innerHTML=fx+`<div class="in"><div class="who"></div><div class="avatar">${charSVG(x.p.c,x.mood)}</div><div class="lbl">${x.lbl}</div><div class="msg"></div><div class="extra"></div><button class="btn" id="nx">${Q.length?'다음 선수':'좋아, 다음 홀'}</button></div>`;
 ov.querySelector('.who').textContent=x.p.n;ov.querySelector('.msg').textContent=x.msg;ov.querySelector('.extra').textContent=x.ex.join(' ');
-ov.hidden=false;sound(x);if(S.sound)setTimeout(()=>{if(!ov.hidden)speak(x.ids,`${x.p.n}, ${x.lbl.replace('+','플러스 ')}! ${x.msg} ${x.ex.join(' ')}`.replace(/…/g,', '))},x.bad?1300:800);$('nx').focus()}
+ov.hidden=false;sound(x);if(S.sound)setTimeout(()=>{if(!ov.hidden)speak(x.ids,`${x.p.n}, ${x.lbl.replace('+','플러스 ')}! ${x.msg} ${x.ex.join(' ')}`.replace(/…/g,', '),x.p.vo||'hyelee')},x.bad?1300:800);$('nx').focus()}
 
 let AC=null;
 function sound(x){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t0=AC.currentTime;
@@ -424,7 +425,9 @@ if(D.rm!==undefined){S.shots[S.cur].splice(+D.rm,1);save();renderDist();return}
 if(t.id==='clrS'){S.shots[S.cur]=[];save();renderDist();return}
 if(D.sheet!==undefined){sheetMode=+D.sheet;renderPlayers();return}
 if(D.ch!==undefined){newChar=D.ch[0]==='u'?D.ch:+D.ch;document.querySelectorAll('[data-ch]').forEach(b=>b.classList.toggle('on',b===t));return}
-if(D.ed){editId=D.ed;newChar=S.players.find(p=>p.id===editId).c;renderPlayers();$('nick').focus();return}
+if(D.pvo){newVo=D.pvo;document.querySelectorAll('[data-pvo]').forEach(b=>b.classList.toggle('on',b===t));speak(['l_birdie','r_birdie_3'],'버디! 캐디님이 방금 몰래 박수 치셨습니다.',newVo);return}
+if(D.gvo){S.vo=D.gvo;save();renderPlayers();speak(['d_150','c_5'],'그린까지 150미터. 추천 클럽은 6번 아이언.',S.vo);return}
+if(D.ed){editId=D.ed;newChar=S.players.find(p=>p.id===editId).c;newVo=S.players.find(p=>p.id===editId).vo||'hyelee';renderPlayers();$('nick').focus();return}
 if(t.id==='cnP'){editId=null;renderPlayers();return}
 if(t.id==='delP'){if(t.dataset.sure){S.players=S.players.filter(p=>p.id!==editId);delete S.scores[editId];pub({op:'del',id:editId});editId=null;save();render()}else{t.dataset.sure=1;t.textContent='정말 삭제?'}return}
 if(D.hn){S.holesN=+D.hn;pub({op:'holes',n:S.holesN});if(S.cur>=S.holesN)S.cur=0;save();render();return}
@@ -433,7 +436,7 @@ if(S.players.some(p=>totals(p.id).n)){const dt=new Date(S.startedAt);HIST.unshif
 const keep=S.players,hn=S.holesN,snd=S.sound,gr=S.greens,cu=S.custom;S=fresh();S.custom=cu;S.room=room;pub({op:'reset'});S.players=keep;S.holesN=hn;S.sound=snd;S.greens=gr;draft={};save();tab='card';render();return}
 });
 document.addEventListener('submit',e=>{e.preventDefault();const n=$('nick').value.trim();if(!n)return;
-let np;if(editId){np=S.players.find(p=>p.id===editId);np.n=n;np.c=newChar;editId=null}else if(S.players.length<4){np={id:'p'+Date.now().toString(36),n,c:newChar,cl:CLUBS.map(c=>c[1])};S.players.push(np)}if(np)pub({op:'player',p:{id:np.id,n:np.n,c:np.c}});
+let np;if(editId){np=S.players.find(p=>p.id===editId);np.n=n;np.c=newChar;np.vo=newVo;editId=null}else if(S.players.length<4){np={id:'p'+Date.now().toString(36),n,c:newChar,vo:newVo,cl:CLUBS.map(c=>c[1])};S.players.push(np)}if(np)pub({op:'player',p:{id:np.id,n:np.n,c:np.c,vo:np.vo}});
 newChar=typeof newChar==='number'?(newChar+1)%CH.length:0;save();render()});
 document.addEventListener('change',e=>{if(e.target.id==='voSel'){S.voice=e.target.value;save();say('이 목소리로 안내할게요.');return}if(e.target.id==='cup'&&e.target.files[0]){makeCustom(e.target.files[0],sheetMode===1);return}const k=e.target.dataset.ce;if(k===undefined)return;const p=S.players[sel]||S.players[0];if(!p)return;const v=parseInt(e.target.value,10);if(v>0&&v<400){p.cl=p.cl||CLUBS.map(c=>c[1]);p.cl[+k]=v;save();renderDist()}});
 
@@ -450,7 +453,7 @@ const TOP=c=>'https://ntfy.sh/occ-golf-'+c;
 function setNet(t){netSt=t;const e=$('roomSt');if(e)e.textContent=t}
 function pub(o,tries=0){if(!room)return;o.by=cid;fetch(TOP(room),{method:'POST',body:JSON.stringify(o)}).then(r=>{if(!r.ok)throw 0}).catch(()=>{if(tries<3)setTimeout(()=>pub(o,tries+1),1500*(tries+1));else setNet('전송 실패 · 인터넷 확인')})}
 function applyOp(o,live){
-if(o.op==='player'){const x=S.players.find(p=>p.id===o.p.id);if(x){x.n=o.p.n;x.c=o.p.c}else if(S.players.length<4)S.players.push({id:o.p.id,n:o.p.n,c:o.p.c,cl:CLUBS.map(c=>c[1])})}
+if(o.op==='player'){const x=S.players.find(p=>p.id===o.p.id);if(x){x.n=o.p.n;x.c=o.p.c;x.vo=o.p.vo}else if(S.players.length<4)S.players.push({id:o.p.id,n:o.p.n,c:o.p.c,vo:o.p.vo,cl:CLUBS.map(c=>c[1])})}
 else if(o.op==='del'){S.players=S.players.filter(p=>p.id!==o.id);delete S.scores[o.id]}
 else if(o.op==='holes'){S.holesN=o.n;if(S.cur>=S.holesN)S.cur=0}
 else if(o.op==='reset'){S.scores={};S.shots={};S.cur=0}
@@ -463,7 +466,7 @@ es.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.event!=='me
 applyOp(o,m.time>=joinT);clearTimeout(rt2);rt2=setTimeout(()=>{save(true);if(Q.length&&$('ov').hidden)showNext();else if($('ov').hidden&&!(document.activeElement&&document.activeElement.matches('input')))render()},250)}}
 function joinRoom(code,create){room=code;S.room=code;seen.clear();joinT=Math.floor(Date.now()/1000);
 if(!create){S.players=[];S.scores={}}connect();
-if(create){pub({op:'holes',n:S.holesN});S.players.forEach(p=>pub({op:'player',p:{id:p.id,n:p.n,c:p.c}}));for(const p of S.players)(S.scores[p.id]||[]).forEach((r,i)=>{if(r)pub({op:'score',id:p.id,i,s:r.s,p:r.p})})}
+if(create){pub({op:'holes',n:S.holesN});S.players.forEach(p=>pub({op:'player',p:{id:p.id,n:p.n,c:p.c,vo:p.vo}}));for(const p of S.players)(S.scores[p.id]||[]).forEach((r,i)=>{if(r)pub({op:'score',id:p.id,i,s:r.s,p:r.p})})}
 try{history.replaceState(null,'','#r-'+code)}catch(e){}save();render()}
 function leaveRoom(){if(es)es.close();es=null;room=null;S.room=null;try{history.replaceState(null,'',location.pathname)}catch(e){}save();render()}
 const shareURL=()=>location.href.split('#')[0]+'#r-'+room;

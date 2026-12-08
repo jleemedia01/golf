@@ -31,37 +31,36 @@ def main():
         data = json.loads(call("GET", f"/v3/voices?model={cfg['model']}"))
         json.dump(data, open(vpath, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         print("voices.json 저장")
-    if not cfg.get("voice_id"):
-        print("config.json의 voice_id가 비어 있어 목소리 목록만 저장했습니다."); return
+    voices = cfg.get("voices") or ([{"key": "default", "voice_id": cfg["voice_id"]}] if cfg.get("voice_id") else [])
+    if not voices:
+        print("config.json에 목소리가 없어 목소리 목록만 저장했습니다."); return
     lines = json.load(open(os.path.join(TTS, "lines.json"), encoding="utf-8"))
-    os.makedirs(AUD, exist_ok=True)
-    mpath = os.path.join(AUD, "manifest.json")
-    man = json.load(open(mpath, encoding="utf-8")) if os.path.exists(mpath) else {"ids": [], "hash": {}}
-    done = 0
-    for ln in lines:
-        h = hashlib.sha1(json.dumps([ln["text"], ln["emotion"], cfg["voice_id"], cfg["model"], cfg.get("tempo", 1)], ensure_ascii=False).encode()).hexdigest()[:12]
-        out = os.path.join(AUD, ln["id"] + ".mp3")
-        if man["hash"].get(ln["id"]) == h and os.path.exists(out):
-            continue
-        body = {"voice_id": cfg["voice_id"], "text": ln["text"], "model": cfg["model"], "language": cfg.get("language", "kor"),
-                "output": {"audio_format": "mp3", "audio_tempo": cfg.get("tempo", 1), "target_lufs": -14}}
-        if cfg["model"] in ("ssfm-v30", "ssfm-v31"):
-            body["prompt"] = {"emotion_type": "preset", "emotion_preset": ln["emotion"], "emotion_intensity": 1.2 if ln["emotion"] != "normal" else 1}
-        try:
+    total = 0
+    for vo in voices:
+        d = os.path.join(AUD, vo["key"])
+        os.makedirs(d, exist_ok=True)
+        mpath = os.path.join(d, "manifest.json")
+        man = json.load(open(mpath, encoding="utf-8")) if os.path.exists(mpath) else {"ids": [], "hash": {}}
+        for ln in lines:
+            h = hashlib.sha1(json.dumps([ln["text"], ln["emotion"], vo["voice_id"], cfg["model"], cfg.get("tempo", 1)], ensure_ascii=False).encode()).hexdigest()[:12]
+            out = os.path.join(d, ln["id"] + ".mp3")
+            if man["hash"].get(ln["id"]) == h and os.path.exists(out):
+                continue
+            body = {"voice_id": vo["voice_id"], "text": ln["text"], "model": cfg["model"], "language": cfg.get("language", "kor"),
+                    "output": {"audio_format": "mp3", "audio_tempo": cfg.get("tempo", 1), "target_lufs": -14}}
+            if cfg["model"] in ("ssfm-v30", "ssfm-v31"):
+                body["prompt"] = {"emotion_type": "preset", "emotion_preset": ln["emotion"], "emotion_intensity": 1.3 if ln["emotion"] != "normal" else 1}
             audio = call("POST", "/v1/text-to-speech", body)
-        except SystemExit as e:
-            if "prompt" in body and "emotion" in str(e).lower():
-                body.pop("prompt"); audio = call("POST", "/v1/text-to-speech", body)
-            else:
-                raise
-        open(out, "wb").write(audio)
-        man["hash"][ln["id"]] = h
-        done += 1
-        print("ok", ln["id"])
-    man["ids"] = sorted(i for i in man["hash"] if os.path.exists(os.path.join(AUD, i + ".mp3")))
-    json.dump(man, open(mpath, "w", encoding="utf-8"), ensure_ascii=False)
-    print(f"새로 만든 클립 {done}개, 전체 {len(man['ids'])}개")
-
+            open(out, "wb").write(audio)
+            man["hash"][ln["id"]] = h
+            total += 1
+            print("ok", vo["key"], ln["id"])
+            if total % 25 == 0:  # 중간 저장: 취소돼도 만든 만큼은 남도록
+                man["ids"] = sorted(i for i in man["hash"] if os.path.exists(os.path.join(d, i + ".mp3")))
+                json.dump(man, open(mpath, "w", encoding="utf-8"), ensure_ascii=False)
+        man["ids"] = sorted(i for i in man["hash"] if os.path.exists(os.path.join(d, i + ".mp3")))
+        json.dump(man, open(mpath, "w", encoding="utf-8"), ensure_ascii=False)
+    print(f"새로 만든 클립 {total}개")
 
 if __name__ == "__main__":
     main()
