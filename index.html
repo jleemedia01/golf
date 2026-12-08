@@ -305,7 +305,7 @@ t+=`추천 클럽은 ${spk(recClub(rem,eff))}. 공략법. ${h.plan.join('. ')}.`
 let VO=[];const loadVO=()=>{try{VO=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang))}catch(_){}};loadVO();try{speechSynthesis.onvoiceschanged=()=>{loadVO();if(tab==='players')renderPlayers()}}catch(_){}
 const qual=v=>(/premium|프리미엄/i.test(v.name)?3:/enhanced|향상|neural|natural|online/i.test(v.name)?2:/yuna|유나|google/i.test(v.name)?1:0);
 function pickVoice(){if(!VO.length)loadVO();const chosen=VO.find(v=>v.name===S.voice);return chosen||VO.slice().sort((a,b)=>qual(b)-qual(a))[0]}
-const PAR={3:'쓰리',4:'포',5:'파이브'};const SKN={1:'일',2:'이',3:'삼',4:'사',5:'오',6:'육',7:'칠',8:'팔',9:'구'};const pron=t=>t.replace(/파\s?([345])(?!\d)/g,(m,n)=>'파 '+PAR[n]).replace(/(^|[^\d])([1-9])번/g,(m,a,n)=>a+SKN[n]+'번').replace(/(\d)퍼트/g,(m,n)=>({3:'쓰리',4:'포',5:'파이브'}[n]||n)+' 퍼트');
+const PAR={3:'쓰리',4:'포',5:'파이브'};const SKN={1:'일',2:'이',3:'삼',4:'사',5:'오',6:'육',7:'칠',8:'팔',9:'구'};const pron=t=>t.replace(/파\s?([345])(?!\d)/g,(m,n)=>'파 '+PAR[n]).replace(/(^|[^\d])([1-9]|1[0-8])번/g,(m,a,n)=>a+(n.length>1?'십'+(SKN[n[1]]||''):SKN[n])+'번').replace(/(\d)퍼트/g,(m,n)=>({3:'쓰리',4:'포',5:'파이브'}[n]||n)+' 퍼트');
 function say(t){try{const u=new SpeechSynthesisUtterance(pron(t||sayText()));u.lang='ko-KR';u.rate=S.rate||1;u.pitch=1.05;const v=pickVoice();if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){gmsg('이 브라우저는 음성 안내를 지원하지 않아요.')}}
 
 const VOS=[['hyelee','혜리'],['heesu','희수']];let CLIPS={};const AE=new Audio();AE.preload='auto';
