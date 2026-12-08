@@ -1,9 +1,18 @@
 {
  "voices": [
-  {"key": "hyelee", "name": "혜리", "voice_id": "tc_62e8f21e979b3860fe2f6a24"},
-  {"key": "heesu", "name": "희수", "voice_id": "tc_6afe5f98176d7a1ba4cde0d0"}
+  {
+   "key": "hyelee",
+   "name": "혜리",
+   "voice_id": "tc_62e8f21e979b3860fe2f6a24"
+  },
+  {
+   "key": "heesu",
+   "name": "희수",
+   "voice_id": "tc_6afe5f98176d7a1ba4cde0d0"
+  }
  ],
  "model": "ssfm-v30",
  "language": "kor",
- "tempo": 1.0
+ "tempo": 1.0,
+ "rev": 2
 }

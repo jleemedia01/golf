@@ -24,4 +24,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           mkdir -p audio && touch audio/.keep && git add -A audio tts
-          git diff --cached --quiet || (git commit -m "음성 클립 업데이트" && git push)
+          git diff --cached --quiet || (git commit -m "음성 클립 업데이트" && for i in 1 2 3; do git pull --rebase -q origin main && git push && break; sleep 5; done)
