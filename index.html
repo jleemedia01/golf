@@ -351,7 +351,7 @@ function render(){renderTop();for(const t of['card','guide','dist','players'])$(
 
 const POOL={
 hio:['홀인원!!! {n}, 홀인원 보험 들어놨죠?','{n} 오늘부터 이 골프장 명예회원입니다','기념 식수 준비하세요. 진짜입니다'],
-eagle:['이글!!! 이건 방송 타야 합니다','{n}, 오늘 은퇴해도 아무도 뭐라 안 함','동반자 전원 말을 잃었습니다'],
+eagle:['이글!!! 이건 방송 타야 합니다','{n}, 오늘 은퇴해도 아무도 뭐라 안 함','동반자들 모두 할 말을 잃었습니다'],
 birdie:['버디! {n}, 오늘 무슨 일이야?!','이 정도면 투어 시드 신청서 써야 함','버디! 동반자들 표정 관리 실패 중','캐디님이 방금 몰래 박수 치셨습니다'],
 par:['파! 교과서가 {n}를 베꼈습니다','흠잡을 데 없는 파. 지루할 만큼 완벽','파 세이브! 프로들도 이 정도면 만족해요','{n}의 파, 오늘도 평화롭습니다'],
 bogey:['보기! 보기는 주말골퍼의 파입니다','아깝다! 거의 파였어요 (아님)','보기 정도면 오늘 컨디션 무난무난','{n}, 이 정도는 웃으며 넘기는 겁니다'],
@@ -373,7 +373,7 @@ if(r.p>=3)ex.push([`그리고… ${r.p}퍼트. 그린이 미웠나 봐요.`,'x_3
 if(r.p===0&&r.p!=null&&r.s>1)ex.push(['칩인! 퍼터는 오늘 휴가입니다.','x_chip']);
 let st=0,bd=0;for(let j=i;j>=0;j--){const x=sc(p.id,j);if(!x)break;if(x.s-hole(j).par<=0)st++;else break}
 for(let j=i;j>=0;j--){const x=sc(p.id,j);if(!x)break;if(x.s-hole(j).par>=2)bd++;else break}
-if(st>=3)ex.push([`${st}연속 파 이상! 오늘 컨디션 실화?`,'x_st'+Math.min(st,9)]);
+if(st>=3)ex.push([`${st}연속 파 이상! 오늘 컨디션 무슨 일이에요?`,'x_st'+Math.min(st,9)]);
 if(bd>=3)ex.push([`${bd}연속 더블 이상… 마지막 홀에서 몰아서 잘하면 됩니다.`,'x_bd'+Math.min(bd,9)]);
 const lbl={hio:'홀인원',eagle:'이글',birdie:'버디',par:'파',bogey:'보기',double:'더블',triple:'트리플',worse:'양파',triple4:'+'+d}[k];
 const bg={hio:'linear-gradient(160deg,#f6c445,#e07a35)',eagle:'linear-gradient(160deg,#f6c445,#e07a35)',birdie:'#e07a35',par:'#1f5a45',bogey:'#47697a',double:'#545068',triple:'#3e3646',triple4:'#3e3646',worse:'#2c2630'}[k];
