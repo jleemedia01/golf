@@ -1,0 +1,16 @@
+name: 공유 서버 점검
+on:
+  push:
+    branches: [main]
+    paths: ["tools/ntfycheck.trigger"]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python3 -c "import zlib,struct;print()" 
+          head -c 3000 /dev/urandom > f.png
+          echo "== POST"; curl -s -i -X POST -H "Origin: https://jleemedia01.github.io" --data-binary @f.png "https://ntfy.sh/occ-golf-zzcheck?filename=t.png&message=%7B%22op%22%3A%22chra%22%7D" | tee r.txt | head -30
+          URL=$(grep -o '"url":"[^"]*"' r.txt | head -1 | cut -d'"' -f4); echo "URL=$URL"
+          echo "== GET file headers"; curl -s -I -H "Origin: https://jleemedia01.github.io" "$URL" | head -20
+          echo "== OPTIONS"; curl -s -i -X OPTIONS -H "Origin: https://jleemedia01.github.io" -H "Access-Control-Request-Method: POST" "https://ntfy.sh/occ-golf-zzcheck" | head -15
