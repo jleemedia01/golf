@@ -1,0 +1,85 @@
+360-country-club-w546212852 tiles 234
+ansung-country-club-w378024810 tiles 272
+anyang-country-club-r6959924 tiles 252
+overpass fail https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
+overpass fail https://overpass.kumi.systems/api/interpreter Expecting value: line 1 column 1 (char 0)
+overpass fail https://overpass.private.coffee/api/interpreter Expecting value: line 1 column 1 (char 0)
+osm fail cc-w389269626 Expecting value: line 1 column 1 (char 0)
+cc-w389269626 tiles 486
+overpass fail https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
+jack-nicklaus-golf-club-w310852063 tiles 256
+joong-moon-country-club-w242463823 tiles 323
+overpass fail https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
+overpass fail https://overpass.kumi.systems/api/interpreter Expecting value: line 1 column 1 (char 0)
+overpass fail https://overpass.private.coffee/api/interpreter Expecting value: line 1 column 1 (char 0)
+osm fail korea-cc-w778930978 Expecting value: line 1 column 1 (char 0)
+korea-cc-w778930978 tiles 340
+overpass fail https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
+overpass fail https://overpass.kumi.systems/api/interpreter Expecting value: line 1 column 1 (char 0)
+overpass fail https://overpass.private.coffee/api/interpreter Expecting value: line 1 column 1 (char 0)
+osm fail lakewood-country-club-w391489398 Expecting value: line 1 column 1 (char 0)
+lakewood-country-club-w391489398 tiles 400
+overpass fail https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
+overpass fail https://overpass.kumi.systems/api/interpreter Expecting value: line 1 column 1 (char 0)
+overpass fail https://overpass.private.coffee/api/interpreter Expecting value: line 1 column 1 (char 0)
+osm fail namyangju-cc-w541710723 Expecting value: line 1 column 1 (char 0)
+namyangju-cc-w541710723 tiles 238
+namyeoju-golf-club-w380274941 tiles 289
+new-seoul-country-club-w389399840 tiles 540
+r8971877 tiles 195
+seoseoul-country-club-w391816720 tiles 210
+w376628275 tiles 304
+overpass fail https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
+overpass fail https://overpass.kumi.systems/api/interpreter Expecting value: line 1 column 1 (char 0)
+overpass fail https://overpass.private.coffee/api/interpreter Expecting value: line 1 column 1 (char 0)
+osm fail w376925267 Expecting value: line 1 column 1 (char 0)
+w376925267 tiles 240
+w378021752 tiles 408
+overpass fail https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
+overpass fail https://overpass.kumi.systems/api/interpreter Expecting value: line 1 column 1 (char 0)
+overpass fail https://overpass.private.coffee/api/interpreter Expecting value: line 1 column 1 (char 0)
+osm fail w378243761 Expecting value: line 1 column 1 (char 0)
+w378243761 tiles 224
+w389268691 tiles 459
+overpass fail https://overpass-api.de/api/interpreter HTTP Error 504: Gateway Timeout
+overpass fail https://overpass.kumi.systems/api/interpreter Expecting value: line 1 column 1 (char 0)
+overpass fail https://overpass.private.coffee/api/interpreter Expecting value: line 1 column 1 (char 0)
+osm fail w389426876 Expecting value: line 1 column 1 (char 0)
+w389426876 tiles 272
+overpass fail https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
+overpass fail https://overpass.kumi.systems/api/interpreter Expecting value: line 1 column 1 (char 0)
+overpass fail https://overpass.private.coffee/api/interpreter Expecting value: line 1 column 1 (char 0)
+osm fail w389428315 Expecting value: line 1 column 1 (char 0)
+w389428315 tiles 224
+overpass fail https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
+overpass fail https://overpass.kumi.systems/api/interpreter Expecting value: line 1 column 1 (char 0)
+overpass fail https://overpass.private.coffee/api/interpreter Expecting value: line 1 column 1 (char 0)
+osm fail w391816723 Expecting value: line 1 column 1 (char 0)
+w391816723 tiles 360
+overpass fail https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
+overpass fail https://overpass.kumi.systems/api/interpreter Expecting value: line 1 column 1 (char 0)
+overpass fail https://overpass.private.coffee/api/interpreter Expecting value: line 1 column 1 (char 0)
+osm fail w391816726 Expecting value: line 1 column 1 (char 0)
+w391816726 tiles 255
+overpass fail https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
+overpass fail https://overpass.kumi.systems/api/interpreter Expecting value: line 1 column 1 (char 0)
+overpass fail https://overpass.private.coffee/api/interpreter Expecting value: line 1 column 1 (char 0)
+osm fail w524541821 Expecting value: line 1 column 1 (char 0)
+w524541821 tiles 224
+w551025577 tiles 117
+w566861473 tiles 272
+overpass fail https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
+overpass fail https://overpass.kumi.systems/api/interpreter Expecting value: line 1 column 1 (char 0)
+overpass fail https://overpass.private.coffee/api/interpreter Expecting value: line 1 column 1 (char 0)
+osm fail w625850268 Expecting value: line 1 column 1 (char 0)
+w625850268 tiles 420
+overpass fail https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
+overpass fail https://overpass.kumi.systems/api/interpreter Expecting value: line 1 column 1 (char 0)
+overpass fail https://overpass.private.coffee/api/interpreter Expecting value: line 1 column 1 (char 0)
+osm fail w625850269 Expecting value: line 1 column 1 (char 0)
+w625850269 tiles 484
+overpass fail https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
+overpass fail https://overpass.kumi.systems/api/interpreter Expecting value: line 1 column 1 (char 0)
+overpass fail https://overpass.private.coffee/api/interpreter Expecting value: line 1 column 1 (char 0)
+osm fail w95038747 Expecting value: line 1 column 1 (char 0)
+w95038747 tiles 682
