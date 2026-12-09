@@ -1,0 +1,24 @@
+name: 전국 골프장 OSM 데이터 수집 (kr/)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["kr/tools/osm.trigger"]
+permissions:
+  contents: write
+concurrency:
+  group: kr-osm
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 kr/tools/osm_fetch.py
+      - name: 결과 커밋
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add kr/data/osm_raw.json
+          git diff --cached --quiet || (git commit -m "전국 골프장 OSM 원자료 갱신" && for i in 1 2 3; do git pull --rebase -q origin main && git push && break; sleep 5; done)
