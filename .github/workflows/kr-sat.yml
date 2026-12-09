@@ -1,0 +1,28 @@
+name: 홀 위치 확인용 위성·OSM 자료 받기 (kr/, 작업 브랜치로)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["kr/tools/sat.trigger"]
+permissions:
+  contents: write
+concurrency:
+  group: kr-sat
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pillow
+      - run: python3 -u kr/tools/sat_fetch.py 2>&1 | tee out_log.txt
+      - name: 작업 브랜치(kr-sat-work)에 올리기 (main 은 건드리지 않음)
+        if: always()
+        run: |
+          mkdir -p out && cp out_log.txt out/log.txt
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          if git fetch -q origin kr-sat-work; then git worktree add -q wt origin/kr-sat-work; else git worktree add -q --detach wt && (cd wt && git checkout -q --orphan tmp && git rm -rqf .); fi
+          cp -r out/* wt/
+          cd wt && git add -A && git commit -qm "작업 자료 ${GITHUB_RUN_NUMBER}" && git push -q origin HEAD:refs/heads/kr-sat-work
