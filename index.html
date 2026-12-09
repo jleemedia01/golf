@@ -142,6 +142,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border
       <button class="btn o" id="gShot">샷 거리 재기</button>
       <button class="btn ghost" id="gSet">지도에서 그린 찍기</button>
       <button class="btn ghost" id="gHere">지금 위치 = 그린</button>
+      <button class="btn ghost" id="gTee" style="grid-column:1/-1">지금 위치 = 티 (홀 지도 만들기)</button>
       <button class="btn o" data-say="1" style="grid-column:1/-1">거리·클럽·공략 음성으로 듣기</button>
       <button class="btn ghost" id="gAuto" style="grid-column:1/-1">자동 음성 안내 꺼짐</button>
     </div>
@@ -209,23 +210,26 @@ const OCC_H=H;let CN='올림픽CC';const isOCC=()=>H===OCC_H;const NH=()=>H.leng
 // ===== 전국 골프장 선택 (kr/play.html 전용, make_play.py 가 메인 앱 스크립트 안에 넣음) =====
 const KRB=/\/kr\/[^/]*$/.test(location.pathname)?'':'kr/';
 const KR_FIRST=(()=>{try{return localStorage.getItem('kr-round-v1')==null}catch(e){return false}})();
-let KIDX=null;
-function courseH(d,subs){let hs=[];subs.forEach(k=>{hs=hs.concat(d.courses[k].holes)});
-  return hs.map(h=>{const st=h.strategy||{};return{m:h.m,par:h.par,hc:h.hc||'-',t:st.t||'',sh:st.sh||(h.par===3?'P':'S'),plan:st.plan||[],tips:st.tips||[],g:h.green||null,tee:h.tee||null,ln:h.line||null,hz:(h.hazards||[]).filter(z=>z.p).map(z=>[z.k,z.p[0],z.p[1]])}})}
+let KIDX=null,CROWD={};
+const crowdP=fetch(KRB+'data/crowd.json?d='+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():{}).then(j=>{CROWD=j||{}}).catch(()=>{});
+function contrib(k,i,p,a){try{const h=hole(i);if(isOCC()||!h||!h.id||!p)return;fetch('https://ntfy.sh/golfkong-map',{method:'POST',body:JSON.stringify({id:h.id,k,p:[+p[0].toFixed(6),+p[1].toFixed(6)],a:Math.round(a||0)})}).catch(()=>{})}catch(_){}}
+function hx(i){const h=hole(i);if(!h)return h;const k=i%NH();return Object.assign({},h,{g:(S.greens||{})[k]||h.g,tee:(S.tees||{})[k]||h.tee})}
+function courseH(d,subs){let hs=[];subs.forEach(k=>{hs=hs.concat(d.courses[k].holes.map(h=>Object.assign({_id:(d.slug||'')+'/'+k+'/'+h.no},h)))});
+  return hs.map(h=>{const st=h.strategy||{},cw=CROWD[h._id]||{};if(!h.green&&cw.g)h.green=cw.g;if(!h.tee&&!h.line&&cw.t)h.tee=cw.t;return{id:h._id,cw:!!(cw.g||cw.t),m:h.m,par:h.par,hc:h.hc||'-',t:st.t||'',sh:st.sh||(h.par===3?'P':'S'),plan:st.plan||[],tips:st.tips||[],g:h.green||null,tee:h.tee||null,ln:h.line||null,hz:(h.hazards||[]).filter(z=>z.p).map(z=>[z.k,z.p[0],z.p[1]])}})}
 function subName(d,subs){return subs.map(k=>d.courses[k].name).filter(Boolean).join(' → ')}
 function updTitle(){const el=document.getElementById('cname');if(el)el.textContent=CN+' 라운드 ▾';document.title='골프콩 · '+CN}
 function syncCourse(){const c=S.cdef,nh=c&&c.H&&c.H.length?c.H:OCC_H;if(H!==nh){H=nh;CN=c?c.name:'올림픽CC'}updTitle()}
 function applyCourse(def){
-  S.greensBy=S.greensBy||{};const oldKey=S.cdef?S.cdef.key:'occ';S.greensBy[oldKey]=S.greens||{};
+  S.greensBy=S.greensBy||{};S.teesBy=S.teesBy||{};const oldKey=S.cdef?S.cdef.key:'occ';S.greensBy[oldKey]=S.greens||{};S.teesBy[oldKey]=S.tees||{};
   S.cdef=def;const key=def?def.key:'occ';let g=S.greensBy[key];
   if(!g){g={};if(def)def.H.forEach((h,i)=>{if(h.g)g[i]=h.g.slice()})}
-  S.greens=g;S.pins={};syncCourse();
+  S.greens=g;S.tees=S.teesBy[key]||{};S.pins={};syncCourse();
   S.holesN=NH();
   if(S.cur>=S.holesN)S.cur=0;S.picked=true;save();render()}
 async function setCourse(key,fromRoom){
   if(!key||key==='occ'){applyCourse(null);if(!fromRoom)pub({op:'course',c:'occ'});return}
   const [slug,sub]=key.split('|');
-  try{const d=await (await fetch(KRB+'courses/'+encodeURIComponent(slug)+'.json')).json();
+  try{await crowdP;const d=await (await fetch(KRB+'courses/'+encodeURIComponent(slug)+'.json')).json();
     const subs=(sub||'0').split(',').map(Number);
     const sn=subName(d,subs);
     applyCourse({key,slug,name:d.name+(sn?' '+sn:''),H:courseH(d,subs),bb:d.bb||null,c:d.lat?[d.lat,d.lon]:null});
@@ -259,14 +263,14 @@ async function openPick(){
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-pick]')){e.preventDefault();e.stopPropagation();openPick()}},true);
 // ---- 홀 위성 지도 (OSM 홀 위치가 있는 골프장) ----
-function holeMapHTML(i){const h=hole(i);if(!h.g||!(h.tee||h.ln))return `<div class="hmap hsvg">${holeSVG(h.sh||'S',h,i+1)}</div><p class="mute" style="text-align:center;font-size:12px;margin:4px 0 0">이 골프장은 홀 위치 지도 정보가 아직 없어요. 그린에서 '지금 위치 = 그린'을 누르면 다음부터 거리가 나와요.</p>`;
-  return `<div class="hmapl" data-hi="${i}" role="img" aria-label="${i+1}번 홀 위성 지도"></div><p class="mute" style="font-size:11px;margin:4px 2px 0">위성 지도 © Esri · 홀 선 © OpenStreetMap · ⚪티 🟠그린${h.hz&&h.hz.length?' 🟡벙커 🔵물':''}</p>`}
+function holeMapHTML(i){const h=hx(i);if(!h.g||!(h.tee||h.ln))return `<div class="hmap hsvg">${holeSVG(h.sh||'S',h,i+1)}</div><p class="mute" style="text-align:center;font-size:12px;margin:4px 0 0">이 홀은 아직 위성 지도가 없어요. 티에서 '지금 위치 = 티', 그린에서 '지금 위치 = 그린'을 한 번씩 누르면 다음부터 실제 홀 위성사진이 나와요. 찍은 위치는 다른 골프콩 사용자와도 공유돼요.</p>`;
+  return `<div class="hmapl" data-hi="${i}" role="img" aria-label="${i+1}번 홀 위성 지도"></div><p class="mute" style="font-size:11px;margin:4px 2px 0">위성 지도 © Esri · ${h.ln?'홀 선 © OpenStreetMap':'티·그린 위치: 골프콩 사용자'} · ⚪티 🟠그린${h.hz&&h.hz.length?' 🟡벙커 🔵물':''}</p>`}
 let KRL=null;
 function krLeaflet(cb){if(window.L&&window.L.map){cb();return}if(KRL){KRL.push(cb);return}KRL=[cb];
   if(!document.querySelector('link[href*="leaflet"]')){const css=document.createElement('link');css.rel='stylesheet';css.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(css)}
   const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';sc.onload=()=>{const q=KRL;KRL=null;q.forEach(f=>f())};sc.onerror=()=>{KRL=null};document.head.appendChild(sc)}
 function drawHoleMaps(){const els=[...document.querySelectorAll('.hmapl:not([data-on])')];if(!els.length)return;
-  krLeaflet(()=>{const Lf=window.L;els.forEach(el=>{if(el.dataset.on||!el.isConnected)return;el.dataset.on=1;const h=hole(+el.dataset.hi);if(!h)return;
+  krLeaflet(()=>{const Lf=window.L;els.forEach(el=>{if(el.dataset.on||!el.isConnected)return;el.dataset.on=1;const h=hx(+el.dataset.hi);if(!h)return;
     const m=Lf.map(el,{zoomControl:false,attributionControl:false,scrollWheelZoom:false});
     Lf.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19}).addTo(m);
     const ln=(h.ln&&h.ln.length>1?h.ln.slice(0,-1):[h.tee]).concat([h.g]);
@@ -424,7 +428,7 @@ if(g){if(!grM)grM=L.marker(g,{icon:pin('#e07a35')}).addTo(map);else grM.setLatLn
 if(me&&g){if(!ln)ln=L.polyline([me,g],{color:'#fff',weight:2,dashArray:'6 6'}).addTo(map);else ln.setLatLngs([me,g])}else if(ln){map.removeLayer(ln);ln=null}
 if(fitFor!==S.cur&&(me||g)){fitFor=S.cur;if(me&&g)map.fitBounds([me,g],{padding:[40,40],maxZoom:18});else map.setView(me||g,17)}}
 function onTap(e){const p=[e.latlng.lat,e.latlng.lng];
-if(setMode){S.greens=S.greens||{};S.greens[S.cur%NH()]=p;setMode=false;save();gmsg(`${S.cur%NH()+1}번 홀 그린 위치를 저장했어요.`);renderDist();return}
+if(setMode){S.greens=S.greens||{};S.greens[S.cur%NH()]=p;contrib('g',S.cur,p,-1);setMode=false;save();gmsg(`${S.cur%NH()+1}번 홀 그린 위치를 저장했어요.`);renderDist();return}
 if(tapM)map.removeLayer(tapM);tapM=L.marker(p,{icon:pin('#ffffff')}).addTo(map);const g=green();
 gmsg(`찍은 지점: ${me?'내 위치에서 '+hav(me,p)+'m':''}${me&&g?' · ':''}${g?'그린까지 '+hav(p,g)+'m':''}`||'찍은 지점까지 거리는 GPS를 켜면 보여요.')}
 function gpsErr(e){const framed=window.self!==window.top;gmsg(e.code===1?(framed?'이 화면 안에서는 GPS가 막혀 있어요. 브라우저에서 앱 주소로 직접 열어 주세요.':'위치 권한이 꺼져 있어요. 아이폰은 설정 > 개인정보 보호 > 위치 서비스 > Safari 웹 사이트에서 허용해 주세요.'):'GPS 신호를 잡지 못했어요. 하늘이 트인 곳에서 다시 시도해 주세요.')}
@@ -576,7 +580,8 @@ if(t.id==='rCopy'||t.id==='rInvite'){if(t.id==='rInvite'&&!room){const c=Array.f
 if(D.pin!==undefined){S.pins=S.pins||{};S.pins[S.cur%NH()]=+D.pin;pub({op:'pin',h:S.cur%NH(),v:+D.pin});save();renderDist();return}
 if(t.id==='gOn'){gpsToggle();return}
 if(t.id==='gSet'){setMode=!setMode;ensureMap(updGPS);gmsg(setMode?'지도에서 이 홀 그린 한가운데를 탭하세요.':'그린 지정을 취소했어요.');updGPS();return}
-if(t.id==='gHere'){if(!me){gmsg('먼저 GPS를 켜 주세요.');return}S.greens=S.greens||{};S.greens[S.cur%NH()]=me.slice();save();gmsg(`지금 위치를 ${S.cur%NH()+1}번 홀 그린으로 저장했어요.`);renderDist();return}
+if(t.id==='gTee'){if(!me){gmsg('먼저 GPS를 켜 주세요.');return}S.tees=S.tees||{};S.tees[S.cur%NH()]=me.slice();save();contrib('t',S.cur,me,acc);gmsg(`지금 위치를 ${S.cur%NH()+1}번 홀 티로 저장했어요.${(S.greens||{})[S.cur%NH()]||hole(S.cur).g?' 이제 공략 탭에 위성 지도가 나와요.':' 그린에서 "지금 위치 = 그린"도 눌러 주세요.'}`);renderDist();return}
+if(t.id==='gHere'){if(!me){gmsg('먼저 GPS를 켜 주세요.');return}S.greens=S.greens||{};S.greens[S.cur%NH()]=me.slice();contrib('g',S.cur,me,acc);save();gmsg(`지금 위치를 ${S.cur%NH()+1}번 홀 그린으로 저장했어요.`);renderDist();return}
 if(t.id==='gShot'){if(!me){gmsg('먼저 GPS를 켜 주세요.');return}if(!shotFrom){shotFrom=me.slice();gmsg('샷 위치를 찍었어요. 공 있는 곳까지 걸어가서 다시 누르세요.');updGPS();return}
 const d=hav(shotFrom,me);shotFrom=null;(S.shots[S.cur]=S.shots[S.cur]||[]).push(d);save();gmsg(`${d}m! ${SHOTMSG.find(x=>d>=x[0])[1]}`);renderDist();if(autoSay)speak(['sd_'+r10(d),'s_'+SHOTMSG.findIndex(x=>d>=x[0]),...guideIds()],`${d}미터! ${SHOTMSG.find(x=>d>=x[0])[1]} `+sayText());return}
 if(t.id==='snd'){S.sound=!S.sound;save();renderTop();return}
