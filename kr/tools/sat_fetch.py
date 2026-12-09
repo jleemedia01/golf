@@ -26,6 +26,22 @@ def overpass(query, timeout=180):
     raise last
 
 
+def osm_api(s, w, n, e):
+    """Overpass 가 안 될 때: OSM API map 호출로 같은 모양(elements: way + tags + geometry) 만들기"""
+    import xml.etree.ElementTree as ET
+    url = f'https://api.openstreetmap.org/api/0.6/map?bbox={w},{s},{e},{n}'
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
+        root = ET.fromstring(r.read())
+    nodes = {nd.get('id'): (float(nd.get('lat')), float(nd.get('lon'))) for nd in root.iter('node')}
+    els = []
+    for wy in root.iter('way'):
+        tags = {t.get('k'): t.get('v') for t in wy.findall('tag')}
+        if not ('golf' in tags or tags.get('leisure') == 'golf_course' or tags.get('natural') == 'water'): continue
+        geom = [{'lat': nodes[nd.get('ref')][0], 'lon': nodes[nd.get('ref')][1]} for nd in wy.findall('nd') if nd.get('ref') in nodes]
+        els.append({'type': 'way', 'id': int(wy.get('id')), 'tags': tags, 'geometry': geom})
+    return {'elements': els}
+
+
 def tx(lon, z): return (lon + 180) / 360 * 2 ** z
 def ty(lat, z):
     r = math.radians(lat)
@@ -77,6 +93,11 @@ def main():
             json.dump(d, open(os.path.join(OUT, t['slug'] + '.osm.json'), 'w'), ensure_ascii=False)
         except Exception as ex:
             print('osm fail', t['slug'], ex)
+            try:
+                json.dump(osm_api(s, w, n, e), open(os.path.join(OUT, t['slug'] + '.osm.json'), 'w'), ensure_ascii=False)
+                print('osm api ok', t['slug'])
+            except Exception as ex2:
+                print('osm api fail', t['slug'], ex2)
         m = mosaic(t['slug'], t['bb'], t.get('z', 18)) if t.get('img', True) else None
         if m: meta[t['slug']] = m
         time.sleep(1)
