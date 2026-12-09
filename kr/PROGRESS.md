@@ -12,7 +12,12 @@
 - `kr/tools/osm_fetch.py` + `.github/workflows/kr-osm.yml` — `kr/tools/osm.trigger` 파일을 바꿔 푸시하면 Overpass로 다시 수집
 - `kr/tools/build.py` — 원자료+manual → courses.json / courses/*.json 생성, 공략 문구 자동 작성 (`python3 kr/tools/build.py`)
 
-## 라운드 앱 (kr/play.html)
+## 통합 (12/09, 사용자 요청 "하나로 통합")
+- 골프장 선택 기능을 메인 앱 index.html 에 직접 넣음: `python3 kr/tools/make_play.py --main` (이미 통합된 파일엔 다시 못 돌림). 기본은 올림픽CC, 선수 탭 → 골프장 바꾸기.
+- 메인 모드는 기존 저장 키(occ-*), 방 주소(occ-golf-), 클라우드 문서, 음성 경로를 그대로 유지. kr/play.html, kr/index.html 은 메인(../)으로 넘겨 주는 페이지.
+- 아래 'kr/play.html' 설명은 통합 전 기록. picker 코드는 kr/tools/play_picker.js 가 원본이므로 고칠 땐 index.html 안의 같은 코드도 함께 고쳐야 함.
+
+## 라운드 앱 (kr/play.html, 통합 전)
 - 메인 앱 index.html 을 `kr/tools/make_play.py` 가 복사·변환해서 만든다 (메인 앱은 읽기만). 메인 앱이 바뀌면 이 스크립트만 다시 돌리면 됨.
 - 골프장 선택 화면·홀 데이터 변환 코드는 `kr/tools/play_picker.js`.
 - 바뀌는 점: 골프장 고르기(9홀 코스 2개 조합 가능), 홀 그림 대신 모양 아이콘, 지도에 있는 그린 좌표로 GPS 거리 자동, 올림픽CC 전용 음성 멘트·공략 낭독은 올림픽CC 선택 때만.

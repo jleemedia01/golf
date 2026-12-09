@@ -1,4 +1,5 @@
 // ===== 전국 골프장 선택 (kr/play.html 전용, make_play.py 가 메인 앱 스크립트 안에 넣음) =====
+const KRB=/\/kr\/[^/]*$/.test(location.pathname)?'':'kr/';
 const KR_FIRST=(()=>{try{return localStorage.getItem('kr-round-v1')==null}catch(e){return false}})();
 let KIDX=null;
 function courseH(d,subs){let hs=[];subs.forEach(k=>{hs=hs.concat(d.courses[k].holes)});
@@ -16,14 +17,14 @@ function applyCourse(def){
 async function setCourse(key,fromRoom){
   if(!key||key==='occ'){applyCourse(null);if(!fromRoom)pub({op:'course',c:'occ'});return}
   const [slug,sub]=key.split('|');
-  try{const d=await (await fetch('courses/'+encodeURIComponent(slug)+'.json')).json();
+  try{const d=await (await fetch(KRB+'courses/'+encodeURIComponent(slug)+'.json')).json();
     const subs=(sub||'0').split(',').map(Number);
     const sn=subName(d,subs);
     applyCourse({key,slug,name:d.name+(sn?' '+sn:''),H:courseH(d,subs),bb:d.bb||null,c:d.lat?[d.lat,d.lon]:null});
     if(!fromRoom)pub({op:'course',c:key})}
   catch(e){alert('골프장 정보를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.')}}
 async function openPick(){
-  if(!KIDX){try{KIDX=(await (await fetch('courses.json')).json()).courses.filter(c=>c.complete)}catch(e){alert('골프장 목록을 불러오지 못했어요.');return}}
+  if(!KIDX){try{KIDX=(await (await fetch(KRB+'courses.json')).json()).courses.filter(c=>c.complete)}catch(e){alert('골프장 목록을 불러오지 못했어요.');return}}
   let q='',sel=null,det=null;const box=document.createElement('div');box.id='pick';document.body.appendChild(box);
   const close=()=>box.remove();
   const norm=x=>String(x||'').toLowerCase().replace(/\s|컨트리클럽|골프클럽|cc|gc/g,'');
@@ -44,7 +45,7 @@ async function openPick(){
       if(scored&&!confirm('지금 라운드의 스코어는 그대로 두고 홀 정보만 바뀌어요. 바꿀까요? (새 라운드는 설정의 새 라운드 시작)'))return;
       close();await setCourse(b.dataset.k);return}
     if(b.dataset.s){if(sel===b.dataset.s){sel=null;det=null;draw();return}sel=b.dataset.s;det=null;draw();
-      try{det=await (await fetch('courses/'+encodeURIComponent(sel)+'.json')).json()}catch(e){det={courses:[]}}
+      try{det=await (await fetch(KRB+'courses/'+encodeURIComponent(sel)+'.json')).json()}catch(e){det={courses:[]}}
       const o=subOpts(det);if(o.length===1){close();await setCourse(sel+'|'+o[0].k);return}draw()}});
   draw();
 }
@@ -68,9 +69,9 @@ function drawHoleMaps(){const els=[...document.querySelectorAll('.hmapl:not([dat
     m.fitBounds(Lf.latLngBounds(ln).pad(0.18))})})}
 new MutationObserver(()=>{if(!isOCC())drawHoleMaps()}).observe(document.body,{childList:true,subtree:true});
 //--BOOT--
-try{if(KR_FIRST){const o=JSON.parse(localStorage.getItem('occ-round-v1')||'null');if(o){
+if(KRB===''){try{if(KR_FIRST){const o=JSON.parse(localStorage.getItem('occ-round-v1')||'null');if(o){
   if(o.players&&!S.players.length)S.players=o.players.map(p=>Object.assign({},p));
   if(o.custom&&!S.custom)S.custom=o.custom;if(o.vo)S.vo=o.vo;
   if(o.greens){S.greensBy=S.greensBy||{};S.greensBy.occ=o.greens;if(!S.cdef)S.greens=Object.assign({},o.greens)}
   save();render()}}}catch(e){}
-if(!S.picked&&!S.cdef)openPick();
+if(!S.picked&&!S.cdef)openPick();}

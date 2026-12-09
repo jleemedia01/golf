@@ -3,9 +3,12 @@
 import os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+MAIN = '--main' in sys.argv  # 메인 앱(index.html)에 직접 통합
 s = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+if 'const OCC_H=H' in s: sys.exit('이미 통합된 index.html 입니다')
 
-def rep(old, new, count=1):
+def rep(old, new, count=1, page_only=False):
+    if page_only and MAIN: return
     global s
     n = s.count(old)
     if n != count:
@@ -14,16 +17,16 @@ def rep(old, new, count=1):
 
 # ---- 머리말 ----
 rep('<title>올림픽CC 라운드 기록</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png">',
-    '<title>골프 라운드 기록</title><link rel="apple-touch-icon" href="../icon-180.png">')
-rep('<meta name="apple-mobile-web-app-title" content="올림픽CC">', '<meta name="apple-mobile-web-app-title" content="골프 라운드">')
-s = re.sub(r'<meta name="claude:search" content="[^"]*">',
+    '<title>골프 라운드 기록</title><link rel="apple-touch-icon" href="../icon-180.png">', page_only=True)
+rep('<meta name="apple-mobile-web-app-title" content="올림픽CC">', '<meta name="apple-mobile-web-app-title" content="골프 라운드">', page_only=True)
+if not MAIN: s = re.sub(r'<meta name="claude:search" content="[^"]*">',
            '<meta name="claude:search" content="전국 골프장을 골라 라운딩하며 쓰는 모바일 골프 스코어카드 앱. 올림픽CC 앱의 기능(스코어·리액션·공략·GPS 그린 거리·클럽 추천)을 다른 골프장에 쓸 수 있게 한 판.">', s, count=1)
 rep('<h1>올림픽CC 라운드</h1>', '<h1 id="cname">올림픽CC 라운드</h1>')
 
 # ---- 코스 데이터: H 를 바꿀 수 있게 ----
 rep('const H=[', 'let H=[')
 rep('\nconst CH=[', "\nconst OCC_H=H;let CN='올림픽CC';const isOCC=()=>H===OCC_H;const NH=()=>H.length;\nconst CH=[")
-rep("const KEY='occ-round-v1',HKEY='occ-hist-v1';", "const KEY='kr-round-v1',HKEY='kr-hist-v1';")
+rep("const KEY='occ-round-v1',HKEY='occ-hist-v1';", "const KEY='kr-round-v1',HKEY='kr-hist-v1';", page_only=True)
 rep('holesN:9,cur:0', 'holesN:NH(),cur:0')
 rep('const hole=i=>H[i%9];', 'const hole=i=>H[i%H.length];')
 rep('<img class="hmap" src="${MAPS[i%9]}" alt="${i%9+1}번 홀 코스맵">',
@@ -52,14 +55,14 @@ rep('`올림픽CC 라운드 결과\\n`', '`${CN} 라운드 결과\\n`')
 rep("title:'올림픽CC 같이 기록해요',text:'올림픽CC 스코어 같이 기록해요! ", "title:CN+' 같이 기록해요',text:CN+' 스코어 같이 기록해요! ")
 rep("writeText('올림픽CC 같이 기록해요! '+u)", "writeText(CN+' 같이 기록해요! '+u)")
 # 방(같이 기록하기): 메인 앱과 섞이지 않게 + 골프장 전달
-rep("const TOP=c=>'https://ntfy.sh/occ-golf-'+c;", "const TOP=c=>'https://ntfy.sh/krgolf-'+c;")
+rep("const TOP=c=>'https://ntfy.sh/occ-golf-'+c;", "const TOP=c=>'https://ntfy.sh/krgolf-'+c;", page_only=True)
 rep("if(create){pub({op:'holes',n:S.holesN});", "if(create){if(S.cdef)pub({op:'course',c:S.cdef.key});pub({op:'holes',n:S.holesN});")
 rep("else if(o.op==='holes'){S.holesN=o.n;if(S.cur>=S.holesN)S.cur=0}",
     "else if(o.op==='course'){if(!S.cdef||S.cdef.key!==o.c)setCourse(o.c,true)}else if(o.op==='holes'){S.holesN=o.n;if(S.cur>=S.holesN)S.cur=0}")
 # 클라우드 저장은 메인 앱과 다른 문서에
-s = s.replace(".doc('current')", ".doc('kr-current')").replace(".doc('history')", ".doc('kr-history')")
+if not MAIN: s = s.replace(".doc('current')", ".doc('kr-current')").replace(".doc('history')", ".doc('kr-history')")
 # 음성 파일은 상위 폴더(audio/)
-rep("return p.replace(/[^/]*$/,'')})();", "return p.replace(/[^/]*$/,'')+'../'})();")
+rep("return p.replace(/[^/]*$/,'')})();", "return p.replace(/[^/]*$/,'')+'../'})();", page_only=True)
 
 PICK_ALL = open(os.path.join(ROOT, 'kr', 'tools', 'play_picker.js'), encoding='utf-8').read()
 PICK, BOOT = PICK_ALL.split('//--BOOT--')
@@ -79,6 +82,6 @@ CSS = '''<style>
 </style>'''
 rep('</head>', CSS + '\n</head>')
 rep('\nrender();\n}\n</script>', '\nrender();\n' + BOOT + '\n}\n</script>')
-out = os.path.join(ROOT, 'kr', 'play.html')
+out = os.path.join(ROOT, 'index.html') if MAIN else os.path.join(ROOT, 'kr', 'play.html')
 open(out, 'w', encoding='utf-8').write(s)
 print('saved', out, len(s))
