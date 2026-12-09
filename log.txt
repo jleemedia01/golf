@@ -1,32 +1,21 @@
 overpass fail https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
 overpass fail https://overpass.kumi.systems/api/interpreter Expecting value: line 1 column 1 (char 0)
 overpass fail https://overpass.private.coffee/api/interpreter Expecting value: line 1 column 1 (char 0)
-osm fail w376925267 Expecting value: line 1 column 1 (char 0)
-overpass fail https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
-overpass fail https://overpass.kumi.systems/api/interpreter Expecting value: line 1 column 1 (char 0)
-overpass fail https://overpass.private.coffee/api/interpreter Expecting value: line 1 column 1 (char 0)
-osm fail w378243761 Expecting value: line 1 column 1 (char 0)
-overpass fail https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
-overpass fail https://overpass.kumi.systems/api/interpreter Expecting value: line 1 column 1 (char 0)
-overpass fail https://overpass.private.coffee/api/interpreter Expecting value: line 1 column 1 (char 0)
 osm fail w389428315 Expecting value: line 1 column 1 (char 0)
+osm api ok w389428315
 overpass fail https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
 overpass fail https://overpass.kumi.systems/api/interpreter Expecting value: line 1 column 1 (char 0)
 overpass fail https://overpass.private.coffee/api/interpreter Expecting value: line 1 column 1 (char 0)
 osm fail w391816723 Expecting value: line 1 column 1 (char 0)
+osm api ok w391816723
+overpass fail https://overpass-api.de/api/interpreter HTTP Error 504: Gateway Timeout
 overpass fail https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
 overpass fail https://overpass.kumi.systems/api/interpreter Expecting value: line 1 column 1 (char 0)
 overpass fail https://overpass.private.coffee/api/interpreter Expecting value: line 1 column 1 (char 0)
-osm fail w391816726 Expecting value: line 1 column 1 (char 0)
-overpass fail https://overpass-api.de/api/interpreter HTTP Error 504: Gateway Timeout
-overpass fail https://overpass.kumi.systems/api/interpreter Expecting value: line 1 column 1 (char 0)
-overpass fail https://overpass.private.coffee/api/interpreter Expecting value: line 1 column 1 (char 0)
-osm fail w524541821 Expecting value: line 1 column 1 (char 0)
-overpass fail https://overpass-api.de/api/interpreter HTTP Error 504: Gateway Timeout
-overpass fail https://overpass.kumi.systems/api/interpreter Expecting value: line 1 column 1 (char 0)
-overpass fail https://overpass.private.coffee/api/interpreter Expecting value: line 1 column 1 (char 0)
 osm fail w625850269 Expecting value: line 1 column 1 (char 0)
+osm api ok w625850269
 overpass fail https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
 overpass fail https://overpass.kumi.systems/api/interpreter Expecting value: line 1 column 1 (char 0)
 overpass fail https://overpass.private.coffee/api/interpreter Expecting value: line 1 column 1 (char 0)
 osm fail w95038747 Expecting value: line 1 column 1 (char 0)
+osm api ok w95038747
