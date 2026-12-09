@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>올림픽CC 라운드 기록</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="올림픽CC"><meta name="theme-color" content="#1f5a43">
-<meta name="claude:search" content="올림픽CC 9홀 코스에서 라운딩하며 쓰는 모바일 골프 스코어카드 앱. 홀마다 타수와 퍼트를 기록하면 결과에 따라 과장된 리액션 화면이 뜨고, 홀별 공략법, GPS 실시간 그린 거리와 샷 거리 측정, 클럽 추천, 플레이어 캐릭터·닉네임 등록을 제공한다. 짙은 초록과 주황 색의 앱 화면.">
+<title>골프콩</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="골프콩"><meta name="theme-color" content="#1f5a43">
+<meta name="claude:search" content="골프콩 — 올림픽CC 9홀 코스에서 라운딩하며 쓰는 모바일 골프 스코어카드 앱. 홀마다 타수와 퍼트를 기록하면 결과에 따라 과장된 리액션 화면이 뜨고, 홀별 공략법, GPS 실시간 그린 거리와 샷 거리 측정, 클럽 추천, 플레이어 캐릭터·닉네임 등록을 제공한다. 짙은 초록과 주황 색의 앱 화면.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -213,7 +213,7 @@ let KIDX=null;
 function courseH(d,subs){let hs=[];subs.forEach(k=>{hs=hs.concat(d.courses[k].holes)});
   return hs.map(h=>{const st=h.strategy||{};return{m:h.m,par:h.par,hc:h.hc||'-',t:st.t||'',sh:st.sh||(h.par===3?'P':'S'),plan:st.plan||[],tips:st.tips||[],g:h.green||null,tee:h.tee||null,ln:h.line||null,hz:(h.hazards||[]).filter(z=>z.p).map(z=>[z.k,z.p[0],z.p[1]])}})}
 function subName(d,subs){return subs.map(k=>d.courses[k].name).filter(Boolean).join(' → ')}
-function updTitle(){const el=document.getElementById('cname');if(el)el.textContent=CN+' 라운드';document.title=CN+' 라운드 기록'}
+function updTitle(){const el=document.getElementById('cname');if(el)el.textContent=CN+' 라운드';document.title='골프콩 · '+CN}
 function syncCourse(){const c=S.cdef,nh=c&&c.H&&c.H.length?c.H:OCC_H;if(H!==nh){H=nh;CN=c?c.name:'올림픽CC'}updTitle()}
 function applyCourse(def){
   S.greensBy=S.greensBy||{};const oldKey=S.cdef?S.cdef.key:'occ';S.greensBy[oldKey]=S.greens||{};
