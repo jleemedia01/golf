@@ -27,7 +27,8 @@ rep("const KEY='occ-round-v1',HKEY='occ-hist-v1';", "const KEY='kr-round-v1',HKE
 rep('holesN:9,cur:0', 'holesN:NH(),cur:0')
 rep('const hole=i=>H[i%9];', 'const hole=i=>H[i%H.length];')
 rep('<img class="hmap" src="${MAPS[i%9]}" alt="${i%9+1}번 홀 코스맵">',
-    '${isOCC()?`<img class="hmap" src="${MAPS[i%9]}" alt="${i%9+1}번 홀 코스맵">`:`<div class="hmap hsvg">${holeSVG(h.sh||\'S\')}</div>`}')
+    '${isOCC()?`<img class="hmap" src="${MAPS[i%9]}" alt="${i%9+1}번 홀 코스맵">`:holeMapHTML(i)}')
+rep('<span>핸디캡 ${h.hc}</span>', "${h.hc&&h.hc!=='-'?`<span>핸디캡 ${h.hc}</span>`:''}")
 # 홀별 저장(그린 위치·핀)은 코스 홀 수 기준
 s = s.replace('S.cur%9===6', '(isOCC()&&S.cur%9===6)')
 n = s.count('S.cur%9')
@@ -64,7 +65,7 @@ PICK_ALL = open(os.path.join(ROOT, 'kr', 'tools', 'play_picker.js'), encoding='u
 PICK, BOOT = PICK_ALL.split('//--BOOT--')
 rep("const NH=()=>H.length;\n", "const NH=()=>H.length;\n" + PICK + "\n")
 CSS = '''<style>
-.hsvg{background:none;max-width:200px;margin:12px auto 0}.hsvg svg{width:100%;height:auto;display:block}
+.hsvg{background:none;max-width:200px;margin:12px auto 0}.hmapl{height:300px;margin-top:12px;border-radius:12px;overflow:hidden;background:#cfe5c2;z-index:0}.hsvg svg{width:100%;height:auto;display:block}
 #pick{position:fixed;inset:0;z-index:90;background:var(--bg);overflow:auto;padding:0 0 40px}
 #pick .ph{background:var(--g);color:#fff;padding:16px 0 14px;position:sticky;top:0;z-index:1}
 #pick .ph h2{font-size:26px}#pick .ph p{margin:2px 0 0;font-size:13px;opacity:.85}

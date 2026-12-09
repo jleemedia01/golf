@@ -140,10 +140,10 @@ def hole_facts(h):
         if kind not in ('bunker', 'water_hazard', 'lateral_water_hazard', 'out_of_bounds'): continue
         fw, lt = along(tee, green, (f[1], f[2]))
         if fw < -10 or fw > total + 45 or abs(lt) > 55: continue
-        hz.append({'k': kind, 'fwd': round(fw), 'lat': round(lt)})
+        hz.append({'k': kind, 'fwd': round(fw), 'lat': round(lt), 'p': [f[1], f[2]]})
     return {'ref': t.get('ref'), 'name': t.get('name'), 'par': par, 'hc': num(t.get('handicap')),
             'm': m, 'msrc': msrc, 'tee': [tee[0], tee[1]], 'green': [round(green[0], 6), round(green[1], 6)],
-            'greenSrc': 'osm:green' if green != end else 'osm:hole-end', 'bend': bend, 'hz': hz, 'straight': round(total),
+            'greenSrc': 'osm:green' if green != end else 'osm:hole-end', 'bend': bend, 'hz': hz, 'straight': round(total), 'line': [[round(p[0], 6), round(p[1], 6)] for p in g],
             'course': t.get('golf:course') or t.get('course')}
 
 # ---------- 공략 문구 생성 ----------
@@ -342,7 +342,7 @@ def hole_rec(no, f=None, par=None, m=None, hc=None, msrc=None, yd=None):
     h = {'no': no, 'par': par, 'm': m, 'mSrc': msrc, 'hc': hc}
     if yd: h['yd'] = yd
     if f:
-        h.update({'name': f['name'], 'green': f['green'], 'greenSrc': f['greenSrc'], 'tee': f['tee'],
+        h.update({'name': f['name'], 'green': f['green'], 'greenSrc': f['greenSrc'], 'tee': f['tee'], 'line': f['line'],
                   'dogleg': f['bend']['side'] if f['bend'] else None, 'hazards': f['hz']})
         if h['par'] is None: h['par'] = f['par']
         if h['m'] is None and f['m']: h['m'] = f['m']; h['mSrc'] = f['msrc']
@@ -431,6 +431,7 @@ for c in courses:
     if subs:
         out = dict(rec)
         out['courses'] = subs
+        out['bb'] = c.get('bb')
         out['sources'] = ['© OpenStreetMap contributors (ODbL)'] + ((man or {}).get('sources') or [])
         out['note'] = '공략(strategy)은 파·거리·도그레그·벙커/해저드 위치 같은 사실 정보만으로 자동 작성한 것이며 골프장 공식 공략이 아닙니다.'
         json.dump(out, open(os.path.join(KR, 'courses', slug + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
