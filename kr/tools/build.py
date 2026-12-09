@@ -38,7 +38,7 @@ def sido_guess(lat, lon):
     if lat < 33.7: return '제주'
     return ''
 
-EXCL = re.compile(r'연습장|드라이빙|레인지|range|스크린|골프존|인도어|실내|퍼팅|미니|파크골프|park ?golf|게이트볼|시뮬|연습', re.I)
+EXCL = re.compile(r'연습장|드라이빙|레인지|range|스크린|골프존(?!카운티)|인도어|실내|퍼팅|미니|파크골프|park ?golf|게이트볼|시뮬|연습', re.I)
 
 def clean_name(t):
     n = t.get('name:ko') or t.get('name') or ''
