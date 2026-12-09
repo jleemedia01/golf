@@ -211,9 +211,9 @@ const white=i=>{const r=a[i*4],g=a[i*4+1],b=a[i*4+2],mn=Math.min(r,g,b);return m
 for(let i=0;i<W;i++){st.push(i,(H-1)*W+i)}for(let j=0;j<H;j++){st.push(j*W,j*W+W-1)}
 while(st.length){const i=st.pop();if(seen[i]||!white(i))continue;seen[i]=1;a[i*4+3]=0;const px=i%W;if(px>0)st.push(i-1);if(px<W-1)st.push(i+1);if(i>=W)st.push(i-W);if(i<W*(H-1))st.push(i+W)}
 x.putImageData(d,0,0);return cv}
-function makeCustom(file,sheet){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const m={},q=[['wow',0,0],['happy',1,0],['ok',0,1],['sad',1,1]];
+function makeCustom(file,sheet){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const ar=im.width/im.height;if(sheet&&(ar<.85||ar>1.18))sheet=false;const m={},q=[['wow',0,0],['happy',1,0],['ok',0,1],['sad',1,1]];
 for(const[k,qx,qy]of q){const cv=document.createElement('canvas');cv.width=cv.height=220;const sw=sheet?im.width/2:im.width,sh=sheet?im.height/2:im.height,sx=sheet?qx*sw:0,sy=sheet?qy*sh:0,sz=Math.min(sw,sh);
-cv.getContext('2d').drawImage(im,sx+(sw-sz)/2,sy+(sh-sz)/2,sz,sz,0,0,220,220);cutBg(cv);let u=cv.toDataURL('image/webp',.8);if(!u.startsWith('data:image/webp'))u=cv.toDataURL('image/png');m[k]=u}
+cv.getContext('2d').drawImage(im,sx+(sw-sz)/2,sy+(sheet?(sh-sz)/2:(sh-sz)*.2),sz,sz,0,0,220,220);if(sheet)cutBg(cv);let u=cv.toDataURL('image/webp',.8);if(!u.startsWith('data:image/webp'))u=cv.toDataURL('image/png');m[k]=u}
 S.custom=S.custom||[];const id='u'+Date.now().toString(36);S.custom.push({id,k:'내 캐릭터 '+S.custom.length+1,m});S.custom[S.custom.length-1].k='내 캐릭터 '+S.custom.length;newChar=id;save();renderPlayers()};im.src=fr.result};fr.readAsDataURL(file)}
 function holeSVG(sh){const P={R:'M48 190 L48 100 Q48 70 84 46',L:'M72 190 L72 100 Q72 70 36 46',r:'M52 190 L62 110 Q66 80 70 46',S:'M60 192 L60 40',K:'M84 190 L84 140 L40 96 L40 46',Z:'M66 190 L74 120 Q76 90 48 46',P:'M60 182 L60 66'}[sh];
 const g={R:[86,38],L:[34,38],r:[70,38],S:[60,32],K:[40,38],Z:[46,38],P:[60,56]}[sh],w=sh==='P'?20:26;
