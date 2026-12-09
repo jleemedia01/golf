@@ -52,7 +52,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border
 .strip button.done::after{content:"";position:absolute;right:3px;top:3px;width:9px;height:9px;border-radius:50%;background:var(--o)}
 </style>
 <header class="top"><div class="wrap">
-  <div class="row"><div><h1 id="cname">올림픽CC 라운드</h1><div class="sub" id="sub">파36 · 3,335m</div></div><button class="snd" id="snd">소리 켬</button></div>
+  <div class="row"><div><h1 id="cname" data-pick="1" role="button" tabindex="0" aria-label="골프장 바꾸기" style="cursor:pointer">올림픽CC 라운드 ▾</h1><div class="sub" id="sub">파36 · 3,335m</div></div><button class="snd" id="snd">소리 켬</button></div>
   <div class="strip" id="strip"></div>
 </div></header>
 <nav class="tabs" id="tabs">
@@ -213,7 +213,7 @@ let KIDX=null;
 function courseH(d,subs){let hs=[];subs.forEach(k=>{hs=hs.concat(d.courses[k].holes)});
   return hs.map(h=>{const st=h.strategy||{};return{m:h.m,par:h.par,hc:h.hc||'-',t:st.t||'',sh:st.sh||(h.par===3?'P':'S'),plan:st.plan||[],tips:st.tips||[],g:h.green||null,tee:h.tee||null,ln:h.line||null,hz:(h.hazards||[]).filter(z=>z.p).map(z=>[z.k,z.p[0],z.p[1]])}})}
 function subName(d,subs){return subs.map(k=>d.courses[k].name).filter(Boolean).join(' → ')}
-function updTitle(){const el=document.getElementById('cname');if(el)el.textContent=CN+' 라운드';document.title='골프콩 · '+CN}
+function updTitle(){const el=document.getElementById('cname');if(el)el.textContent=CN+' 라운드 ▾';document.title='골프콩 · '+CN}
 function syncCourse(){const c=S.cdef,nh=c&&c.H&&c.H.length?c.H:OCC_H;if(H!==nh){H=nh;CN=c?c.name:'올림픽CC'}updTitle()}
 function applyCourse(def){
   S.greensBy=S.greensBy||{};const oldKey=S.cdef?S.cdef.key:'occ';S.greensBy[oldKey]=S.greens||{};

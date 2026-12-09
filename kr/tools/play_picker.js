@@ -5,7 +5,7 @@ let KIDX=null;
 function courseH(d,subs){let hs=[];subs.forEach(k=>{hs=hs.concat(d.courses[k].holes)});
   return hs.map(h=>{const st=h.strategy||{};return{m:h.m,par:h.par,hc:h.hc||'-',t:st.t||'',sh:st.sh||(h.par===3?'P':'S'),plan:st.plan||[],tips:st.tips||[],g:h.green||null,tee:h.tee||null,ln:h.line||null,hz:(h.hazards||[]).filter(z=>z.p).map(z=>[z.k,z.p[0],z.p[1]])}})}
 function subName(d,subs){return subs.map(k=>d.courses[k].name).filter(Boolean).join(' → ')}
-function updTitle(){const el=document.getElementById('cname');if(el)el.textContent=CN+' 라운드';document.title='골프콩 · '+CN}
+function updTitle(){const el=document.getElementById('cname');if(el)el.textContent=CN+' 라운드 ▾';document.title='골프콩 · '+CN}
 function syncCourse(){const c=S.cdef,nh=c&&c.H&&c.H.length?c.H:OCC_H;if(H!==nh){H=nh;CN=c?c.name:'올림픽CC'}updTitle()}
 function applyCourse(def){
   S.greensBy=S.greensBy||{};const oldKey=S.cdef?S.cdef.key:'occ';S.greensBy[oldKey]=S.greens||{};
