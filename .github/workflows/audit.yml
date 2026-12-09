@@ -1,0 +1,21 @@
+name: 녹음 받아쓰기 검수
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["tts/audit.py", "tts/audit.trigger"]
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q faster-whisper
+      - run: python3 tts/audit.py
+      - name: 결과 커밋
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add tts/audit.json
+          git diff --cached --quiet || (git commit -m "녹음 검수 결과" && for i in 1 2 3; do git pull --rebase -q origin main && git push && break; sleep 5; done)
