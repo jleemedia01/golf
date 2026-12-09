@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>올림픽CC 라운드 기록</title>
+<title>올림픽CC 라운드 기록</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="올림픽CC"><meta name="theme-color" content="#1f5a43">
 <meta name="claude:search" content="올림픽CC 9홀 코스에서 라운딩하며 쓰는 모바일 골프 스코어카드 앱. 홀마다 타수와 퍼트를 기록하면 결과에 따라 과장된 리액션 화면이 뜨고, 홀별 공략법, GPS 실시간 그린 거리와 샷 거리 측정, 클럽 추천, 플레이어 캐릭터·닉네임 등록을 제공한다. 짙은 초록과 주황 색의 앱 화면.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
@@ -435,7 +435,7 @@ if(t.id==='gAuto'){autoSay=!autoSay;t.textContent=autoSay?'자동 음성 안내 
 if(t.id==='rNew'){const c=Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join('');joinRoom(c,true);return}
 if(t.id==='rJoin'){const c=($('rCode').value||'').trim().toLowerCase();if(/^[a-z0-9]{6}$/.test(c))joinRoom(c,false);else $('rCode').focus();return}
 if(t.id==='rLeave'){leaveRoom();return}
-if(t.id==='rCopy'||t.id==='rInvite'){if(t.id==='rInvite'&&!room){const c=Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join('');joinRoom(c,true)}const u=shareURL();if(navigator.share){navigator.share({title:'올림픽CC 같이 기록해요',text:'올림픽CC 스코어 같이 기록해요!',url:u}).catch(()=>{});return}navigator.clipboard.writeText('올림픽CC 같이 기록해요! '+u).then(()=>{t.textContent='복사했어요! 단톡방에 붙여넣기'},()=>{t.textContent=u});return}
+if(t.id==='rCopy'||t.id==='rInvite'){if(t.id==='rInvite'&&!room){const c=Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join('');joinRoom(c,true)}const u=shareURL();if(navigator.share){navigator.share({title:'올림픽CC 같이 기록해요',text:'올림픽CC 스코어 같이 기록해요! 링크는 Safari(안드로이드는 Chrome)로 열고 홈 화면에 추가해 주세요.',url:u}).catch(()=>{});return}navigator.clipboard.writeText('올림픽CC 같이 기록해요! '+u).then(()=>{t.textContent='복사했어요! 단톡방에 붙여넣기'},()=>{t.textContent=u});return}
 if(D.pin!==undefined){S.pins=S.pins||{};S.pins[S.cur%9]=+D.pin;pub({op:'pin',h:S.cur%9,v:+D.pin});save();renderDist();return}
 if(t.id==='gOn'){gpsToggle();return}
 if(t.id==='gSet'){setMode=!setMode;ensureMap(updGPS);gmsg(setMode?'지도에서 이 홀 그린 한가운데를 탭하세요.':'그린 지정을 취소했어요.');updGPS();return}
@@ -531,6 +531,29 @@ return `<div class="card"><h3 style="font-size:20px;margin-bottom:6px">같이 �
 {const m=location.hash.match(/^#r-([a-z0-9]{6})$/i);if(m&&m[1].toLowerCase()!==S.room)joinRoom(m[1].toLowerCase(),false);else if(S.room){room=S.room;joinT=Math.floor(Date.now()/1000);connect()}}
 render();
 }
+</script>
+<script>
+(function(){const ua=navigator.userAgent,std=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(std)return;
+const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),kakao=/KAKAOTALK/i.test(ua),inapp=kakao||/NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua),safari=ios&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|Whale|NAVER|KAKAOTALK/i.test(ua),android=/Android/i.test(ua);
+if(!ios&&!android)return;let dp=null;try{if(localStorage.getItem('a2hsOff')===location.hash+'|'+new Date().toDateString())return}catch(_){}
+const b=document.createElement('div');b.id='a2hs';b.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9000;background:#fff;border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.28);padding:14px 16px;font-size:15px;line-height:1.5;color:#1b2a22';
+const head='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:17px">📲 홈 화면에 추가하세요</b><button type="button" id="a2x" style="border:0;background:#eef2ef;border-radius:50%;width:30px;height:30px;font-size:16px">✕</button></div>';
+const note='<div style="font-size:13px;color:#667;margin-top:6px">앱처럼 바로 열리고 음성·GPS가 더 잘 돼요. 같이 기록하는 방도 그대로 이어져요.</div>';
+let body;
+if(inapp)body='지금은 '+(kakao?'카카오톡':'앱')+' 안에서 열려 있어서 홈 화면에 추가할 수 없어요.'+(kakao?'<button type="button" id="a2o" class="btn o" style="width:100%;margin-top:10px">'+(ios?'Safari':'Chrome')+'로 열기</button>':'<br>오른쪽 아래(또는 위) <b>⋯</b> 메뉴에서 <b>'+(ios?'Safari':'다른 브라우저')+'로 열기</b>를 누르세요.');
+else if(ios&&!safari)body='<b>Safari</b>에서 이 링크를 열어야 홈 화면에 추가할 수 있어요. 주소를 복사해서 Safari에 붙여 넣으세요.<button type="button" id="a2c" class="btn o" style="width:100%;margin-top:10px">주소 복사</button>';
+else if(ios)body='① 아래쪽 <b>공유 버튼</b> <span style="display:inline-block;border:1.5px solid #333;border-radius:4px;padding:0 4px;font-size:12px">↑</span>을 눌러요 (안 보이면 <b>⋯</b> 버튼 안에 있어요)<br>② <b>홈 화면에 추가</b>를 눌러요<br>③ 오른쪽 위 <b>추가</b>를 누르면 끝!';
+else body='<span id="a2t">오른쪽 위 <b>⋮</b> 메뉴 → <b>홈 화면에 추가</b>(또는 앱 설치)를 누르세요.</span><button type="button" id="a2i" class="btn o" style="width:100%;margin-top:10px;display:none">홈 화면에 추가</button>';
+b.innerHTML=head+'<div>'+body+'</div>'+note;
+const show=()=>{if(!document.getElementById('a2hs'))document.body.appendChild(b)};setTimeout(show,1500);
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;const i=b.querySelector('#a2i'),t=b.querySelector('#a2t');if(i){i.style.display='block';if(t)t.style.display='none'}});
+window.addEventListener('appinstalled',()=>b.remove());
+b.addEventListener('click',async e=>{const id=e.target.id;
+if(id==='a2x'){b.remove();try{localStorage.setItem('a2hsOff',location.hash+'|'+new Date().toDateString())}catch(_){}}
+if(id==='a2o')location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
+if(id==='a2c'){try{await navigator.clipboard.writeText(location.href);e.target.textContent='복사했어요! Safari 주소창에 붙여 넣으세요'}catch(_){e.target.textContent=location.href}}
+if(id==='a2i'&&dp){dp.prompt();const r=await dp.userChoice;if(r.outcome==='accepted')b.remove();dp=null}});
+})();
 </script>
 </body>
 </html>
