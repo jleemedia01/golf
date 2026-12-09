@@ -451,6 +451,38 @@ for d in manual:
     out = dict(rec); out['courses'] = subs; out['sources'] = d.get('sources', [])
     out['note'] = '공략(strategy)은 파·거리 같은 사실 정보만으로 자동 작성한 것이며 골프장 공식 공략이 아닙니다.'
     json.dump(out, open(os.path.join(KR, 'courses', slug + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+# ---------- manual_geo (위성 사진으로 직접 확인한 티·그린 좌표) ----------
+# kr/data/manual_geo/<slug>.json: {"slug","src":"satellite-manual","courses":{"코스 번호":{"홀 번호":{"tee":[lat,lon],"green":[lat,lon]}}},"notes"}
+# 코스 JSON 에 tee/green 이 없을 때만 채운다(teeSrc/greenSrc = "sat-manual"). 거리 검사에 안 맞으면 넣지 않는다.
+def geo_ok(h, tee, green):
+    if not h.get('m') or not h.get('par'): return False
+    r = dist(tee, green) / h['m']
+    # 티는 뒤 티(백 티)일 수 있어 스코어카드(레귤러)보다 조금 길 수 있음
+    return 0.85 <= r <= 1.20 if h['par'] == 3 else 0.6 <= r <= 1.10
+for p in sorted(glob.glob(os.path.join(KR, 'data', 'manual_geo', '*.json'))):
+    mg = json.load(open(p, encoding='utf-8'))
+    cp = os.path.join(KR, 'courses', mg['slug'] + '.json')
+    if not os.path.exists(cp): print('manual_geo: 골프장 없음', mg['slug']); continue
+    cd = json.load(open(cp, encoding='utf-8'))
+    n = 0
+    for ci, hm in mg['courses'].items():
+        if int(ci) >= len(cd['courses']): continue
+        for h in cd['courses'][int(ci)]['holes']:
+            g = hm.get(str(h['no']))
+            if not g: continue
+            tee, green = g.get('tee'), g.get('green')
+            if h.get('tee') and h.get('green'): continue
+            t2 = h.get('tee') or tee; g2 = h.get('green') or green
+            if not (t2 and g2) or not geo_ok(h, t2, g2):
+                print('manual_geo 거리 안 맞음, 건너뜀:', mg['slug'], ci, h['no']); continue
+            if not h.get('tee'): h['tee'] = [round(tee[0], 6), round(tee[1], 6)]; h['teeSrc'] = 'sat-manual'
+            if not h.get('green'): h['green'] = [round(green[0], 6), round(green[1], 6)]; h['greenSrc'] = 'sat-manual'
+            n += 1
+    if n:
+        cd['sources'] = (cd.get('sources') or []) + ['티·그린 위치 일부: 위성 사진(Esri World Imagery)에서 직접 확인']
+        json.dump(cd, open(cp, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print('manual_geo', mg['slug'], n, '홀')
+
 SORD = ['서울', '경기', '인천', '강원', '충북', '충남', '대전', '세종', '경북', '대구', '경남', '부산', '울산', '전북', '전남', '광주', '제주', '']
 index.sort(key=lambda r: (not r['complete'], SORD.index(r['sido']) if r['sido'] in SORD else 99, r['name']))
 json.dump({'generated': raw['generated'], 'count': len(index),
