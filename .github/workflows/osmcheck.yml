@@ -1,0 +1,11 @@
+name: 전국 골프장 데이터 점검
+on:
+  push:
+    branches: [main]
+    paths: ["tools/osmcheck.trigger"]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/osmcheck.py
