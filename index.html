@@ -211,10 +211,27 @@ const white=i=>{const r=a[i*4],g=a[i*4+1],b=a[i*4+2],mn=Math.min(r,g,b);return m
 for(let i=0;i<W;i++){st.push(i,(H-1)*W+i)}for(let j=0;j<H;j++){st.push(j*W,j*W+W-1)}
 while(st.length){const i=st.pop();if(seen[i]||!white(i))continue;seen[i]=1;a[i*4+3]=0;const px=i%W;if(px>0)st.push(i-1);if(px<W-1)st.push(i+1);if(i>=W)st.push(i-W);if(i<W*(H-1))st.push(i+W)}
 x.putImageData(d,0,0);return cv}
-function makeCustom(file,sheet){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const ar=im.width/im.height;if(sheet&&(ar<.85||ar>1.18))sheet=false;const m={},q=[['wow',0,0],['happy',1,0],['ok',0,1],['sad',1,1]];
+function makeCustom(file,sheet){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const ar=im.width/im.height;if(sheet&&(ar<.85||ar>1.18))sheet=false;if(!sheet){openCrop(im);return}const m={},q=[['wow',0,0],['happy',1,0],['ok',0,1],['sad',1,1]];
 for(const[k,qx,qy]of q){const cv=document.createElement('canvas');cv.width=cv.height=220;const sw=sheet?im.width/2:im.width,sh=sheet?im.height/2:im.height,sx=sheet?qx*sw:0,sy=sheet?qy*sh:0,sz=Math.min(sw,sh);
 cv.getContext('2d').drawImage(im,sx+(sw-sz)/2,sy+(sheet?(sh-sz)/2:(sh-sz)*.2),sz,sz,0,0,220,220);if(sheet)cutBg(cv);let u=cv.toDataURL('image/webp',.8);if(!u.startsWith('data:image/webp'))u=cv.toDataURL('image/png');m[k]=u}
 S.custom=S.custom||[];const id='u'+Date.now().toString(36);S.custom.push({id,k:'내 캐릭터 '+S.custom.length+1,m});S.custom[S.custom.length-1].k='내 캐릭터 '+S.custom.length;newChar=id;save();renderPlayers()};im.src=fr.result};fr.readAsDataURL(file)}
+function addCustomImg(url){S.custom=S.custom||[];const id='u'+Date.now().toString(36);S.custom.push({id,k:'내 캐릭터 '+(S.custom.length+1),m:{wow:url,happy:url,ok:url,sad:url}});newChar=id;save();renderPlayers()}
+function openCrop(im){const W=280,d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;touch-action:none';
+d.innerHTML='<div style="color:#fff;font-weight:700;font-size:17px">사진을 끌어서 위치를 맞추세요</div><canvas width="'+W*2+'" height="'+W*2+'" style="width:'+W+'px;height:'+W+'px;border-radius:18px;background:#222;touch-action:none"></canvas><div style="display:flex;align-items:center;gap:10px;color:#fff;width:'+W+'px"><span>－</span><input type="range" min="1" max="4" step="0.01" value="1" style="flex:1"><span>＋</span></div><div style="display:flex;gap:10px;width:'+W+'px"><button type="button" class="btn ghost" style="flex:1;background:#fff">취소</button><button type="button" class="btn o" style="flex:1">적용</button></div>';
+document.body.appendChild(d);const cv=d.querySelector('canvas'),x=cv.getContext('2d'),rg=d.querySelector('input'),[bc,bo]=d.querySelectorAll('button');
+const base=Math.max(W/im.width,W/im.height);let z=1,ox=0,oy=0;
+function clamp(){const sc=base*z,iw=im.width*sc,ih=im.height*sc;ox=Math.min(0,Math.max(W-iw,ox));oy=Math.min(0,Math.max(W-ih,oy))}
+function draw(c,k){const sc=base*z;c.clearRect(0,0,W*k,W*k);c.drawImage(im,ox*k,oy*k,im.width*sc*k,im.height*sc*k)}
+{const sc=base;ox=(W-im.width*sc)/2;oy=Math.min(0,(W-im.height*sc)*.2);clamp();draw(x,2)}
+rg.oninput=()=>{const cx=W/2,cy=W/2,old=base*z;z=+rg.value;const nw=base*z;ox=cx-(cx-ox)*nw/old;oy=cy-(cy-oy)*nw/old;clamp();draw(x,2)};
+const pts=new Map();let pd=0,pz=1;
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1]);pz=z}};
+cv.onpointermove=e=>{if(!pts.has(e.pointerId))return;const p0=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
+if(pts.size===2&&pd){const[a,b]=[...pts.values()];const nz=Math.min(4,Math.max(1,pz*Math.hypot(a[0]-b[0],a[1]-b[1])/pd));const old=base*z;z=nz;rg.value=z;ox=W/2-(W/2-ox)*base*z/old;oy=W/2-(W/2-oy)*base*z/old}
+else{ox+=e.clientX-p0[0];oy+=e.clientY-p0[1]}clamp();draw(x,2)};
+cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);pd=0};
+bc.onclick=()=>d.remove();
+bo.onclick=()=>{const o=document.createElement('canvas');o.width=o.height=220;draw(o.getContext('2d'),220/W);let u=o.toDataURL('image/webp',.8);if(!u.startsWith('data:image/webp'))u=o.toDataURL('image/png');d.remove();addCustomImg(u)}}
 function holeSVG(sh){const P={R:'M48 190 L48 100 Q48 70 84 46',L:'M72 190 L72 100 Q72 70 36 46',r:'M52 190 L62 110 Q66 80 70 46',S:'M60 192 L60 40',K:'M84 190 L84 140 L40 96 L40 46',Z:'M66 190 L74 120 Q76 90 48 46',P:'M60 182 L60 66'}[sh];
 const g={R:[86,38],L:[34,38],r:[70,38],S:[60,32],K:[40,38],Z:[46,38],P:[60,56]}[sh],w=sh==='P'?20:26;
 return `<svg viewBox="0 0 120 200" aria-hidden="true"><rect width="120" height="200" rx="14" fill="#cfe5c2"/><path d="${P}" stroke="#7fbf5a" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${P}" stroke="#93cc6e" stroke-width="${w-12}" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/><circle cx="${g[0]}" cy="${g[1]}" r="14" fill="#b6e27c" stroke="#5aa83c" stroke-width="2"/><ellipse cx="${g[0]+15}" cy="${g[1]+12}" rx="6" ry="4" fill="#fbf4e0"/><path d="M${g[0]} ${g[1]} v-20" stroke="#18231d" stroke-width="1.6"/><path d="M${g[0]} ${g[1]-20} l12 4 l-12 4z" fill="#e07a35"/><rect x="${parseFloat(P.split(' ')[1])-9}" y="${sh==='P'?176:186}" width="18" height="8" rx="2" fill="#5aa83c"/></svg>`}
