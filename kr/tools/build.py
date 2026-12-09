@@ -278,11 +278,19 @@ def gen_strategy(f, seed):
     tips = tips[:3]
     return {'t': title, 'sh': sh, 'plan': plan, 'tips': tips, 'src': 'generated'}
 
-# ---------- manual (웹에서 확인한 사실) ----------
-manual = {}
-for p in glob.glob(os.path.join(KR, 'data', 'manual', '*.json')):
+# ---------- manual (웹에서 확인한 사실: par / 핸디캡 / 거리) ----------
+manual = []
+for p in sorted(glob.glob(os.path.join(KR, 'data', 'manual', '*.json'))):
     d = json.load(open(p, encoding='utf-8'))
-    manual[d['osm']] = d
+    d['file'] = os.path.basename(p)
+    manual.append(d)
+
+def find_manual(name):
+    n = name.replace(' ', '')
+    for d in manual:
+        if d.get('osm') and False: pass
+        if d['match'] in n: return d
+    return None
 
 def region_of(c):
     r = raw.get('regions', {}).get(c['id'], {})
@@ -293,79 +301,79 @@ def region_of(c):
     if not sgg and t.get('addr:city'): sgg = t['addr:city']
     return sido, sgg
 
+def hole_rec(no, f=None, par=None, m=None, hc=None, msrc=None, yd=None):
+    h = {'no': no, 'par': par, 'm': m, 'mSrc': msrc, 'hc': hc}
+    if yd: h['yd'] = yd
+    if f:
+        h.update({'name': f['name'], 'green': f['green'], 'greenSrc': f['greenSrc'], 'tee': f['tee'],
+                  'dogleg': f['bend']['side'] if f['bend'] else None, 'hazards': f['hz']})
+        if h['par'] is None: h['par'] = f['par']
+        if h['m'] is None and f['m']: h['m'] = f['m']; h['mSrc'] = f['msrc']
+        if h['hc'] is None and f['hc']: h['hc'] = int(f['hc'])
+    sf = {'par': h['par'], 'm': h['m'], 'hz': (f or {}).get('hz', []), 'bend': (f or {}).get('bend'),
+          'straight': (f or {}).get('straight') or h['m']}
+    h['strategy'] = gen_strategy(sf, str(no) + str(h['m']) + str(h['par']))
+    return h
+
 os.makedirs(os.path.join(KR, 'courses'), exist_ok=True)
+for old in glob.glob(os.path.join(KR, 'courses', '*.json')): os.remove(old)
 index = []
+used_manual = set()
 for c in courses:
     t = c['tags']
     name = clean_name(t)
-    man = manual.get(c['id'])
-    if man and man.get('name'): name = man['name']
     hs = holes_by.get(c['id'], [])
     if not name and not hs: continue
+    man = find_manual(name) if name else None
+    if man and man['file'] in used_manual and not hs: man = None
+    if man: used_manual.add(man['file']); name = man.get('name') or name
     if not name: name = '(이름 없는 골프장)'
     sido, sgg = region_of(c)
     facts = [hole_facts(h) for h in hs]
-    # ref 순 정렬, 코스 구분(golf:course)이 있으면 묶음
-    def refkey(f):
-        r = num(f['ref']); return (f['course'] or '', r if r is not None else 999)
-    facts.sort(key=refkey)
-    slug = slugify(c)
-    holes_out = []
-    for f in facts:
-        hole = {'no': int(num(f['ref'])) if num(f['ref']) else None, 'course': f['course'], 'name': f['name'],
-                'par': f['par'], 'm': f['m'], 'mSrc': f['msrc'], 'hc': int(f['hc']) if f['hc'] else None,
-                'green': f['green'], 'greenSrc': f['greenSrc'], 'tee': f['tee'],
-                'dogleg': f['bend']['side'] if f['bend'] else None,
-                'hazards': f['hz']}
-        holes_out.append(hole)
-    # 웹 확인 자료로 덮어쓰기 (par/거리/핸디캡)
-    if man and man.get('holes'):
-        mh = {(x.get('course') or '', x['no']): x for x in man['holes']}
-        used = set()
-        for h in holes_out:
-            k = ((h['course'] or '') if any(x.get('course') for x in man['holes']) else '', h['no'])
-            x = mh.get(k)
-            if x:
-                used.add(k)
-                for key in ('par', 'm', 'hc', 'name'):
-                    if x.get(key) is not None: h[key] = x[key]
-                if x.get('m') is not None: h['mSrc'] = 'web'
-        for k, x in mh.items():
-            if k not in used:
-                holes_out.append({'no': x['no'], 'course': x.get('course'), 'name': x.get('name'), 'par': x.get('par'),
-                                  'm': x.get('m'), 'mSrc': 'web' if x.get('m') else None, 'hc': x.get('hc'),
-                                  'green': None, 'greenSrc': None, 'tee': None, 'dogleg': None, 'hazards': []})
-        holes_out.sort(key=lambda h: ((h['course'] or ''), h['no'] or 999))
-    for h, f0 in zip(holes_out, holes_out):
-        f = {'par': h['par'], 'm': h['m'], 'hz': h['hazards'], 'bend': ({'side': h['dogleg'], 'at': None} if h['dogleg'] else None),
-             'straight': None}
-        # 원래 도그레그 위치 정보 보존
-        h['strategy'] = None
-    # 공략은 facts 기반 (도그레그 위치 포함)
-    fmap = {id(h): f for h, f in zip(holes_out, facts)} if not (man and man.get('holes')) else {}
-    for i, h in enumerate(holes_out):
-        base = next((f for f in facts if (f['course'] == h['course']) and num(f['ref']) == h['no']), None)
-        f = {'par': h['par'], 'm': h['m'], 'hz': h['hazards'],
-             'bend': base['bend'] if base else None, 'straight': base['straight'] if base else h['m']}
-        h['strategy'] = gen_strategy(f, c['id'] + str(i))
-    complete = bool(holes_out) and len([h for h in holes_out if h['par']]) >= 9 and all(h['par'] for h in holes_out)
-    nholes = len(holes_out)
+    # OSM 홀을 코스(golf:course 태그) 별로 묶고 번호 순 정렬
+    groups = collections.OrderedDict()
+    for f in sorted(facts, key=lambda f: (f['course'] or '', num(f['ref']) or 999)):
+        groups.setdefault(f['course'] or '', []).append(f)
+    subs = []
+    if man:
+        mc = man['courses']
+        # OSM 그룹이 하나이고 번호가 겹치지 않으면, 수동 코스 중 길이가 맞는 것과 연결
+        osm_single = len(groups) == 1 and len({num(f['ref']) for f in facts}) == len(facts)
+        for cname, rows in mc.items():
+            fmap = {}
+            if osm_single and len(mc) == 1:
+                fmap = {int(num(f['ref'])): f for f in facts if num(f['ref'])}
+            hl = [hole_rec(i + 1, fmap.get(i + 1), par=r[0], hc=r[1] if r[1] else None,
+                           m=(r[2] if man.get('unit') == 'm' else round(r[2] * 0.9144)), msrc='web', yd=(None if man.get('unit') == 'm' else r[2])) for i, r in enumerate(rows)]
+            subs.append({'name': cname, 'tee': man.get('tee'), 'holes': hl})
+    else:
+        for gname, fl in groups.items():
+            hl = [hole_rec(int(num(f['ref'])) if num(f['ref']) else None, f) for f in fl]
+            subs.append({'name': gname, 'holes': hl})
+    def full(sc):
+        return len(sc['holes']) >= 9 and all(h['par'] and h['m'] for h in sc['holes'])
+    complete = any(full(sc) for sc in subs)
+    nh = sum(len(sc['holes']) for sc in subs)
     tag_holes = num(t.get('holes') or t.get('golf:holes'))
+    slug = slugify(c)
     rec = {'slug': slug, 'osm': c['id'], 'name': name, 'nameEn': t.get('name:en'), 'sido': sido, 'sgg': sgg,
-           'lat': c['c'][0], 'lon': c['c'][1], 'holes': int(tag_holes) if tag_holes else (man or {}).get('holesTotal') or (nholes if nholes >= 9 else None),
-           'mapped': nholes, 'parTotal': sum(h['par'] for h in holes_out if h['par']) if complete else None,
-           'complete': complete, 'website': t.get('website') or t.get('contact:website') or (man or {}).get('website'),
-           'webChecked': bool(man)}
+           'lat': c['c'][0], 'lon': c['c'][1],
+           'holes': int(tag_holes) if tag_holes else (man or {}).get('holesTotal') or (nh if nh >= 9 else None),
+           'mapped': nh, 'complete': complete, 'web': bool(man),
+           'website': t.get('website') or t.get('contact:website') or None}
     index.append(rec)
-    if holes_out:
+    if subs:
         out = dict(rec)
-        out['holeList'] = holes_out
-        out['sources'] = ['OpenStreetMap contributors (ODbL)'] + ((man or {}).get('sources') or [])
-        out['note'] = '공략 문구(strategy)는 홀의 사실 정보로 자동 작성한 것으로, 골프장 공식 공략이 아닙니다.'
-        json.dump(out, open(os.path.join(KR, 'courses', slug + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        out['courses'] = subs
+        out['sources'] = ['© OpenStreetMap contributors (ODbL)'] + ((man or {}).get('sources') or [])
+        out['note'] = '공략(strategy)은 파·거리·도그레그·벙커/해저드 위치 같은 사실 정보만으로 자동 작성한 것이며 골프장 공식 공략이 아닙니다.'
+        json.dump(out, open(os.path.join(KR, 'courses', slug + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
+missing = [d['file'] for d in manual if d['file'] not in used_manual]
+if missing: print('manual not matched:', missing)
 SORD = ['서울', '경기', '인천', '강원', '충북', '충남', '대전', '세종', '경북', '대구', '경남', '부산', '울산', '전북', '전남', '광주', '제주', '']
-index.sort(key=lambda r: (-(r['complete']), SORD.index(r['sido']) if r['sido'] in SORD else 99, r['name']))
-json.dump({'generated': raw['generated'], 'count': len(index), 'license': 'OpenStreetMap contributors (ODbL) + 골프장 공식 안내 확인',
-           'courses': index}, open(os.path.join(KR, 'courses.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+index.sort(key=lambda r: (not r['complete'], SORD.index(r['sido']) if r['sido'] in SORD else 99, r['name']))
+json.dump({'generated': raw['generated'], 'count': len(index),
+           'license': '© OpenStreetMap contributors (ODbL); 일부 홀 정보는 공개 스코어카드로 확인',
+           'courses': index}, open(os.path.join(KR, 'courses.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('courses', len(index), 'with holes', sum(1 for r in index if r['mapped']), 'complete', sum(1 for r in index if r['complete']))
