@@ -655,6 +655,306 @@
   "emotion": "normal"
  },
  {
+  "id": "d_305",
+  "text": "남은 거리 삼백오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_310",
+  "text": "남은 거리 삼백십 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_315",
+  "text": "남은 거리 삼백십오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_320",
+  "text": "남은 거리 삼백이십 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_325",
+  "text": "남은 거리 삼백이십오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_330",
+  "text": "남은 거리 삼백삼십 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_335",
+  "text": "남은 거리 삼백삼십오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_340",
+  "text": "남은 거리 삼백사십 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_345",
+  "text": "남은 거리 삼백사십오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_350",
+  "text": "남은 거리 삼백오십 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_355",
+  "text": "남은 거리 삼백오십오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_360",
+  "text": "남은 거리 삼백육십 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_365",
+  "text": "남은 거리 삼백육십오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_370",
+  "text": "남은 거리 삼백칠십 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_375",
+  "text": "남은 거리 삼백칠십오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_380",
+  "text": "남은 거리 삼백팔십 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_385",
+  "text": "남은 거리 삼백팔십오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_390",
+  "text": "남은 거리 삼백구십 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_395",
+  "text": "남은 거리 삼백구십오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_400",
+  "text": "남은 거리 사백 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_405",
+  "text": "남은 거리 사백오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_410",
+  "text": "남은 거리 사백십 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_415",
+  "text": "남은 거리 사백십오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_420",
+  "text": "남은 거리 사백이십 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_425",
+  "text": "남은 거리 사백이십오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_430",
+  "text": "남은 거리 사백삼십 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_435",
+  "text": "남은 거리 사백삼십오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_440",
+  "text": "남은 거리 사백사십 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_445",
+  "text": "남은 거리 사백사십오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_450",
+  "text": "남은 거리 사백오십 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_455",
+  "text": "남은 거리 사백오십오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_460",
+  "text": "남은 거리 사백육십 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_465",
+  "text": "남은 거리 사백육십오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_470",
+  "text": "남은 거리 사백칠십 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_475",
+  "text": "남은 거리 사백칠십오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_480",
+  "text": "남은 거리 사백팔십 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_485",
+  "text": "남은 거리 사백팔십오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_490",
+  "text": "남은 거리 사백구십 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_495",
+  "text": "남은 거리 사백구십오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_500",
+  "text": "남은 거리 오백 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_505",
+  "text": "남은 거리 오백오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_510",
+  "text": "남은 거리 오백십 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_515",
+  "text": "남은 거리 오백십오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_520",
+  "text": "남은 거리 오백이십 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_525",
+  "text": "남은 거리 오백이십오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_530",
+  "text": "남은 거리 오백삼십 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_535",
+  "text": "남은 거리 오백삼십오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_540",
+  "text": "남은 거리 오백사십 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_545",
+  "text": "남은 거리 오백사십오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_550",
+  "text": "남은 거리 오백오십 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_555",
+  "text": "남은 거리 오백오십오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_560",
+  "text": "남은 거리 오백육십 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_565",
+  "text": "남은 거리 오백육십오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_570",
+  "text": "남은 거리 오백칠십 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_575",
+  "text": "남은 거리 오백칠십오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_580",
+  "text": "남은 거리 오백팔십 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_585",
+  "text": "남은 거리 오백팔십오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_590",
+  "text": "남은 거리 오백구십 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_595",
+  "text": "남은 거리 오백구십오 미터.",
+  "emotion": "normal"
+ },
+ {
+  "id": "d_600",
+  "text": "남은 거리 육백 미터.",
+  "emotion": "normal"
+ },
+ {
   "id": "c_0",
   "text": "추천 클럽은 드라이버.",
   "emotion": "normal"
