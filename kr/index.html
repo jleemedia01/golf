@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>전국 골프장 홀 공략</title>
+<meta name="theme-color" content="#1f5a43">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ea,#0f1a15);--card:light-dark(#fff,#18261f);--ink:light-dark(#18231d,#eef2ea);--mute:light-dark(#66716a,#9aa79f);--line:light-dark(#e2ded3,#2a3a31);--g:#1f5a45;--g2:light-dark(#e3efe7,#20372c);--o:#e07a35;--fw:#7fbf5a}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#f3f1ea;--card:#fff;--ink:#18231d;--mute:#66716a;--line:#e2ded3;--g2:#e3efe7}@media (prefers-color-scheme:dark){:root{--bg:#0f1a15;--card:#18261f;--ink:#eef2ea;--mute:#9aa79f;--line:#2a3a31;--g2:#20372c}}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;padding-bottom:40px}
+h1,h2,h3,.dh{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;margin:0;line-height:1.15}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;width:100%}
+a{color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px}
+.top{background:var(--g);color:#fff;padding:18px 0 16px}
+.top h1{font-size:30px}.top p{margin:4px 0 0;opacity:.85;font-size:14px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 1px 0 var(--line)}
+.mute{color:var(--mute);font-size:14px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.chip{flex:none;min-height:38px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;font-size:15px}
+.chip{color:var(--ink)}.chip[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+.top .chip{border-color:transparent}.top .chip[aria-pressed=true]{background:var(--o);border-color:var(--o)}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:0;border-radius:16px;padding:13px 14px;margin:8px 0;box-shadow:0 1px 0 var(--line)}
+.row .nm{font-weight:800;font-size:17px}
+.row .sub{color:var(--mute);font-size:13px}
+.badge{flex:none;font-size:12px;font-weight:800;border-radius:999px;padding:3px 9px;background:var(--g2);color:var(--g)}
+@media (prefers-color-scheme:dark){.badge{color:var(--fw)}}
+.badge.o{background:var(--o);color:#fff}
+.grow{flex:1}
+.back{background:none;border:0;color:#fff;font-size:15px;padding:0;margin-bottom:6px;min-height:36px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}
+.hole{display:grid;grid-template-columns:58px 1fr;gap:12px}
+.no{width:58px;height:58px;border-radius:16px;background:var(--g);color:#fff;display:grid;place-items:center;text-align:center}
+.no b{font-family:"Do Hyeon";font-size:26px;font-weight:400;line-height:1}.no small{display:block;font-size:11px;opacity:.85}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 6px}
+.meta span{font-size:13px;background:var(--g2);border-radius:8px;padding:2px 8px}
+.t{font-family:"Do Hyeon";font-size:21px;margin:0 0 4px}
+ul.plan{margin:6px 0;padding-left:18px}ul.plan li{margin:2px 0;font-weight:600}
+.tips{margin:6px 0 0;color:var(--ink);font-size:15px}
+.note{font-size:12px;color:var(--mute);margin-top:8px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.sum div{background:rgba(255,255,255,.14);border-radius:12px;padding:8px;text-align:center}.sum b{display:block;font-family:"Do Hyeon";font-size:22px;font-weight:400}
+.empty{padding:30px 0;text-align:center;color:var(--mute)}
+.more{display:block;width:100%;min-height:46px;border:1.5px dashed var(--line);background:none;border-radius:14px;margin:8px 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SIDO=['전체','서울','경기','인천','강원','충북','충남','대전','세종','경북','대구','경남','부산','울산','전북','전남','제주'];
+let IDX=[],q='',sido='전체',onlyFull=true,limit=60;
+try{const v=JSON.parse(localStorage.getItem('kr-filter')||'{}');if(v.sido)sido=v.sido;if(v.onlyFull===false)onlyFull=false}catch(e){}
+const save=()=>{try{localStorage.setItem('kr-filter',JSON.stringify({sido,onlyFull}))}catch(e){}};
+const norm=s=>String(s||'').toLowerCase().replace(/\s|컨트리클럽|골프클럽|cc|gc/g,'');
+
+function list(){
+  const nq=norm(q);
+  let r=IDX.filter(c=>(sido==='전체'||c.sido===sido)&&(!onlyFull||c.complete)&&(!nq||norm(c.name+(c.nameEn||'')+c.sgg).includes(nq)));
+  const full=IDX.filter(c=>c.complete).length;
+  $('#app').innerHTML=`<div class="top"><div class="wrap"><h1>전국 골프장 홀 공략</h1>
+  <p>골프장 ${IDX.length}곳 · 홀 정보와 공략 ${full}곳</p></div></div>
+  <div class="wrap">
+   <div style="margin-top:12px"><input id="q" type="search" placeholder="골프장 이름이나 지역 검색 (예: 뉴서울, 용인)" value="${esc(q)}" aria-label="골프장 검색"></div>
+   <div class="chips" role="group" aria-label="지역">${SIDO.map(s=>`<button class="chip" aria-pressed="${s===sido}" data-s="${s}">${s}</button>`).join('')}</div>
+   <div class="chips"><button class="chip" id="full" aria-pressed="${onlyFull}">홀 공략 있는 곳만</button></div>
+   <div class="mute" style="margin:6px 2px">${r.length}곳</div>
+   ${r.slice(0,limit).map(c=>`<button class="row" data-slug="${esc(c.slug)}" ${c.mapped?'':'data-nohole="1"'}>
+     <div class="grow"><div class="nm">${esc(c.name)}</div><div class="sub">${esc([c.sido,c.sgg].filter(Boolean).join(' '))}${c.holes?` · ${c.holes}홀`:''}</div></div>
+     ${c.complete?'<span class="badge">공략</span>':c.mapped?'<span class="badge o">일부</span>':''}</button>`).join('')||'<div class="empty">찾는 골프장이 없어요.</div>'}
+   ${r.length>limit?`<button class="more" id="more">더 보기 (${r.length-limit}곳 남음)</button>`:''}
+   <p class="note">골프장 목록·위치·홀 지도 © OpenStreetMap 기여자(ODbL). 홀별 파·거리·핸디캡 일부는 공개 스코어카드로 확인했어요. 공략 문구는 이 사실 정보로 자동 작성한 참고용이며 골프장 공식 공략이 아니에요.</p>
+   <p class="note"><a href="../">← 올림픽CC 라운드 앱으로</a></p>
+  </div>`;
+  const qi=$('#q');qi.oninput=e=>{q=e.target.value;limit=60;const p=qi.selectionStart;list();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
+  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{sido=b.dataset.s;limit=60;save();list()});
+  $('#full').onclick=()=>{onlyFull=!onlyFull;save();list()};
+  if($('#more'))$('#more').onclick=()=>{limit+=60;list()};
+  document.querySelectorAll('[data-slug]').forEach(b=>b.onclick=()=>{if(b.dataset.nohole){const c=IDX.find(x=>x.slug===b.dataset.slug);showInfo(c);return}location.hash=b.dataset.slug});
+}
+function showInfo(c){
+  $('#app').innerHTML=`<div class="top"><div class="wrap"><button class="back" onclick="location.hash=''">← 목록</button><h1>${esc(c.name)}</h1><p>${esc([c.sido,c.sgg].filter(Boolean).join(' '))}</p></div></div>
+  <div class="wrap"><div class="card"><p>아직 이 골프장의 홀별 정보가 없어요.</p>
+  ${c.lat?`<p><a href="https://map.kakao.com/link/map/${encodeURIComponent(c.name)},${c.lat},${c.lon}" target="_blank" rel="noopener">카카오맵에서 위치 보기</a></p>`:''}
+  ${c.website?`<p><a href="${esc(c.website)}" target="_blank" rel="noopener">골프장 홈페이지</a></p>`:''}</div></div>`;
+  scrollTo(0,0);
+}
+const SRC={'web':'스코어카드','osm:dist':'지도 표기','osm:geometry':'지도 선 길이(근사)'};
+const HZ={bunker:'벙커',water_hazard:'해저드',lateral_water_hazard:'래터럴 해저드',out_of_bounds:'OB'};
+async function detail(slug){
+  const c=IDX.find(x=>x.slug===slug);if(!c){location.hash='';return}
+  $('#app').innerHTML=`<div class="top"><div class="wrap"><button class="back" onclick="location.hash=''">← 목록</button><h1>${esc(c.name)}</h1><p>불러오는 중…</p></div></div>`;
+  let d;try{d=await (await fetch('courses/'+encodeURIComponent(slug)+'.json')).json()}catch(e){$('#app .top p').textContent='불러오지 못했어요. 다시 시도해 주세요.';return}
+  let ci=0;try{ci=+sessionStorage.getItem('kr-sub-'+slug)||0}catch(e){}
+  if(ci>=d.courses.length)ci=0;
+  const draw=()=>{
+    const s=d.courses[ci],hs=s.holes,par=hs.reduce((a,h)=>a+(h.par||0),0),m=hs.reduce((a,h)=>a+(h.m||0),0);
+    const full=hs.every(h=>h.par&&h.m);
+    $('#app').innerHTML=`<div class="top"><div class="wrap"><button class="back" onclick="location.hash=''">← 목록</button>
+    <h1>${esc(d.name)}</h1><p>${esc([d.sido,d.sgg].filter(Boolean).join(' '))}${d.holes?` · ${d.holes}홀`:''}</p>
+    ${d.courses.length>1?`<div class="tabs" role="group" aria-label="코스">${d.courses.map((x,i)=>`<button class="chip" aria-pressed="${i===ci}" data-ci="${i}">${esc(x.name||('코스 '+(i+1)))}</button>`).join('')}</div>`:''}
+    <div class="sum"><div><b>${hs.length}</b>홀</div><div><b>${par||'-'}</b>파</div><div><b>${full?m.toLocaleString():'-'}</b>m</div></div></div></div>
+    <div class="wrap">
+    ${s.tee?`<p class="mute" style="margin:10px 2px 0">거리 기준: ${esc(s.tee)} 티 (스코어카드 야드를 미터로 환산)</p>`:''}
+    ${hs.map(h=>{const st=h.strategy;const hz=(h.hazards||[]).reduce((a,z)=>(a[z.k]=(a[z.k]||0)+1,a),{});
+      return `<div class="card hole"><div class="no"><div><b>${h.no??'?'}</b><small>번 홀</small></div></div><div>
+      <div class="meta">${h.par?`<span>파 ${h.par}</span>`:''}${h.m?`<span>${h.m}m${h.yd?` (${h.yd}y)`:''}</span>`:''}${h.hc?`<span>핸디캡 ${h.hc}</span>`:''}${h.dogleg?`<span>${h.dogleg==='L'?'왼쪽':'오른쪽'} 도그레그</span>`:''}</div>
+      ${st?`<h3 class="t">${esc(st.t)}</h3><ul class="plan">${st.plan.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="tips">${st.tips.map(esc).join(' ')}</p>`:'<p class="mute">파 정보가 없어 공략을 만들지 않았어요.</p>'}
+      ${Object.keys(hz).length?`<p class="note">지도에 표시된 주변: ${Object.entries(hz).map(([k,n])=>`${HZ[k]||k} ${n}`).join(' · ')}</p>`:''}
+      ${h.m&&h.mSrc&&h.mSrc!=='web'?`<p class="note">거리 출처: ${SRC[h.mSrc]||h.mSrc}</p>`:''}
+      </div></div>`}).join('')}
+    <p class="note">${esc(d.note||'')}</p>
+    <p class="note">출처: ${(d.sources||[]).map(u=>/^https?:/.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(new URL(u).hostname)}</a>`:esc(u)).join(' · ')}</p>
+    ${d.lat?`<p class="note"><a href="https://map.kakao.com/link/map/${encodeURIComponent(d.name)},${d.lat},${d.lon}" target="_blank" rel="noopener">카카오맵에서 위치 보기</a>${d.website?` · <a href="${esc(d.website)}" target="_blank" rel="noopener">골프장 홈페이지</a>`:''}</p>`:''}
+    </div>`;
+    document.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{ci=+b.dataset.ci;try{sessionStorage.setItem('kr-sub-'+slug,ci)}catch(e){}draw()});
+  };
+  draw();scrollTo(0,0);
+}
+function route(){const h=decodeURIComponent(location.hash.slice(1));h?detail(h):list()}
+fetch('courses.json').then(r=>r.json()).then(d=>{IDX=d.courses;route()}).catch(()=>{$('#app').innerHTML='<div class="wrap empty">목록을 불러오지 못했어요.</div>'});
+addEventListener('hashchange',route);
+</script>
+</body>
+</html>
