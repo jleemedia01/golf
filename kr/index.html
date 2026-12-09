@@ -66,7 +66,7 @@ function list(){
   let r=IDX.filter(c=>(sido==='전체'||c.sido===sido)&&(!onlyFull||c.complete)&&(!nq||norm(c.name+(c.nameEn||'')+c.sgg).includes(nq)));
   const full=IDX.filter(c=>c.complete).length;
   $('#app').innerHTML=`<div class="top"><div class="wrap"><h1>전국 골프장 홀 공략</h1>
-  <p>골프장 ${IDX.length}곳 · 홀 정보와 공략 ${full}곳</p></div></div>
+  <p>골프장 ${IDX.length}곳 · 홀 정보와 공략 ${full}곳</p><p style="margin-top:8px"><a href="play.html" style="display:inline-block;background:var(--o);color:#fff;border-radius:12px;padding:8px 14px;font-weight:800;text-decoration:none">⛳ 라운드 기록 앱으로 (골프장 선택)</a></p></div></div>
   <div class="wrap">
    <div style="margin-top:12px"><input id="q" type="search" placeholder="골프장 이름이나 지역 검색 (예: 뉴서울, 용인)" value="${esc(q)}" aria-label="골프장 검색"></div>
    <div class="chips" role="group" aria-label="지역">${SIDO.map(s=>`<button class="chip" aria-pressed="${s===sido}" data-s="${s}">${s}</button>`).join('')}</div>
