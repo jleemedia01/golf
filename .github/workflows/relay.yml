@@ -1,0 +1,11 @@
+name: 캐릭터 다시 보내기
+on:
+  push:
+    branches: [main]
+    paths: ["tools/relay.trigger"]
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow && python3 tools/relay.py "$(cat tools/relay.trigger)"

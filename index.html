@@ -470,21 +470,25 @@ function pub(o,tries=0){if(!room)return;o.by=cid;fetch(TOP(room),{method:'POST',
 
 const CHB={},RECV=new Set(),SENT=new Set();
 function shrink(url,px){return new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=px;c.getContext('2d').drawImage(im,0,0,px,px);let u=c.toDataURL('image/webp',.72);if(!u.startsWith('data:image/webp'))u=c.toDataURL('image/png');res(u)};im.onerror=()=>res(url);im.src=url})}
-async function pubChar(id){if(!room||SENT.has(id)||RECV.has(id))return;const u=cust(id);if(!u)return;SENT.add(id);
+async function pubChar(id,force){if(!room||(!force&&(SENT.has(id)||RECV.has(id))))return;const u=cust(id);if(!u||!u.m||u.m.sheet)return;SENT.add(id);
 const P=160,c=document.createElement('canvas');c.width=c.height=P*2;const x=c.getContext('2d');
 const ld=src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
 const ks=['wow','happy','ok','sad'];for(let i=0;i<4;i++){const im=await ld(u.m[ks[i]]);if(im)x.drawImage(im,(i%2)*P,Math.floor(i/2)*P,P,P)}
 const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob){SENT.delete(id);return}
 const meta=JSON.stringify({op:'chra',id:u.id,k:encodeURIComponent(u.k),by:cid});
 for(let t=0;t<4;t++){try{const r=await fetch(TOP(room)+'?filename=chr-'+u.id+'.png&message='+encodeURIComponent(meta),{method:'POST',body:new Blob([blob])});if(r.ok)return}catch(_){}await new Promise(r=>setTimeout(r,2000*(t+1)))}SENT.delete(id)}
-async function gotChrA(o,url){RECV.add(o.id);if(cust(o.id)||!url)return;const k=decodeURIComponent(o.k||'캐릭터');
-let m=null;try{const b=await (await fetch(url)).blob();const bmp=await createImageBitmap(b);const P=bmp.width/2;m={};['wow','happy','ok','sad'].forEach((n,i)=>{const c=document.createElement('canvas');c.width=c.height=P;c.getContext('2d').drawImage(bmp,(i%2)*P,Math.floor(i/2)*P,P,P,0,0,P,P);m[n]=c.toDataURL('image/png')})}catch(_){m={sheet:url}}
+const ANS={},ASKED=new Set();
+async function gotChrA(o,url,exp){ANS[o.id]=Date.now();if(cust(o.id)||!url||(exp&&exp*1000<Date.now()))return;RECV.add(o.id);const k=decodeURIComponent(o.k||'캐릭터');
+let m=null;try{const b=await (await fetch(url)).blob();const bmp=await createImageBitmap(b);const P=bmp.width/2;m={};['wow','happy','ok','sad'].forEach((n,i)=>{const c=document.createElement('canvas');c.width=c.height=P;c.getContext('2d').drawImage(bmp,(i%2)*P,Math.floor(i/2)*P,P,P,0,0,P,P);m[n]=c.toDataURL('image/png')})}catch(_){RECV.delete(o.id);return}
 S.custom=S.custom||[];if(!cust(o.id))S.custom.push({id:o.id,k,m});save();if($('ov').hidden)render()}
 function gotChr(o){RECV.add(o.id);if(cust(o.id))return;const b=(CHB[o.id]=CHB[o.id]||[]);b[o.n]=o.d;
 if(b.filter(x=>x!=null).length===o.t){try{const u=JSON.parse(b.join(''));S.custom=S.custom||[];if(!cust(u.id))S.custom.push(u);delete CHB[o.id];save();if($('ov').hidden)render()}catch(_){}}}
 function syncMyChars(){S.players.forEach(p=>{if(typeof p.c==='string'&&cust(p.c))pubChar(p.c)})}
+function askMissing(){S.players.forEach(p=>{const u=typeof p.c==='string'&&cust(p.c);if(typeof p.c==='string'&&(!u||(u.m&&u.m.sheet))&&!ASKED.has(p.c)){ASKED.add(p.c);if(u)S.custom=S.custom.filter(x=>x.id!==p.c);pub({op:'need',id:p.c})}})}
+function gotNeed(o){if(o.by===cid||!cust(o.id))return;const t0=Date.now();setTimeout(()=>{if((ANS[o.id]||0)>t0)return;pubChar(o.id,true)},Math.random()*4000)}
 function applyOp(o,live){
 if(o.op==='chr'){gotChr(o);return}
+if(o.op==='need'){if(live)gotNeed(o);return}
 if(o.op==='player'){const x=S.players.find(p=>p.id===o.p.id);if(x){x.n=o.p.n;x.c=o.p.c;x.vo=o.p.vo}else if(S.players.length<4)S.players.push({id:o.p.id,n:o.p.n,c:o.p.c,vo:o.p.vo,cl:CLUBS.map(c=>c[1])})}
 else if(o.op==='del'){S.players=S.players.filter(p=>p.id!==o.id);delete S.scores[o.id]}
 else if(o.op==='pin'){S.pins=S.pins||{};S.pins[o.h]=o.v}
@@ -494,9 +498,9 @@ else if(o.op==='score'){const a=(S.scores[o.id]=S.scores[o.id]||[]);while(a.leng
 if(live&&o.by!==cid){const p=S.players.find(x=>x.id===o.id);if(p){Q.push(reaction(p,o.i,{s:o.s,p:o.p}));if(S.cur<=o.i&&o.i<S.holesN-1)S.cur=o.i+1}}}}
 let rt2=null;
 function connect(){if(es)es.close();setNet('연결 중…');try{es=new EventSource(TOP(room)+'/sse?since=all')}catch(e){setNet('이 화면에서는 같이 기록하기를 쓸 수 없어요');return}
-es.onopen=()=>{setNet('연결됨 · 실시간 공유 중');setTimeout(syncMyChars,4000)};es.onerror=()=>setNet('재연결 중…');
+es.onopen=()=>{setNet('연결됨 · 실시간 공유 중');setTimeout(syncMyChars,4000);setTimeout(askMissing,7000)};es.onerror=()=>setNet('재연결 중…');
 es.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.event!=='message'||seen.has(m.id))return;seen.add(m.id);let o;try{o=JSON.parse(m.message)}catch(_){return}
-if(o.op==='chra'){gotChrA(o,m.attachment&&m.attachment.url);return}
+if(o.op==='chra'){gotChrA(o,m.attachment&&m.attachment.url,m.attachment&&m.attachment.expires);return}
 applyOp(o,m.time>=joinT);clearTimeout(rt2);rt2=setTimeout(()=>{save(true);if(Q.length&&$('ov').hidden)showNext();else if($('ov').hidden&&!(document.activeElement&&document.activeElement.matches('input')))render()},250)}}
 function joinRoom(code,create){room=code;S.room=code;seen.clear();joinT=Math.floor(Date.now()/1000);
 if(!create){S.players=[];S.scores={}}connect();
