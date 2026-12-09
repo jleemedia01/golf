@@ -77,7 +77,7 @@ def main():
             json.dump(d, open(os.path.join(OUT, t['slug'] + '.osm.json'), 'w'), ensure_ascii=False)
         except Exception as ex:
             print('osm fail', t['slug'], ex)
-        m = mosaic(t['slug'], t['bb'], t.get('z', 18))
+        m = mosaic(t['slug'], t['bb'], t.get('z', 18)) if t.get('img', True) else None
         if m: meta[t['slug']] = m
         time.sleep(1)
     json.dump(meta, open(os.path.join(OUT, 'meta.json'), 'w'), indent=1)
