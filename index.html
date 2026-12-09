@@ -259,7 +259,7 @@ async function openPick(){
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-pick]')){e.preventDefault();e.stopPropagation();openPick()}},true);
 // ---- 홀 위성 지도 (OSM 홀 위치가 있는 골프장) ----
-function holeMapHTML(i){const h=hole(i);if(!h.g||!(h.tee||h.ln))return `<div class="hmap hsvg">${holeSVG(h.sh||'S')}</div><p class="mute" style="text-align:center;font-size:12px;margin:4px 0 0">이 골프장은 홀 위치 지도 정보가 아직 없어요. 그린에서 '지금 위치 = 그린'을 누르면 다음부터 거리가 나와요.</p>`;
+function holeMapHTML(i){const h=hole(i);if(!h.g||!(h.tee||h.ln))return `<div class="hmap hsvg">${holeSVG(h.sh||'S',h,i+1)}</div><p class="mute" style="text-align:center;font-size:12px;margin:4px 0 0">이 골프장은 홀 위치 지도 정보가 아직 없어요. 그린에서 '지금 위치 = 그린'을 누르면 다음부터 거리가 나와요.</p>`;
   return `<div class="hmapl" data-hi="${i}" role="img" aria-label="${i+1}번 홀 위성 지도"></div><p class="mute" style="font-size:11px;margin:4px 2px 0">위성 지도 © Esri · 홀 선 © OpenStreetMap · ⚪티 🟠그린${h.hz&&h.hz.length?' 🟡벙커 🔵물':''}</p>`}
 let KRL=null;
 function krLeaflet(cb){if(window.L&&window.L.map){cb();return}if(KRL){KRL.push(cb);return}KRL=[cb];
@@ -320,9 +320,34 @@ else{ox+=e.clientX-p0[0];oy+=e.clientY-p0[1]}clamp();draw(x,2)};
 cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);pd=0};
 bc.onclick=()=>d.remove();
 bo.onclick=()=>{const o=document.createElement('canvas');o.width=o.height=220;draw(o.getContext('2d'),220/W);let u=o.toDataURL('image/webp',.8);if(!u.startsWith('data:image/webp'))u=o.toDataURL('image/png');d.remove();addCustomImg(u)}}
-function holeSVG(sh){const P={R:'M48 190 L48 100 Q48 70 84 46',L:'M72 190 L72 100 Q72 70 36 46',r:'M52 190 L62 110 Q66 80 70 46',S:'M60 192 L60 40',K:'M84 190 L84 140 L40 96 L40 46',Z:'M66 190 L74 120 Q76 90 48 46',P:'M60 182 L60 66'}[sh];
-const g={R:[86,38],L:[34,38],r:[70,38],S:[60,32],K:[40,38],Z:[46,38],P:[60,56]}[sh],w=sh==='P'?20:26;
-return `<svg viewBox="0 0 120 200" aria-hidden="true"><rect width="120" height="200" rx="14" fill="#cfe5c2"/><path d="${P}" stroke="#7fbf5a" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${P}" stroke="#93cc6e" stroke-width="${w-12}" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/><circle cx="${g[0]}" cy="${g[1]}" r="14" fill="#b6e27c" stroke="#5aa83c" stroke-width="2"/><ellipse cx="${g[0]+15}" cy="${g[1]+12}" rx="6" ry="4" fill="#fbf4e0"/><path d="M${g[0]} ${g[1]} v-20" stroke="#18231d" stroke-width="1.6"/><path d="M${g[0]} ${g[1]-20} l12 4 l-12 4z" fill="#e07a35"/><rect x="${parseFloat(P.split(' ')[1])-9}" y="${sh==='P'?176:186}" width="18" height="8" rx="2" fill="#5aa83c"/></svg>`}
+function holeSVG(sh,h,seed){h=h||{};sh=sh||'S';let s=(seed|0)*9301+49297;const rnd=()=>(s=(s*9301+49297)%233280)/233280;
+const W=160,H=260,CP={S:[[80,236],[80,150],[80,52]],R:[[54,236],[54,130],[66,88],[110,56]],L:[[106,236],[106,130],[94,88],[50,56]],r:[[64,236],[72,150],[96,56]],K:[[108,236],[108,176],[54,118],[52,56]],Z:[[94,236],[102,160],[98,104],[60,56]],P:[[80,226],[80,74]]}[sh]||[[80,236],[80,52]];
+const cr=(p,n)=>{const o=[];for(let i=0;i<p.length-1;i++){const p0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t;o.push([0,1].map(j=>.5*(2*p1[j]+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3)))}}o.push(p[p.length-1]);return o};
+const pts=cr(CP,24),seg=[0];for(let i=1;i<pts.length;i++)seg.push(seg[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));const L=seg[seg.length-1];
+const at=d=>{d=Math.max(0,Math.min(L,d));let i=1;while(i<seg.length-1&&seg[i]<d)i++;const f=(d-seg[i-1])/((seg[i]-seg[i-1])||1);return[pts[i-1][0]+(pts[i][0]-pts[i-1][0])*f,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*f]};
+const par3=sh==='P'||h.par===3,G=pts[pts.length-1],T=pts[0],f=n=>n.toFixed(1);
+const dPath=a=>'M'+a.map(p=>f(p[0])+' '+f(p[1])).join(' L');
+const fw=par3?[]:pts.filter((p,i)=>seg[i]>26&&seg[i]<L-30);
+const blob=(cx,cy,rx,ry,j)=>{const n=9,P=[];for(let k=0;k<n;k++){const a=k/n*Math.PI*2,r=1+(rnd()-.5)*j;P.push([cx+Math.cos(a)*rx*r,cy+Math.sin(a)*ry*r])}const m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];let d='M'+m(P[n-1],P[0]).map(f).join(' ');for(let k=0;k<n;k++){const q=m(P[k],P[(k+1)%n]);d+=` Q${f(P[k][0])} ${f(P[k][1])} ${f(q[0])} ${f(q[1])}`}return d+'Z'};
+let trees='';const tr=[];for(let k=0;k<46;k++){const x=rnd()*W,y=rnd()*(H-30)+8;let near=Infinity;for(const p of pts)near=Math.min(near,Math.hypot(p[0]-x,p[1]-y));if(near<(par3?30:34)||Math.hypot(G[0]-x,G[1]-y)<34)continue;tr.push([x,y,6+rnd()*7])}
+tr.sort((a,b)=>a[1]-b[1]).forEach(([x,y,r])=>{trees+=`<ellipse cx="${f(x+2)}" cy="${f(y+r*.7)}" rx="${f(r)}" ry="${f(r*.45)}" fill="#1d4a2a" opacity=".35"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="#2f6b3a"/><circle cx="${f(x-r*.3)}" cy="${f(y-r*.3)}" r="${f(r*.55)}" fill="#3f8a4a"/>`});
+const gr=par3?17:15,gA=Math.atan2(G[1]-at(L-12)[1],G[0]-at(L-12)[0]);
+let marks='';if(h.m&&!par3)[[100,'#fff'],[150,'#f6c445'],[200,'#e05a4f']].forEach(([d,c])=>{if(d<h.m-40){const p=at(L*(1-d/h.m));marks+=`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="3.2" fill="${c}" stroke="#18231d" stroke-width=".8"/><text x="${f(p[0]+(p[0]>80?-8:8))}" y="${f(p[1]+3)}" font-size="9" font-weight="700" fill="#fff" text-anchor="${p[0]>80?'end':'start'}" paint-order="stroke" stroke="#1b3a24" stroke-width="2.4">${d}</text>`}});
+const tA=Math.atan2(pts[3][1]-T[1],pts[3][0]-T[0])*180/Math.PI+90;
+const badge=h.par?`<rect x="8" y="8" rx="9" width="${h.m?78:40}" height="20" fill="#0f2a1c" opacity=".78"/><text x="16" y="22" font-size="11" font-weight="800" fill="#fff">파${h.par}${h.m?` · ${h.m}m`:''}</text>`:'';
+return `<svg viewBox="0 0 ${W} ${H}" font-family="Pretendard,system-ui,sans-serif" role="img" aria-label="홀 모양 그림">
+<defs><linearGradient id="hr${seed}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f9a4c"/><stop offset="1" stop-color="#4c8a3f"/></linearGradient>
+<pattern id="hs${seed}" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(${par3?0:35})"><rect width="14" height="14" fill="#8fd16a"/><rect width="7" height="14" fill="#9fdc78"/></pattern>
+<radialGradient id="hg${seed}"><stop offset="0" stop-color="#b9ef8c"/><stop offset="1" stop-color="#94d86a"/></radialGradient></defs>
+<rect width="${W}" height="${H}" rx="16" fill="url(#hr${seed})"/>
+${trees}
+${fw.length>1?`<path d="${dPath(fw)}" stroke="#78bf57" stroke-width="40" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${dPath(fw)}" stroke="url(#hs${seed})" stroke-width="32" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:''}
+${par3?`<path d="${dPath(pts)}" stroke="#fff" stroke-width="1.2" stroke-dasharray="3 4" fill="none" opacity=".55"/>`:''}
+<path d="${blob(G[0],G[1],gr+6,gr+4,.18)}" fill="#7fca59"/><path d="${blob(G[0],G[1],gr,gr-2,.2)}" fill="url(#hg${seed})" stroke="#5aa83c" stroke-width="1.2"/>
+<g transform="translate(${f(T[0])} ${f(T[1])}) rotate(${f(tA)})"><rect x="-13" y="-8" width="26" height="16" rx="4" fill="#86cd62" stroke="#5aa83c"/><circle cx="-7" cy="0" r="2.2" fill="#fff"/><circle cx="7" cy="0" r="2.2" fill="#fff"/></g>
+${marks}
+<ellipse cx="${f(G[0]+5)}" cy="${f(G[1]+2)}" rx="6" ry="1.6" fill="#1d4a2a" opacity=".35"/><path d="M${f(G[0])} ${f(G[1])} v-26" stroke="#f5f5f0" stroke-width="1.8"/><path d="M${f(G[0])} ${f(G[1]-26)} l14 4.5 l-14 4.5z" fill="#e05a2f"/><circle cx="${f(G[0])}" cy="${f(G[1])}" r="1.8" fill="#18231d"/>
+${badge}</svg>`}
 
 function save(){S.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(HKEY,JSON.stringify(HIST))}catch(e){}dbSave()}
 const sc=(pid,i)=>(S.scores[pid]||[])[i]||null;

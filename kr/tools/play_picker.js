@@ -51,7 +51,7 @@ async function openPick(){
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-pick]')){e.preventDefault();e.stopPropagation();openPick()}},true);
 // ---- 홀 위성 지도 (OSM 홀 위치가 있는 골프장) ----
-function holeMapHTML(i){const h=hole(i);if(!h.g||!(h.tee||h.ln))return `<div class="hmap hsvg">${holeSVG(h.sh||'S')}</div><p class="mute" style="text-align:center;font-size:12px;margin:4px 0 0">이 골프장은 홀 위치 지도 정보가 아직 없어요. 그린에서 '지금 위치 = 그린'을 누르면 다음부터 거리가 나와요.</p>`;
+function holeMapHTML(i){const h=hole(i);if(!h.g||!(h.tee||h.ln))return `<div class="hmap hsvg">${holeSVG(h.sh||'S',h,i+1)}</div><p class="mute" style="text-align:center;font-size:12px;margin:4px 0 0">이 골프장은 홀 위치 지도 정보가 아직 없어요. 그린에서 '지금 위치 = 그린'을 누르면 다음부터 거리가 나와요.</p>`;
   return `<div class="hmapl" data-hi="${i}" role="img" aria-label="${i+1}번 홀 위성 지도"></div><p class="mute" style="font-size:11px;margin:4px 2px 0">위성 지도 © Esri · 홀 선 © OpenStreetMap · ⚪티 🟠그린${h.hz&&h.hz.length?' 🟡벙커 🔵물':''}</p>`}
 let KRL=null;
 function krLeaflet(cb){if(window.L&&window.L.map){cb();return}if(KRL){KRL.push(cb);return}KRL=[cb];
