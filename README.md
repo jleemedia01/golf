@@ -1,6 +1,6 @@
 # golf
 
-올림픽CC 라운드 기록 앱 (GitHub Pages로 배포).
+골프콩 — 골프 라운드 기록 앱 (GitHub Pages로 배포). 기본 코스는 올림픽CC, 선수 탭에서 전국 골프장(kr/) 선택 가능.
 
 - `index.html` — 앱 전체
 - `tts/lines.json` — 음성으로 읽을 문장 목록
