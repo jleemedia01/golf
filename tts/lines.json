@@ -1203,5 +1203,50 @@
   "id": "sd_300",
   "text": "삼백 미터!",
   "emotion": "happy"
+ },
+ {
+  "id": "ref_win",
+  "text": "이번 홀 위너가 나왔습니다!",
+  "emotion": "happy"
+ },
+ {
+  "id": "ref_win_bae",
+  "text": "배판에서 이겼어요! 두 배로 짜릿하네요.",
+  "emotion": "happy"
+ },
+ {
+  "id": "ref_cowin",
+  "text": "공동 위너가 나왔습니다!",
+  "emotion": "happy"
+ },
+ {
+  "id": "ref_draw",
+  "text": "모두 같은 스코어! 이번 홀은 무승부입니다.",
+  "emotion": "normal"
+ },
+ {
+  "id": "ref_bae_birdie",
+  "text": "버디가 나왔네요! 다음 홀은 배판입니다~",
+  "emotion": "happy"
+ },
+ {
+  "id": "ref_bae_yangpa",
+  "text": "양파가 나왔네요! 다음 홀은 배판입니다~",
+  "emotion": "happy"
+ },
+ {
+  "id": "ref_bae_draw",
+  "text": "무승부라서 다음 홀은 배판입니다~",
+  "emotion": "happy"
+ },
+ {
+  "id": "ref_final",
+  "text": "오늘의 최종 위너가 나왔습니다! 축하합니다!",
+  "emotion": "happy"
+ },
+ {
+  "id": "ref_final_tie",
+  "text": "최종 공동 우승! 사이좋게 나눠 가지세요.",
+  "emotion": "happy"
  }
 ]
