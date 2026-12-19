@@ -149,6 +149,7 @@ button[data-a="mic"]{background:var(--o)!important;color:#fff!important;font-siz
 .kpin{font-size:34px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}.ktg{color:#ffd84d;font-size:30px;font-weight:900;text-shadow:0 0 3px #000}
 .klb{background:#fff;color:#17231c;border-radius:8px;padding:2px 8px;font-weight:900;font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .btn.near{background:#1f5a43;margin-bottom:10px;height:48px;font-size:16px}
+.mps button{font-size:13px;padding:0 2px}
 </style></head><body>
 <script src="qr.js"></script>
 <div id="app"></div><div id="rx"></div><div id="toast"></div>
@@ -214,6 +215,8 @@ const CHN=['곰','토끼','고양이','개구리','펭귄','판다'];
 const VOS=[['hyelee','혜리'],['heesu','희수'],['off','소리 없음']];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PACKS={"gs": {"n": "경상도", "l": {"hio": ["와 미칫나! 홀인원이다 아이가! 오늘 밥은 니가 사래이!", "이기 진짜가? 공이 홀에 쏙 드가삤다!", "홀인원이라꼬? 동네방네 소문 내야 된데이!", "니 오늘 무슨 기도했노? 하늘이 도왔다 아이가!"], "eagle": ["이글이가? 니 혹시 프로 아이가?", "와 대박이다! 이글 잡았뿟네!", "이글 보고 다들 입 쩍 벌어졌다 아이가!", "오늘 니 날이다! 이글 축하한데이!"], "birdie": ["버디다! 와 잘 친다 아이가!", "버디 잡았네! 오늘 좀 되나 보네?", "니 연습 좀 했제? 버디 축하한데이!", "버디라꼬? 동반자들 표정 좀 봐라!"], "par": ["파! 됐다 마, 고마 이래 가믄 된다!", "파 했네! 깔끔하이 좋다!", "파면 됐다! 욕심 내지 마래이!", "교과서가 따로 없데이, 파!"], "bogey": ["보기네. 괘안타, 다음 홀 있다 아이가!", "보기 정도는 아무것도 아이다!", "아이고 아깝데이, 한 끗 차이다!", "보기믄 선방이다, 걱정 마래이!"], "double": ["더블이가… 공이 산에 놀러 갔나?", "아이고 마, 더블이네. 정신 채리라!", "더블 했다꼬 기죽지 마래이!", "괘안타, 골프가 원래 그렇다 아이가!"], "triple": ["트리플이가… 니 오늘 기부하러 왔나?", "아이고 마, 공 좀 그만 괴롭히라!", "트리플… 경치 구경 실컷 했제?", "말 안 할란다… 다음 홀 가자!"], "worse": ["양파다! 오늘 저녁 반찬은 양파 무침이다!", "이기 골프가 등산이가? 양파네!", "니 공한테 무슨 원수 졌노?", "양파 했으니 이제 올라갈 일만 남았데이!"]}}, "jl": {"n": "전라도", "l": {"hio": ["오메 오메! 홀인원이여! 이거 실화당가?", "워매, 공이 구멍으로 쏙 들어가부렀네!", "홀인원이랑께! 오늘 한턱 쏴야 쓰것소!", "징하게 잘 치네잉! 홀인원 축하허요!"], "eagle": ["오메, 이글이여! 겁나게 잘 쳐부렀네!", "이글이라고라? 프로 나오셨는가?", "워매 징한 거! 이글 잡아부렀어!", "오늘 무슨 날이당가? 이글이여!"], "birdie": ["버디여! 오메 잘 친당께!", "버디 잡아부렀네잉! 멋지구마잉!", "워매, 버디랑께! 손뼉 쳐야 쓰것네!", "겁나게 잘 쳤소! 버디 축하혀!"], "par": ["파여! 아따 깔끔허다잉!", "파 했으면 됐어, 욕심 부리지 말드라고!", "아따 교과서 맹키로 쳤네, 파!", "파면 장땡이여, 잘했어잉!"], "bogey": ["보기여, 괜찮혀 괜찮혀!", "아따 아깝다잉, 쪼까 모자랐네!", "보기면 선방이여, 걱정 말드라고!", "다음 홀 있응께 힘 내드라고!"], "double": ["더블이여… 공이 소풍 갔당가?", "아이고매, 더블이네잉. 정신 차리드라고!", "더블 했다고 기죽지 말드라고잉!", "괜찮혀, 골프가 원래 그려!"], "triple": ["트리플이여… 오늘 기부허러 왔는가?", "워매, 공 좀 그만 괴롭히드라고!", "트리플… 경치는 겁나게 좋제?", "말 안 헐랑께, 다음 홀 가드라고!"], "worse": ["양파여! 오늘 저녁은 양파전이여!", "골프여 등산이여? 양파 나왔당께!", "공이랑 무슨 원수 졌당가?", "양파 했응께 이제 올라갈 일만 남았어잉!"]}}, "sv": {"n": "살벌", "l": {"hio": ["홀인원? 녹화 안 했으면 아무도 안 믿습니다.", "홀인원… 오늘 운을 몽땅 써버리셨네요.", "축하합니다. 이제 보험사에 전화하세요.", "솔직히 실력은 아니고 운입니다. 그래도 축하해요."], "eagle": ["이글? 평소 실력 아닌 거 다 알아요.", "이글 잡고 어깨에 힘 들어가는 거 보입니다.", "다음 홀에서 바로 돌려받을 겁니다.", "운도 실력이라고 우겨 보세요. 이글!"], "birdie": ["버디? 소 뒷걸음질 치다 쥐 잡은 격이네요.", "버디 하나로 오늘 다 잘 친 척 하지 마세요.", "기록해 둘게요. 다시는 안 나올 수도 있으니까.", "버디 축하해요. 동반자들 표정이 썩었네요."], "par": ["파. 기대도 안 했는데 의외네요.", "파 하셨네요. 자랑할 정도는 아닙니다.", "파. 여기서 멈추는 게 실력입니다.", "겨우 본전입니다. 파."], "bogey": ["보기. 네, 예상했던 그 스코어입니다.", "보기면 평소 실력 그대로네요.", "보기. 핑계는 다음 홀에서 들을게요.", "공은 잘못 없습니다. 보기."], "double": ["더블. 골프채가 울고 있어요.", "더블. 레슨비 환불 받으셔야겠네요.", "더블… 오늘 몸 푸는 중이라고 하시죠.", "공이 주인을 잘못 만났네요. 더블."], "triple": ["트리플. 이건 골프가 아니라 산책입니다.", "트리플. 캐디님이 한숨 쉬셨어요.", "트리플… 집에 연습장 하나 들이세요.", "스코어카드가 모자라겠어요. 트리플."], "worse": ["양파. 오늘 저녁은 양파링으로 하시죠.", "양파. 이 홀은 없던 일로 하고 싶으시죠? 안 됩니다.", "양파 축하합니다. 오늘의 기부왕입니다.", "공 찾느라 운동은 제대로 하셨네요. 양파."]}}};
+const MPS=[['std','기본'],['gs','경상도'],['jl','전라도'],['sv','살벌'],['mix','랜덤']];
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const KEY='gk3-state',OUT='gk3-out',CFG='gk3-cfg';
 const ME=(()=>{let m=localStorage.getItem('gk2-me');if(!m){m=Math.random().toString(36).slice(2,10);localStorage.setItem('gk2-me',m)}return m})();
@@ -281,7 +284,9 @@ function scheduleR(pid,i,mine){const k=pid+':'+i;clearTimeout(PEND[k]);PEND[k]=s
 const DONE=new Set();
 function fireR(pid,i,mine){if(!S)return;const p=S.players[pid],v=sc(pid,i);if(!p||!v)return;const sig=pid+':'+i+':'+v;if(DONE.has(sig))return;DONE.add(sig);
   const h=hole(i),d=v-h.par,k=kind(v,h.par),pk=k==='triple4'?'triple':k,mi=k==='triple4'?1+Math.floor(Math.random()*(POOL.triple.length-1)):Math.floor(Math.random()*POOL[pk].length);
-  const msg=POOL[pk][mi].replace(/\{n\}/g,p.n),ids=[KL[k]?'l_'+k:null,'r_'+pk+'_'+mi],ex=[];
+  let mp=p.mp||'std';if(mp==='mix')mp=pick(['std','gs','jl','sv']);
+  let msg,ids;if(mp!=='std'&&PACKS[mp]){const A=PACKS[mp].l[pk],j=Math.floor(Math.random()*A.length);msg=A[j];ids=['m_'+mp+'_'+pk+'_'+j]}
+  else{msg=POOL[pk][mi].replace(/\{n\}/g,p.n);ids=[KL[k]?'l_'+k:null,'r_'+pk+'_'+mi]}const ex=[];
   const hn=S.course.key.startsWith('occ')?i%9+1:0;
   if(hn===8&&d<=1)ex.push(['핸디캡 1번 홀에서 이 정도면 사실상 버디예요.','x_h8']);
   if(hn===4&&d>=1)ex.push(['4번은 버디 홀인데… 아이언 탓으로 합시다.','x_h4bad']);
@@ -329,7 +334,7 @@ function apply(o,live){if(!o||!S||(o.r&&o.r!==S.room))return;
   else if(o.t==='pin')pinApply(o)
   else if(o.t==='par'){S.pars=S.pars||{};const c=S.pars[o.h];if(!c||o.ts>=c[1])S.pars[o.h]=[o.v,o.ts]}
   else if(o.t==='md'){mediaApply(o,live)}
-  else if(o.t==='p'){const c=S.players[o.id];if(!c||o.ts>=c.ts){S.players[o.id]={n:o.n,o:o.o,ts:o.ts,del:!!o.del,c:o.c|0,vo:o.vo||'hyelee',al:o.al||'',img:o.img||(o.keep&&c?c.img:null)||null}}}
+  else if(o.t==='p'){const c=S.players[o.id];if(!c||o.ts>=c.ts){S.players[o.id]={n:o.n,o:o.o,ts:o.ts,del:!!o.del,c:o.c|0,vo:o.vo||'hyelee',al:o.al||'',mp:o.mp||'',img:o.img||(o.keep&&c?c.img:null)||null}}}
   else if(o.t==='s'){const m=(S.sc[o.id]=S.sc[o.id]||{});const c=m[o.h];if(!c||o.ts>=c[1]){const ch=!c||o.ts>c[1]||c[0]!==o.v;m[o.h]=[o.v,o.ts];if(ch&&live&&o.by!==ME)onRemote(o)}}
   else if(o.t==='snap'&&o.d){const d=o.d;if(d.course&&(!S.courseTs||d.courseTs>S.courseTs)){S.courseTs=d.courseTs;useCourse(d.course)}
     for(const id in d.players||{}){const p=d.players[id],c=S.players[id];if(!c||p.ts>c.ts)S.players[id]=Object.assign({},p,{img:c&&c.img||null})}
@@ -370,7 +375,7 @@ async function pull(all){if(!S)return;
     if(n){save();render()}if(!outbox.length)setStatus('ok')}catch(e){setStatus(outbox.length?'wait':'off')}}
 // 서버에 이 방 기록이 아직 없으면(예전 ntfy 방) 지금 가진 걸 올려 둠
 function seedServer(){if(!S||!S.course)return;const ops=[{t:'course',c:{key:S.course.key,name:S.course.name},mk:S.mk,ts:S.courseTs||now()}];
-  for(const id in S.players){const p=S.players[id];ops.push({t:'p',id,n:p.n,o:p.o,c:p.c|0,vo:p.vo||'hyelee',al:p.al||'',img:p.img||null,del:!!p.del,ts:p.ts||now()})}
+  for(const id in S.players){const p=S.players[id];ops.push({t:'p',id,n:p.n,o:p.o,c:p.c|0,vo:p.vo||'hyelee',al:p.al||'',mp:p.mp||'',img:p.img||null,del:!!p.del,ts:p.ts||now()})}
   for(const id in S.sc||{})for(const h in S.sc[id]){const v=S.sc[id][h];ops.push({t:'s',id,h:+h,v:v[0],ts:v[1]})}
   for(const n in S.here||{})ops.push({t:'here',n,ts:S.here[n]});
   for(const h in S.pin||{})ops.push({t:'pin',h:+h,p:S.pin[h].p,ts:S.pin[h].ts});
@@ -731,7 +736,7 @@ function begin(room,fresh){HOME=false;S={seq:0,room,course:null,courseTs:0,playe
     draft.names.map(n=>n.trim()).filter(Boolean).forEach((n,k)=>emit({t:'p',id:pid(),n,o:k,c:k%6,vo:k%2?'heesu':'hyelee'}));
     const host=draft.names.map(n=>n.trim()).filter(Boolean)[0];if(host)setMyNm(host);render();setTimeout(()=>inviteSheet(true),300);return}
   else pull(true).then(()=>{emit({t:'hello'});render();setTimeout(checkWho,1200);setTimeout(checkWho,5000)});render()}
-function pOp(id,ch){const p=S.players[id];emit(Object.assign({t:'p',id,n:p.n,o:p.o,c:p.c|0,vo:p.vo||'hyelee',al:p.al||'',img:p.img||null,del:!!p.del},ch))}
+function pOp(id,ch){const p=S.players[id];emit(Object.assign({t:'p',id,n:p.n,o:p.o,c:p.c|0,vo:p.vo||'hyelee',al:p.al||'',mp:p.mp||'',img:p.img||null,del:!!p.del},ch))}
 let advT=null;
 function setScore(id,v){const i=S.cur;v=Math.max(0,Math.min(15,v));if(!v&&!sc(id,i))return;emit({t:'s',id,h:i,v});albumSnap();if(v)scheduleR(id,i,true);render();autoNext(i)}
 function autoNext(i){clearTimeout(advT);if(!C.auto||!holeDone(i)||i>=NH()-1)return;advT=setTimeout(()=>{if(S&&S.cur===i&&holeDone(i)&&!document.querySelector('.sheet')){S.cur=i+1;save();render();scrollTo(0,0);toast(`${i+1}번 홀 저장 · ${i+2}번 홀로`)}},2600)}
@@ -749,10 +754,12 @@ function editPlayer(id){const p=S.players[id];
    <label class="f">캐릭터</label><div class="cgrid">${CHN.map((k,c)=>`<button data-ch="${c}" class="${!p.img&&(p.c|0)===c?'on':''}"><img src="${CIMG[c+'_happy']}" alt="${k}"><span>${k}</span></button>`).join('')}
      <button data-a="photo" class="${p.img?'on':''}">${p.img?`<img src="${p.img}" alt="내 사진">`:'<span class="ph">📷</span>'}<span>내 사진</span></button></div>
    <label class="f">리액션 목소리</label><div class="tabs" style="margin-top:0">${VOS.map(([k,t])=>`<button data-vo="${k}" class="${(p.vo||'hyelee')===k?'on':''}">${t}</button>`).join('')}</div>
+   <label class="f">멘트 스타일</label><div class="tabs mps" style="margin-top:0">${MPS.map(([k,t])=>`<button data-mp="${k}" class="${(p.mp||'std')===k?'on':''}">${t}</button>`).join('')}</div>
    <input type="file" id="pf" accept="image/*" hidden></div>
    <button class="btn l" data-a="pdel" style="color:var(--red)">이 선수 빼기</button>`,
   (t,close,box)=>{
     if(t.dataset.ch!==undefined){pOp(id,{c:+t.dataset.ch,img:null});close();editPlayer(id);return}
+    if(t.dataset.mp){pOp(id,{mp:t.dataset.mp});const m=t.dataset.mp==='mix'?'gs':t.dataset.mp;const vo=p.vo||'hyelee';if(vo!=='off'){if(m==='std')speak(['l_birdie','r_birdie_1'],'버디!',vo);else speak(['m_'+m+'_birdie_0'],PACKS[m].l.birdie[0],vo)}close();editPlayer(id);return}
     if(t.dataset.vo){pOp(id,{vo:t.dataset.vo});if(t.dataset.vo!=='off')speak(['l_birdie','r_birdie_1'],'버디!',t.dataset.vo);close();editPlayer(id);return}
     if(t.dataset.a==='photo'){box.querySelector('#pf').click();return}
     if(t.dataset.a==='pdel'&&confirm(`${p.n} 선수를 뺄까요? 넣은 점수는 남아 있어요.`)){pOp(id,{del:true});close()}},

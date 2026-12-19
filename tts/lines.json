@@ -1248,5 +1248,485 @@
   "id": "ref_final_tie",
   "text": "최종 공동 우승! 사이좋게 나눠 가지세요.",
   "emotion": "happy"
+ },
+ {
+  "id": "m_gs_hio_0",
+  "text": "와 미칫나! 홀인원이다 아이가! 오늘 밥은 니가 사래이!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_gs_hio_1",
+  "text": "이기 진짜가? 공이 홀에 쏙 드가삤다!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_gs_hio_2",
+  "text": "홀인원이라꼬? 동네방네 소문 내야 된데이!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_gs_hio_3",
+  "text": "니 오늘 무슨 기도했노? 하늘이 도왔다 아이가!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_gs_eagle_0",
+  "text": "이글이가? 니 혹시 프로 아이가?",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_gs_eagle_1",
+  "text": "와 대박이다! 이글 잡았뿟네!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_gs_eagle_2",
+  "text": "이글 보고 다들 입 쩍 벌어졌다 아이가!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_gs_eagle_3",
+  "text": "오늘 니 날이다! 이글 축하한데이!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_gs_birdie_0",
+  "text": "버디다! 와 잘 친다 아이가!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_gs_birdie_1",
+  "text": "버디 잡았네! 오늘 좀 되나 보네?",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_gs_birdie_2",
+  "text": "니 연습 좀 했제? 버디 축하한데이!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_gs_birdie_3",
+  "text": "버디라꼬? 동반자들 표정 좀 봐라!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_gs_par_0",
+  "text": "파! 됐다 마, 고마 이래 가믄 된다!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_gs_par_1",
+  "text": "파 했네! 깔끔하이 좋다!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_gs_par_2",
+  "text": "파면 됐다! 욕심 내지 마래이!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_gs_par_3",
+  "text": "교과서가 따로 없데이, 파!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_gs_bogey_0",
+  "text": "보기네. 괘안타, 다음 홀 있다 아이가!",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_gs_bogey_1",
+  "text": "보기 정도는 아무것도 아이다!",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_gs_bogey_2",
+  "text": "아이고 아깝데이, 한 끗 차이다!",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_gs_bogey_3",
+  "text": "보기믄 선방이다, 걱정 마래이!",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_gs_double_0",
+  "text": "더블이가… 공이 산에 놀러 갔나?",
+  "emotion": "sad"
+ },
+ {
+  "id": "m_gs_double_1",
+  "text": "아이고 마, 더블이네. 정신 채리라!",
+  "emotion": "sad"
+ },
+ {
+  "id": "m_gs_double_2",
+  "text": "더블 했다꼬 기죽지 마래이!",
+  "emotion": "sad"
+ },
+ {
+  "id": "m_gs_double_3",
+  "text": "괘안타, 골프가 원래 그렇다 아이가!",
+  "emotion": "sad"
+ },
+ {
+  "id": "m_gs_triple_0",
+  "text": "트리플이가… 니 오늘 기부하러 왔나?",
+  "emotion": "sad"
+ },
+ {
+  "id": "m_gs_triple_1",
+  "text": "아이고 마, 공 좀 그만 괴롭히라!",
+  "emotion": "sad"
+ },
+ {
+  "id": "m_gs_triple_2",
+  "text": "트리플… 경치 구경 실컷 했제?",
+  "emotion": "sad"
+ },
+ {
+  "id": "m_gs_triple_3",
+  "text": "말 안 할란다… 다음 홀 가자!",
+  "emotion": "sad"
+ },
+ {
+  "id": "m_gs_worse_0",
+  "text": "양파다! 오늘 저녁 반찬은 양파 무침이다!",
+  "emotion": "sad"
+ },
+ {
+  "id": "m_gs_worse_1",
+  "text": "이기 골프가 등산이가? 양파네!",
+  "emotion": "sad"
+ },
+ {
+  "id": "m_gs_worse_2",
+  "text": "니 공한테 무슨 원수 졌노?",
+  "emotion": "sad"
+ },
+ {
+  "id": "m_gs_worse_3",
+  "text": "양파 했으니 이제 올라갈 일만 남았데이!",
+  "emotion": "sad"
+ },
+ {
+  "id": "m_jl_hio_0",
+  "text": "오메 오메! 홀인원이여! 이거 실화당가?",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_jl_hio_1",
+  "text": "워매, 공이 구멍으로 쏙 들어가부렀네!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_jl_hio_2",
+  "text": "홀인원이랑께! 오늘 한턱 쏴야 쓰것소!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_jl_hio_3",
+  "text": "징하게 잘 치네잉! 홀인원 축하허요!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_jl_eagle_0",
+  "text": "오메, 이글이여! 겁나게 잘 쳐부렀네!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_jl_eagle_1",
+  "text": "이글이라고라? 프로 나오셨는가?",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_jl_eagle_2",
+  "text": "워매 징한 거! 이글 잡아부렀어!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_jl_eagle_3",
+  "text": "오늘 무슨 날이당가? 이글이여!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_jl_birdie_0",
+  "text": "버디여! 오메 잘 친당께!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_jl_birdie_1",
+  "text": "버디 잡아부렀네잉! 멋지구마잉!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_jl_birdie_2",
+  "text": "워매, 버디랑께! 손뼉 쳐야 쓰것네!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_jl_birdie_3",
+  "text": "겁나게 잘 쳤소! 버디 축하혀!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_jl_par_0",
+  "text": "파여! 아따 깔끔허다잉!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_jl_par_1",
+  "text": "파 했으면 됐어, 욕심 부리지 말드라고!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_jl_par_2",
+  "text": "아따 교과서 맹키로 쳤네, 파!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_jl_par_3",
+  "text": "파면 장땡이여, 잘했어잉!",
+  "emotion": "happy"
+ },
+ {
+  "id": "m_jl_bogey_0",
+  "text": "보기여, 괜찮혀 괜찮혀!",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_jl_bogey_1",
+  "text": "아따 아깝다잉, 쪼까 모자랐네!",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_jl_bogey_2",
+  "text": "보기면 선방이여, 걱정 말드라고!",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_jl_bogey_3",
+  "text": "다음 홀 있응께 힘 내드라고!",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_jl_double_0",
+  "text": "더블이여… 공이 소풍 갔당가?",
+  "emotion": "sad"
+ },
+ {
+  "id": "m_jl_double_1",
+  "text": "아이고매, 더블이네잉. 정신 차리드라고!",
+  "emotion": "sad"
+ },
+ {
+  "id": "m_jl_double_2",
+  "text": "더블 했다고 기죽지 말드라고잉!",
+  "emotion": "sad"
+ },
+ {
+  "id": "m_jl_double_3",
+  "text": "괜찮혀, 골프가 원래 그려!",
+  "emotion": "sad"
+ },
+ {
+  "id": "m_jl_triple_0",
+  "text": "트리플이여… 오늘 기부허러 왔는가?",
+  "emotion": "sad"
+ },
+ {
+  "id": "m_jl_triple_1",
+  "text": "워매, 공 좀 그만 괴롭히드라고!",
+  "emotion": "sad"
+ },
+ {
+  "id": "m_jl_triple_2",
+  "text": "트리플… 경치는 겁나게 좋제?",
+  "emotion": "sad"
+ },
+ {
+  "id": "m_jl_triple_3",
+  "text": "말 안 헐랑께, 다음 홀 가드라고!",
+  "emotion": "sad"
+ },
+ {
+  "id": "m_jl_worse_0",
+  "text": "양파여! 오늘 저녁은 양파전이여!",
+  "emotion": "sad"
+ },
+ {
+  "id": "m_jl_worse_1",
+  "text": "골프여 등산이여? 양파 나왔당께!",
+  "emotion": "sad"
+ },
+ {
+  "id": "m_jl_worse_2",
+  "text": "공이랑 무슨 원수 졌당가?",
+  "emotion": "sad"
+ },
+ {
+  "id": "m_jl_worse_3",
+  "text": "양파 했응께 이제 올라갈 일만 남았어잉!",
+  "emotion": "sad"
+ },
+ {
+  "id": "m_sv_hio_0",
+  "text": "홀인원? 녹화 안 했으면 아무도 안 믿습니다.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_hio_1",
+  "text": "홀인원… 오늘 운을 몽땅 써버리셨네요.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_hio_2",
+  "text": "축하합니다. 이제 보험사에 전화하세요.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_hio_3",
+  "text": "솔직히 실력은 아니고 운입니다. 그래도 축하해요.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_eagle_0",
+  "text": "이글? 평소 실력 아닌 거 다 알아요.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_eagle_1",
+  "text": "이글 잡고 어깨에 힘 들어가는 거 보입니다.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_eagle_2",
+  "text": "다음 홀에서 바로 돌려받을 겁니다.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_eagle_3",
+  "text": "운도 실력이라고 우겨 보세요. 이글!",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_birdie_0",
+  "text": "버디? 소 뒷걸음질 치다 쥐 잡은 격이네요.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_birdie_1",
+  "text": "버디 하나로 오늘 다 잘 친 척 하지 마세요.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_birdie_2",
+  "text": "기록해 둘게요. 다시는 안 나올 수도 있으니까.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_birdie_3",
+  "text": "버디 축하해요. 동반자들 표정이 썩었네요.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_par_0",
+  "text": "파. 기대도 안 했는데 의외네요.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_par_1",
+  "text": "파 하셨네요. 자랑할 정도는 아닙니다.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_par_2",
+  "text": "파. 여기서 멈추는 게 실력입니다.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_par_3",
+  "text": "겨우 본전입니다. 파.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_bogey_0",
+  "text": "보기. 네, 예상했던 그 스코어입니다.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_bogey_1",
+  "text": "보기면 평소 실력 그대로네요.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_bogey_2",
+  "text": "보기. 핑계는 다음 홀에서 들을게요.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_bogey_3",
+  "text": "공은 잘못 없습니다. 보기.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_double_0",
+  "text": "더블. 골프채가 울고 있어요.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_double_1",
+  "text": "더블. 레슨비 환불 받으셔야겠네요.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_double_2",
+  "text": "더블… 오늘 몸 푸는 중이라고 하시죠.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_double_3",
+  "text": "공이 주인을 잘못 만났네요. 더블.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_triple_0",
+  "text": "트리플. 이건 골프가 아니라 산책입니다.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_triple_1",
+  "text": "트리플. 캐디님이 한숨 쉬셨어요.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_triple_2",
+  "text": "트리플… 집에 연습장 하나 들이세요.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_triple_3",
+  "text": "스코어카드가 모자라겠어요. 트리플.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_worse_0",
+  "text": "양파. 오늘 저녁은 양파링으로 하시죠.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_worse_1",
+  "text": "양파. 이 홀은 없던 일로 하고 싶으시죠? 안 됩니다.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_worse_2",
+  "text": "양파 축하합니다. 오늘의 기부왕입니다.",
+  "emotion": "normal"
+ },
+ {
+  "id": "m_sv_worse_3",
+  "text": "공 찾느라 운동은 제대로 하셨네요. 양파.",
+  "emotion": "normal"
  }
 ]
