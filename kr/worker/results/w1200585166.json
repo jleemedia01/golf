@@ -1,0 +1,7 @@
+{
+ "id": "w1200585166",
+ "status": "review",
+ "pc": "CLOUD-122006",
+ "note": "공식 www.thestarhue.com 클라우드 WebFetch 권한 거부로 열람 못함, 클라우드 브라우저 없음. PC 워커로 재시도 필요",
+ "at": "2026-12-20T06:17:55"
+}
