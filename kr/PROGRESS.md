@@ -79,3 +79,10 @@
 
 ## 내기 정산 기능 제거 (12/20, 사용자 결정)
 - 스토어 심사(도박)와 "돈은 오가지 않고 안내만" 방침 때문에 금액 설정·정산 카드·메뉴의 내기 항목·결과 카드 금액·'스코어·정산' 탭 이름을 뺌. 레프리(위너·배판 안내)는 유지. 't:bet' 메시지는 무시함. 다시 넣지 말 것.
+
+## 워커 PC로 골프장 홀 정보 수집 (12/20 시작)
+- 사용자 결정: 회사 워커 PC(메인·송노을·JLEE01 제외 — JLEE04, 서버 PC 등)에서 Claude Code로 골프장 홈페이지의 홀 정보(파·핸디캡·거리)를 읽어 채움.
+- 키트: `kr/worker/` (README 준비 방법, WORKER.md 작업 지시서, w.py 도구, run.ps1/run.sh 실행기, targets.json 대상 441곳 — 수도권부터).
+- 겹침 방지: `kr/worker/claims/<id>.txt` 를 git push 로 선점(12시간 지나면 재배정). 결과 `kr/worker/results/<id>.json`, 데이터 `kr/data/manual/w-<id>.json`(osm 필드로 OSM 골프장과 바로 연결).
+- `.github/workflows/kr-build.yml`: manual 이 바뀌면 build.py 돌려 kr/courses 갱신.
+- 사실(숫자)만 옮기고 공략 문구·코스 그림은 복사 금지.
