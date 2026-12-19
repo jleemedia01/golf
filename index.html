@@ -696,7 +696,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='cq'){draft.q=t
 fetch('kr/courses.json').then(r=>r.json()).then(j=>{KIDX=j.courses.filter(c=>c.complete);if(!S&&$('#clist'))$('#clist').innerHTML=courseList()}).catch(()=>{});
 (function(){const m=location.hash.match(/r-(\d{6})/);
   if(m&&(!S||S.room!==m[1])){begin(m[1],false);return}
-  if(S){location.hash='r-'+S.room;render();live();pull();flush()}else render();gpsWatch()})();
+  if(S){location.hash='r-'+S.room;render();live();pull();flush();setTimeout(checkWho,2500)}else render();gpsWatch()})();
 
 </script>
 <script>
