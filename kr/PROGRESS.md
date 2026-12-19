@@ -92,3 +92,4 @@
 - 사진·영상: Cloudflare Worker `worker/`(golfkong-api, KV GOLFKONG_MEDIA; R2는 계정에서 아직 미사용). 방 열쇠 S.mk(무작위)를 course/mk 메시지로 공유, API 경로 /api/r/<방-열쇠>/. 앱은 API가 살아 있을 때만 📷 버튼·앨범 버튼을 보여 줌. 사진은 1600px JPEG, 영상 23MB까지(+미리보기 그림). 실시간 알림은 ntfy 't:md'.
 - 라운드 앨범: album.html#<방-열쇠> (스코어·순위·홀별 사진·영상). 캐릭터 그림 img/char/<번호>_<표정>.webp.
 - 배포: .github/workflows/deploy-worker.yml — golf 저장소 Secret CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID 필요(tiger-tutor 와 같은 값). 아직 등록 안 됨(12/20).
+- (12/20) 실시간 공유 서버 교체: worker 의 Room(Durable Object, SQLite)이 방 메시지 기록 + WebSocket 전달. /api/room/<6자리>/ops (GET since, POST 배열) · /ws. 앱은 서버 응답에 rooms:true 가 있으면 자동으로 서버 사용(S.seq), 아니면 ntfy. 예전 ntfy 방은 seedServer()로 서버에 옮김. 배포 전까지는 계속 ntfy.

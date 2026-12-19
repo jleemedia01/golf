@@ -10,3 +10,12 @@ MAX_BYTES = "24000000"
 # 라운드(방) 하나에 올릴 수 있는 사진·영상 수
 MAX_ITEMS = "400"
 # 배포할 때 아래에 KV(MEDIA) 연결이 자동으로 붙습니다 (.github/workflows/deploy-worker.yml)
+
+# 실시간 방 (Durable Object, SQLite 저장 — 무료 요금제 가능)
+[[durable_objects.bindings]]
+name = "ROOM"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]

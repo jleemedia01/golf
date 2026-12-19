@@ -320,9 +320,9 @@ async function flush(){if(sending||!outbox.length||!S)return;sending=true;setSta
   // 같은 선수·같은 홀 점수는 마지막 것만, 여러 개는 한 메시지로 묶어서 보냄 (ntfy 한도 절약)
   const seen=new Set();for(let k=outbox.length-1;k>=0;k--){const o=outbox[k];if(o.t==='s'||o.t==='here'){const key=o.r+'|'+o.t+'|'+(o.t==='s'?o.id+'|'+o.h:o.n);if(seen.has(key))outbox.splice(k,1);else seen.add(key)}}
   while(outbox.length){outbox=outbox.filter(o=>o.r===S.room);if(!outbox.length)break;
-    const pack=[];let size=40;for(const o of outbox){const l=JSON.stringify(o).length+1;if(pack.length&&size+l>3500)break;pack.push(o);size+=l;if(size>3500)break}
+    const LIM=SRV?300000:3500;const pack=[];let size=40;for(const o of outbox){const l=JSON.stringify(o).length+1;if(pack.length&&size+l>LIM)break;pack.push(o);size+=l;if(size>LIM||pack.length>=400)break}
     const body=pack.length===1?JSON.stringify(pack[0]):JSON.stringify({t:'b',r:S.room,by:ME,ts:now(),a:pack});
-    let r=null;try{r=await fetch(TOP(S.room),{method:'POST',body})}catch(e){}
+    let r=null;try{r=SRV?await fetch(RURL()+'/ops',{method:'POST',body:JSON.stringify(pack)}):await fetch(TOP(S.room),{method:'POST',body})}catch(e){}
     if(r&&r.ok){outbox.splice(0,pack.length);save();continue}
     if(r&&r.status>=400&&r.status<500&&r.status!==429){outbox.splice(0,1);save();continue}  // 서버가 받지 않는 메시지는 버리고 다음으로
     sending=false;setStatus(r&&r.status===429?'limit':'wait');setTimeout(flush,r&&r.status===429?30000:4000);return}
@@ -333,14 +333,34 @@ function sendSnap(){if(!S||now()-lastSnap<5000)return;lastSnap=now();const pl={}
   if(JSON.stringify(o).length<3900){outbox.push(o)}
   for(const id in S.players){const p=S.players[id];if(p.img&&!p.del)outbox.push({t:'p',id,n:p.n,o:p.o,c:p.c,vo:p.vo,img:p.img,r:S.room,by:ME,ts:p.ts})}
   save();flush()}
-async function pull(all){if(!S)return;try{const since=all||!S.lastId?'all':S.lastId;
+// ---------- 실시간 공유: 골프콩 서버(방 = Cloudflare Durable Object)가 있으면 그쪽, 없으면 ntfy ----------
+let SRV=false,ws=null,wsT=null,wsTry=0;
+const RURL=()=>`${API}/api/room/${S.room}`;
+async function pull(all){if(!S)return;
+  if(SRV){try{const since=all?0:(S.seq||0);const r=await fetch(RURL()+'/ops?since='+since,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
+      const first=!S.seq;for(const x of j.ops||[]){apply(x.o,!all&&!first);if(x.s>(S.seq||0))S.seq=x.s}
+      if((j.ops||[]).length){save();render()}if(!outbox.length)setStatus('ok');if(first&&!(j.ops||[]).length&&S.course&&players().length)seedServer()}
+    catch(e){setStatus(outbox.length?'wait':'off')}return}
+  try{const since=all||!S.lastId?'all':S.lastId;
     const r=await fetch(TOP(S.room)+'/json?poll=1&since='+since);if(!r.ok)throw 0;const txt=await r.text();let n=0;
     for(const l of txt.split('\n')){if(!l)continue;try{const m=JSON.parse(l);if(m.event!=='message')continue;apply(JSON.parse(m.message),!all&&!!S.lastId);S.lastId=m.id;n++}catch(e){}}
     if(n){save();render()}if(!outbox.length)setStatus('ok')}catch(e){setStatus(outbox.length?'wait':'off')}}
-function live(){if(es){es.close();es=null}if(!S)return;try{es=new EventSource(TOP(S.room)+'/sse?since='+(S.lastId||'all'));
-  es.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event&&m.event!=='message')return;apply(JSON.parse(m.message),true);S.lastId=m.id;save();render()}catch(_){}};
-  es.onerror=()=>setStatus(outbox.length?'wait':'off');es.onopen=()=>{if(!outbox.length)setStatus('ok')}}catch(e){}
-  clearInterval(pollT);pollT=setInterval(()=>{if(document.visibilityState==='visible')pull()},12000)}
+// 서버에 이 방 기록이 아직 없으면(예전 ntfy 방) 지금 가진 걸 올려 둠
+function seedServer(){if(!S||!S.course)return;const ops=[{t:'course',c:{key:S.course.key,name:S.course.name},mk:S.mk,ts:S.courseTs||now()}];
+  for(const id in S.players){const p=S.players[id];ops.push({t:'p',id,n:p.n,o:p.o,c:p.c|0,vo:p.vo||'hyelee',al:p.al||'',img:p.img||null,del:!!p.del,ts:p.ts||now()})}
+  for(const id in S.sc||{})for(const h in S.sc[id]){const v=S.sc[id][h];ops.push({t:'s',id,h:+h,v:v[0],ts:v[1]})}
+  for(const n in S.here||{})ops.push({t:'here',n,ts:S.here[n]});
+  ops.forEach(o=>{o.r=S.room;o.by=ME});outbox.unshift(...ops);save();flush()}
+function live(){if(es){es.close();es=null}if(ws){try{ws.onclose=null;ws.close()}catch(_){}ws=null}clearTimeout(wsT);if(!S)return;
+  if(SRV){try{ws=new WebSocket(RURL().replace(/^http/,'ws')+'/ws');
+      ws.onopen=()=>{wsTry=0;pull();if(!outbox.length)setStatus('ok')};
+      ws.onmessage=e=>{try{const j=JSON.parse(e.data);if(j.ops){let n=0;for(const x of j.ops){if(x.s<=(S.seq||0))continue;apply(x.o,true);S.seq=x.s;n++}if(n){save();render()}}
+        else if(j.hello&&j.last>(S.seq||0))pull()}catch(_){}};
+      ws.onclose=()=>{ws=null;setStatus(outbox.length?'wait':'off');clearTimeout(wsT);wsT=setTimeout(()=>{if(S&&document.visibilityState==='visible')live()},Math.min(30000,2000*(++wsTry)))}}catch(e){}}
+  else{try{es=new EventSource(TOP(S.room)+'/sse?since='+(S.lastId||'all'));
+    es.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event&&m.event!=='message')return;apply(JSON.parse(m.message),true);S.lastId=m.id;save();render()}catch(_){}};
+    es.onerror=()=>setStatus(outbox.length?'wait':'off');es.onopen=()=>{if(!outbox.length)setStatus('ok')}}catch(e){}}
+  clearInterval(pollT);pollT=setInterval(()=>{if(document.visibilityState==='visible')pull()},SRV?20000:12000)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S){pull();live();flush();if(AC)AC.resume().catch(()=>{})}});
 window.addEventListener('online',()=>{if(S){flush();pull();live()}});
 function setStatus(s){if(s)status=s;const el=$('#sync');if(!el)return;const w=outbox.length;
@@ -350,7 +370,7 @@ function onRemote(o){scheduleR(o.id,o.h,false);if(C.follow&&o.h>S.cur&&holeDone(
 
 // ---------- 사진·영상 공유 (골프콩 서버: Cloudflare Worker + KV) ----------
 const API=(()=>{try{return localStorage.getItem('gk-api')}catch(e){}})()||'https://golfkong-api.jleemedia01.workers.dev';
-let MEDIA_OK=false;fetch(API+'/').then(r=>r.ok&&r.json()).then(j=>{if(j&&j.name==='golfkong-api'){MEDIA_OK=true;if(S){mediaSync();render()}}}).catch(()=>{});
+let MEDIA_OK=false;fetch(API+'/',{cache:'no-store'}).then(r=>r.ok&&r.json()).then(j=>{if(j&&j.name==='golfkong-api'){MEDIA_OK=true;if(j.rooms&&!SRV){SRV=true;if(S){live();pull(!S.seq);flush()}}if(S){mediaSync();render()}}}).catch(()=>{});
 const mkRand=()=>{const a='abcdefghijkmnpqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(10));return [...b].map(x=>a[x%32]).join('')};
 function newMK(){S.mk=S.mk||mkRand();S.mkTs=S.mkTs||now();return S.mk}
 function setMK(mk,ts){if(!/^[a-z0-9]{8,16}$/.test(mk||'')||!S)return;if(!S.mk||(ts&&ts<(S.mkTs||9e15))){const ch=S.mk!==mk;S.mk=mk;S.mkTs=ts||S.mkTs;if(ch&&MEDIA_OK)setTimeout(mediaSync,500)}}
@@ -619,7 +639,7 @@ function detList(){const d=draft.det,cs=d.courses,o=[];cs.forEach((c,i)=>{if(c.h
 // ---------- 동작 ----------
 const newRoom=()=>String(Math.floor(100000+Math.random()*900000));
 const pid=()=>'p'+Math.random().toString(36).slice(2,8);
-function begin(room,fresh){HOME=false;S={room,course:null,courseTs:0,players:{},sc:{},cur:0,lastId:null,start:now()};DONE.clear();REFD.clear();outbox=outbox.filter(o=>o.r===room);save();location.hash='r-'+room;live();
+function begin(room,fresh){HOME=false;S={seq:0,room,course:null,courseTs:0,players:{},sc:{},cur:0,lastId:null,start:now()};DONE.clear();REFD.clear();outbox=outbox.filter(o=>o.r===room);save();location.hash='r-'+room;live();
   if(fresh){S.course=draft.course;emit({t:'course',c:{key:draft.course.key,name:draft.course.name},mk:newMK()});
     draft.names.map(n=>n.trim()).filter(Boolean).forEach((n,k)=>emit({t:'p',id:pid(),n,o:k,c:k%6,vo:k%2?'heesu':'hyelee'}));
     const host=draft.names.map(n=>n.trim()).filter(Boolean)[0];if(host)setMyNm(host);render();setTimeout(()=>inviteSheet(true),300);return}
