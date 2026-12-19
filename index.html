@@ -135,6 +135,8 @@ button[data-a="mic"]{background:var(--o)!important;color:#fff!important;font-siz
 .rcode{text-align:center;font-size:15px;color:var(--mute);margin-bottom:12px}.rcode b{font-size:26px;color:var(--ink);letter-spacing:3px;margin-left:6px}
 .hl{margin-top:14px}.joinq{border:2px solid var(--g2)}
 .resume{border:2px solid var(--o)}
+.parb{background:var(--g2);color:var(--g);border-radius:999px;padding:2px 10px;font-weight:800;font-size:14px;margin-right:2px}
+.it.free b{color:var(--o)}
 </style></head><body>
 <script src="qr.js"></script>
 <div id="app"></div><div id="rx"></div><div id="toast"></div>
@@ -215,7 +217,13 @@ const now=()=>Date.now();
 // ---------- 상태 ----------
 const players=()=>Object.entries(S.players||{}).filter(([,p])=>!p.del).sort((a,b)=>a[1].o-b[1].o).map(([id,p])=>({id,...p}));
 const NH=()=>S.course.holes.length;
-const hole=i=>S.course.holes[i];
+const hole=i=>{const h=S.course.holes[i],o=S.pars&&S.pars[i];return o&&h&&o[0]!==h.par?Object.assign({},h,{par:o[0]}):h};
+// 목록에 없는 골프장: 이름만으로 시작 (파는 홀 화면에서 탭해서 바꿈, 바꾼 파는 이 폰에 골프장 이름별로 기억)
+const FP9=[4,4,3,4,5,4,3,4,5];
+function fparsMem(name){try{return JSON.parse(localStorage.getItem('gk-fpars')||'{}')[name]||null}catch(e){return null}}
+function fparsSave(name,arr){try{const m=JSON.parse(localStorage.getItem('gk-fpars')||'{}');m[name]=arr;localStorage.setItem('gk-fpars',JSON.stringify(m))}catch(e){}}
+function freeCourse(name,n,pars){const mem=fparsMem(name);pars=pars||(mem&&mem.length>=n?mem.slice(0,n):null)||Array.from({length:n},(_,i)=>FP9[i%9]);
+  return{key:'free|'+encodeURIComponent(name)+'|'+pars.join(''),name,free:1,holes:pars.map(p=>({par:p,m:0,hc:0,t:'',sh:p===3?'P':'S',plan:[]}))}}
 const sc=(pid,i)=>{const r=((S.sc||{})[pid]||{})[i];return r&&r[0]>0?r[0]:0};
 const holeDone=i=>{const P=players();return P.length>0&&P.every(p=>sc(p.id,i))};
 const tot=pid=>{let s=0,par=0,n=0;for(let i=0;i<NH();i++){const v=sc(pid,i);if(v){s+=v;par+=hole(i).par;n++}}return{s,d:s-par,n}};
@@ -295,7 +303,8 @@ function refR(i,loud){if(!C.ref||players().length<2)return;const P=players(),sig
 function mkCourse(d,sub){const subs=sub.split(',').map(Number);let hs=[];subs.forEach(k=>hs=hs.concat(d.courses[k].holes));
   return{key:d.slug+'|'+sub,name:d.name+(d.courses.length>1?' '+subs.map(k=>d.courses[k].name).filter(Boolean).join('→'):''),holes:hs.map(h=>{const st=h.strategy||{};return{par:h.par,m:h.m||0,hc:h.hc||0,t:st.t||'',sh:st.sh||(h.par===3?'P':'S'),plan:st.plan||[],g:h.green||null}})}}
 function twice(c){return{key:c.key+'#2',name:c.name+' 두 바퀴',holes:c.holes.concat(JSON.parse(JSON.stringify(c.holes)))}}
-async function loadCourse(key){const two=key.endsWith('#2'),k=key.replace('#2','');let c;if(k==='occ')c=JSON.parse(JSON.stringify(OCC));else{const [slug,sub]=k.split('|');const d=await (await fetch('kr/courses/'+encodeURIComponent(slug)+'.json')).json();d.slug=d.slug||slug;c=mkCourse(d,sub||'0')}return two?twice(c):c}
+async function loadCourse(key){if(key.startsWith('free|')){const [,nm,ps]=key.split('|');return freeCourse(decodeURIComponent(nm),ps.length,ps.split('').map(Number))}
+  const two=key.endsWith('#2'),k=key.replace('#2','');let c;if(k==='occ')c=JSON.parse(JSON.stringify(OCC));else{const [slug,sub]=k.split('|');const d=await (await fetch('kr/courses/'+encodeURIComponent(slug)+'.json')).json();d.slug=d.slug||slug;c=mkCourse(d,sub||'0')}return two?twice(c):c}
 function useCourse(c){if(!c||!c.key)return;if(S.course&&S.course.key===c.key&&S.course.holes)return;const room=S.room;
   loadCourse(c.key).then(x=>{if(S&&S.room===room){S.course=x;save();render()}}).catch(()=>setTimeout(()=>{if(S&&S.room===room)useCourse(c)},5000))}
 
@@ -305,6 +314,7 @@ function apply(o,live){if(!o||!S||(o.r&&o.r!==S.room))return;
   if(o.t==='course'&&(!S.courseTs||o.ts>S.courseTs)){S.courseTs=o.ts;useCourse(o.c);if(o.mk)setMK(o.mk,o.ts)}
   else if(o.t==='mk')setMK(o.mk,o.ts)
   else if(o.t==='here')hereApply(o)
+  else if(o.t==='par'){S.pars=S.pars||{};const c=S.pars[o.h];if(!c||o.ts>=c[1])S.pars[o.h]=[o.v,o.ts]}
   else if(o.t==='md'){mediaApply(o,live)}
   else if(o.t==='p'){const c=S.players[o.id];if(!c||o.ts>=c.ts){S.players[o.id]={n:o.n,o:o.o,ts:o.ts,del:!!o.del,c:o.c|0,vo:o.vo||'hyelee',al:o.al||'',img:o.img||(o.keep&&c?c.img:null)||null}}}
   else if(o.t==='s'){const m=(S.sc[o.id]=S.sc[o.id]||{});const c=m[o.h];if(!c||o.ts>=c[1]){const ch=!c||o.ts>c[1]||c[0]!==o.v;m[o.h]=[o.v,o.ts];if(ch&&live&&o.by!==ME)onRemote(o)}}
@@ -314,7 +324,7 @@ function apply(o,live){if(!o||!S||(o.r&&o.r!==S.room))return;
   else if(o.t==='hello'&&live&&o.by!==ME)setTimeout(sendSnap,500+Math.random()*2500)
   
   else if(o.t==='g'){S.gr=S.gr||{};const c=S.gr[o.h];if(!c||o.ts>=c.ts){S.gr[o.h]={p:o.p,ts:o.ts};keepGreen(o.h,o.p)}}
-  if(o.t==='snap'&&o.d){const d=o.d;if(d.mk)setMK(d.mk,d.mkTs||0);for(const n in d.here||{})hereApply({n,ts:d.here[n]});for(const h in d.gr||{}){S.gr=S.gr||{};const v=d.gr[h];if(!S.gr[h]||v.ts>S.gr[h].ts){S.gr[h]=v;keepGreen(+h,v.p)}}}}
+  if(o.t==='snap'&&o.d){const d=o.d;if(d.mk)setMK(d.mk,d.mkTs||0);for(const h in d.pars||{}){S.pars=S.pars||{};const v=d.pars[h];if(!S.pars[h]||v[1]>S.pars[h][1])S.pars[h]=v}for(const n in d.here||{})hereApply({n,ts:d.here[n]});for(const h in d.gr||{}){S.gr=S.gr||{};const v=d.gr[h];if(!S.gr[h]||v.ts>S.gr[h].ts){S.gr[h]=v;keepGreen(+h,v.p)}}}}
 function emit(o){o.r=S.room;o.by=ME;o.ts=o.ts||now();apply(o,false);outbox.push(o);save();flush()}
 async function flush(){if(sending||!outbox.length||!S)return;sending=true;setStatus();
   // 같은 선수·같은 홀 점수는 마지막 것만, 여러 개는 한 메시지로 묶어서 보냄 (ntfy 한도 절약)
@@ -329,7 +339,7 @@ async function flush(){if(sending||!outbox.length||!S)return;sending=true;setSta
   sending=false;setStatus('ok')}
 let lastSnap=0;
 function sendSnap(){if(!S||now()-lastSnap<5000)return;lastSnap=now();const pl={};for(const id in S.players){const{img,...r}=S.players[id];pl[id]=r}
-  const o={t:'snap',d:{course:S.course&&{key:S.course.key,name:S.course.name},courseTs:S.courseTs,players:pl,sc:S.sc,gr:S.gr,mk:S.mk,mkTs:S.mkTs,here:S.here},r:S.room,by:ME,ts:now()};
+  const o={t:'snap',d:{course:S.course&&{key:S.course.key,name:S.course.name},courseTs:S.courseTs,players:pl,sc:S.sc,gr:S.gr,mk:S.mk,mkTs:S.mkTs,here:S.here,pars:S.pars},r:S.room,by:ME,ts:now()};
   if(JSON.stringify(o).length<3900){outbox.push(o)}
   for(const id in S.players){const p=S.players[id];if(p.img&&!p.del)outbox.push({t:'p',id,n:p.n,o:p.o,c:p.c,vo:p.vo,img:p.img,r:S.room,by:ME,ts:p.ts})}
   save();flush()}
@@ -350,6 +360,7 @@ function seedServer(){if(!S||!S.course)return;const ops=[{t:'course',c:{key:S.co
   for(const id in S.players){const p=S.players[id];ops.push({t:'p',id,n:p.n,o:p.o,c:p.c|0,vo:p.vo||'hyelee',al:p.al||'',img:p.img||null,del:!!p.del,ts:p.ts||now()})}
   for(const id in S.sc||{})for(const h in S.sc[id]){const v=S.sc[id][h];ops.push({t:'s',id,h:+h,v:v[0],ts:v[1]})}
   for(const n in S.here||{})ops.push({t:'here',n,ts:S.here[n]});
+  for(const h in S.pars||{})ops.push({t:'par',h:+h,v:S.pars[h][0],ts:S.pars[h][1]});
   ops.forEach(o=>{o.r=S.room;o.by=ME});outbox.unshift(...ops);save();flush()}
 function live(){if(es){es.close();es=null}if(ws){try{ws.onclose=null;ws.close()}catch(_){}ws=null}clearTimeout(wsT);if(!S)return;
   if(SRV){try{ws=new WebSocket(RURL().replace(/^http/,'ws')+'/ws');
@@ -591,7 +602,7 @@ function holeView(){const i=S.cur,h=hole(i),P=players();
     return `<div class="res">${w}${t&&i<NH()-1?` · 다음 홀 <b style="color:#c0392b">🔥배판</b>`:''}</div>`})();
   const isOcc=S.course.key.startsWith('occ');
   return `<div class="hnav"><button class="arr" data-a="prev" ${i?'':'disabled'} aria-label="이전 홀">‹</button>
-    <div class="hinfo"><div class="n">${i+1}번 홀${isBae(i)?'<span class="bae">🔥배판</span>':''}</div><div class="s">파${h.par}${h.m?' · '+h.m+'m':''}${h.hc?' · 핸디 '+h.hc:''}${h.t?' · '+esc(h.t):''}</div></div>
+    <div class="hinfo"><div class="n">${i+1}번 홀${isBae(i)?'<span class="bae">🔥배판</span>':''}</div><div class="s"><button class="parb" data-a="par" aria-label="이 홀 파 바꾸기">파${h.par} ✎</button>${h.m?' · '+h.m+'m':''}${h.hc?' · 핸디 '+h.hc:''}${h.t?' · '+esc(h.t):''}</div></div>
     <button class="arr" data-a="next" ${i<NH()-1?'':'disabled'} aria-label="다음 홀">›</button></div>${gpsLine(i)}
   <div class="strip">${S.course.holes.map((x,k)=>`<button data-h="${k}" class="${k===i?'c':''} ${holeDone(k)?'d':''}">${k+1}</button>`).join('')}</div>
   <div class="card">${P.length?`<div class="tools">${P.some(p=>!sc(p.id,i))?`<button data-a="allpar">⛳ 남은 사람 모두 파</button>`:''}<button data-a="mic" class="${recOn?'rec':''}">${recOn?'● 듣는 중… (다시 누르면 끝)':'🎤 말로 입력'}</button>${MEDIA_OK?`<button data-a="media" class="camb">📷 사진·영상</button>`:''}</div>`:''}${P.length?P.map(p=>{const v=sc(p.id,i),T=tot(p.id);
@@ -631,7 +642,8 @@ function startView(){const d=draft;
   <p class="mute" style="text-align:center;font-size:13px"><a href="old.html" style="color:inherit">예전 버전 열기</a></p></div>`}
 function courseList(){if(draft.det)return detList();const q=draft.q.replace(/\s/g,'').toLowerCase();const L=[{key:'occ',name:'올림픽CC',sub:'경기 고양 · 9홀 · 코스 그림·음성 공략'}].concat((KIDX||[]).map(c=>({key:c.slug,name:c.name,sub:(c.sido||'')+' '+(c.sgg||'')+' · '+c.holes+'홀'})));
   const F=L.filter(c=>!q||(c.name+c.sub).replace(/\s/g,'').toLowerCase().includes(q)).slice(0,q?30:6);
-  return F.map(c=>`<button class="it" data-c="${esc(c.key)}"><b>${esc(c.name)}</b><span class="mute" style="font-size:13px">${esc(c.sub)}</span></button>`).join('')+(KIDX?'':'<p class="mute">목록 불러오는 중…</p>')}
+  return F.map(c=>`<button class="it" data-c="${esc(c.key)}"><b>${esc(c.name)}</b><span class="mute" style="font-size:13px">${esc(c.sub)}</span></button>`).join('')+(KIDX?'':'<p class="mute">목록 불러오는 중…</p>')
+   +`<button class="it free" data-free="1"><b>✏️ ${draft.q.trim()?`"${esc(draft.q.trim())}" 이름으로 시작`:'목록에 없는 골프장 — 이름만 쓰고 시작'}</b><span class="mute" style="font-size:13px">파는 홀에서 탭해서 바꿔요</span></button>`}
 function detList(){const d=draft.det,cs=d.courses,o=[];cs.forEach((c,i)=>{if(c.holes.length>=9&&c.holes.every(h=>h.par))o.push([String(i),(c.name||'전체')+` (${c.holes.length}홀)`])});
   const nine=cs.map((c,i)=>i).filter(i=>cs[i].holes.length===9&&cs[i].holes.every(h=>h.par));if(nine.length>=2)nine.forEach(a=>nine.forEach(b=>{if(a!==b)o.push([a+','+b,`${cs[a].name||'A'} → ${cs[b].name||'B'} (18홀)`])}));
   return `<p style="margin:10px 0 4px"><b>${esc(d.name)}</b> 코스를 고르세요</p>`+o.map(([k,t])=>`<button class="it" data-sub="${k}"><b>${esc(t)}</b></button>`).join('')+`<button class="it mute" data-a="rechoose">← 다른 골프장</button>`}
@@ -695,14 +707,15 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   if(D.z){if(!sc(D.z,S.cur))setScore(D.z,hole(S.cur).par);return}
   if(D.q){const [id,v]=D.q.split('|');setScore(id,+v);return}
   if(D.hr){showRound(D.hr);return}
-  if(D.c){if(D.c==='occ'){draft.base=JSON.parse(JSON.stringify(OCC));draft.course=draft.base;render();return}
+  if(D.c){draft.free=null;if(D.c==='occ'){draft.base=JSON.parse(JSON.stringify(OCC));draft.course=draft.base;render();return}
     try{draft.det=await (await fetch('kr/courses/'+encodeURIComponent(D.c)+'.json')).json();draft.det.slug=draft.det.slug||D.c;render()}catch(_){toast('골프장 정보를 못 불러왔어요')}return}
+  if(D.free){let nm=draft.q.trim();if(!nm){nm=(prompt('골프장 이름','')||'').trim();if(!nm)return}draft.free=nm;draft.base=freeCourse(nm,9);draft.course=freeCourse(nm,18);render();return}
   if(D.sub){draft.base=mkCourse(draft.det,D.sub);draft.course=draft.base;draft.det=null;render();return}
   const a=D.a;
   if(a==='guide'){e.preventDefault();const n=S.cur%9+1;speak(['g_'+n],`${n}번 홀 공략. `+(hole(S.cur).plan||[]).join('. '),(players()[0]||{}).vo||'hyelee');return}
-  if(a==='h9'){draft.course=draft.base;render();return}
-  if(a==='h18'){draft.course=twice(draft.base);render();return}
-  if(a==='rechoose'){draft.course=null;draft.det=null;render();return}
+  if(a==='h9'){draft.course=draft.free?freeCourse(draft.free,9):draft.base;render();return}
+  if(a==='h18'){draft.course=draft.free?freeCourse(draft.free,18):twice(draft.base);render();return}
+  if(a==='rechoose'){draft.free=null;draft.course=null;draft.det=null;render();return}
   if(a==='addname'){draft.names.push('');render();return}
   if(a==='start'){if(S&&S.course&&!confirm(`진행 중인 ${S.course.name} 라운드를 두고 새 라운드를 시작할까요? 지금 라운드 기록은 '우리 기록'에 남아요.`))return;if(!draft.course){toast('골프장을 먼저 고르세요');return}if(!draft.names.some(n=>n.trim())){toast('선수 이름을 넣어 주세요');return}begin(newRoom(),true);return}
   if(a==='join'){const c=(draft.code||'').replace(/\D/g,'');if(c.length!==6){toast('6자리 방 코드를 넣어 주세요');return}begin(c,false);return}
@@ -714,6 +727,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   if(a==='allpar'){const i=S.cur;players().forEach(p=>{if(!sc(p.id,i)){emit({t:'s',id:p.id,h:i,v:hole(i).par});scheduleR(p.id,i,true)}});render();autoNext(i);return}
   if(a==='mic'){toggleMic();return}
   if(a==='media'){pickMedia();return}
+  if(a==='par'){const i=S.cur,cur=hole(i).par,v=cur===3?4:cur===4?5:3;emit({t:'par',h:i,v});if(S.course.free)fparsSave(S.course.name,S.course.holes.map((_,k)=>hole(k).par));toast(`${i+1}번 홀을 파${v}로 바꿨어요 · 동반자 폰에도 반영`);render();return}
   if(a==='home'){HOME=true;render();scrollTo(0,0);return}
   if(a==='resume'){HOME=false;render();scrollTo(0,0);return}
   if(a==='invite'){inviteSheet(false);return}
