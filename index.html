@@ -148,6 +148,7 @@ button[data-a="mic"]{background:var(--o)!important;color:#fff!important;font-siz
 .kme{width:18px;height:18px;border-radius:50%;background:#2f6fd6;border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,111,214,.3)}
 .kpin{font-size:34px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}.ktg{color:#ffd84d;font-size:30px;font-weight:900;text-shadow:0 0 3px #000}
 .klb{background:#fff;color:#17231c;border-radius:8px;padding:2px 8px;font-weight:900;font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.btn.near{background:#1f5a43;margin-bottom:10px;height:48px;font-size:16px}
 </style></head><body>
 <script src="qr.js"></script>
 <div id="app"></div><div id="rx"></div><div id="toast"></div>
@@ -207,7 +208,7 @@ else{ox+=e.clientX-p0[0];oy+=e.clientY-p0[1]}clamp();draw(x,2)};
 cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);pd=0};
 bc.onclick=()=>d.remove();
 bo.onclick=()=>{const o=document.createElement('canvas');let u='';for(const [px,q] of [[96,.7],[84,.6],[72,.5],[64,.45],[56,.4]]){o.width=o.height=px;draw(o.getContext('2d'),px/W);u=o.toDataURL('image/webp',q);if(!u.startsWith('data:image/webp'))u=o.toDataURL('image/jpeg',q);if(u.length<2900)break}d.remove();done(u)}}
-const OCC={key:'occ',name:'올림픽CC',holes:[{"par":4,"m":379,"hc":4,"t":"오른쪽으로 꺾인 도그레그","plan":["좌우 OB 주의","장타자는 우측 조명탑 방향으로 티샷","짧은 아이언으로 온그린","첫 홀이니 힘 빼고 가볍게"]},{"par":4,"m":351,"hc":6,"t":"왼쪽으로 꺾인 도그레그","plan":["왼쪽 OB, 티샷은 바위 방향","아이언으로 바위를 넘겨 온그린","티샷 하나가 홀을 결정"]},{"par":3,"m":186,"hc":5,"t":"거리가 있는 오르막 파3","plan":["그린이 커서 아이언 선택은 신중하게","핀을 넘기면 심한 내리막, 약간 짧게 공략","티샷이 짧으면 벙커 주의"]},{"par":4,"m":375,"hc":8,"t":"버디를 노려 볼 만한 곳","plan":["티샷은 오른쪽 방향","짧은 아이언으로 투온","그린이 작고 뒤가 OB, 정확한 어프로치"]},{"par":5,"m":544,"hc":3,"t":"빼어난 자연경관","plan":["투온은 불가, 쓰리온이 목표","페어웨이는 넓지만 양쪽 OB","그린 라인을 잘 읽기"]},{"par":4,"m":416,"hc":2,"t":"내리막 훅이 나는 롱 파4","plan":["내리막에 훅 주의, 헤드업 금지","세컨은 미들~롱 아이언","평범해 보이는 그린, 얕보지 않기"]},{"par":4,"m":369,"hc":9,"t":"허리가 잘록한 마릴린 먼로 홀","plan":["드라이버 대신 롱아이언 레이업","페어웨이 지키기","세컨샷으로 핀 공략"]},{"par":5,"m":525,"hc":1,"t":"핸디캡 1번 롱홀","plan":["티샷은 오른쪽","왼쪽으로 휘는 페어웨이를 우드나 롱아이언으로","해저드 조심, 100야드 안쪽 어프로치"]},{"par":3,"m":190,"hc":7,"t":"원그린, 니어리스트 홀","plan":["핀이 왼쪽이면 그린 중앙","우측 앞 벙커 피하기","큰 그린, 핀 위치 따라 클럽 선택"]}]};
+const OCC={key:'occ',name:'올림픽CC',ll:[37.720937,126.892179],holes:[{"par":4,"m":379,"hc":4,"t":"오른쪽으로 꺾인 도그레그","plan":["좌우 OB 주의","장타자는 우측 조명탑 방향으로 티샷","짧은 아이언으로 온그린","첫 홀이니 힘 빼고 가볍게"]},{"par":4,"m":351,"hc":6,"t":"왼쪽으로 꺾인 도그레그","plan":["왼쪽 OB, 티샷은 바위 방향","아이언으로 바위를 넘겨 온그린","티샷 하나가 홀을 결정"]},{"par":3,"m":186,"hc":5,"t":"거리가 있는 오르막 파3","plan":["그린이 커서 아이언 선택은 신중하게","핀을 넘기면 심한 내리막, 약간 짧게 공략","티샷이 짧으면 벙커 주의"]},{"par":4,"m":375,"hc":8,"t":"버디를 노려 볼 만한 곳","plan":["티샷은 오른쪽 방향","짧은 아이언으로 투온","그린이 작고 뒤가 OB, 정확한 어프로치"]},{"par":5,"m":544,"hc":3,"t":"빼어난 자연경관","plan":["투온은 불가, 쓰리온이 목표","페어웨이는 넓지만 양쪽 OB","그린 라인을 잘 읽기"]},{"par":4,"m":416,"hc":2,"t":"내리막 훅이 나는 롱 파4","plan":["내리막에 훅 주의, 헤드업 금지","세컨은 미들~롱 아이언","평범해 보이는 그린, 얕보지 않기"]},{"par":4,"m":369,"hc":9,"t":"허리가 잘록한 마릴린 먼로 홀","plan":["드라이버 대신 롱아이언 레이업","페어웨이 지키기","세컨샷으로 핀 공략"]},{"par":5,"m":525,"hc":1,"t":"핸디캡 1번 롱홀","plan":["티샷은 오른쪽","왼쪽으로 휘는 페어웨이를 우드나 롱아이언으로","해저드 조심, 100야드 안쪽 어프로치"]},{"par":3,"m":190,"hc":7,"t":"원그린, 니어리스트 홀","plan":["핀이 왼쪽이면 그린 중앙","우측 앞 벙커 피하기","큰 그린, 핀 위치 따라 클럽 선택"]}]};
 const OCC_G=[null,null,null,null,null,null,null,null,null];
 const CHN=['곰','토끼','고양이','개구리','펭귄','판다'];
 const VOS=[['hyelee','혜리'],['heesu','희수'],['off','소리 없음']];
@@ -697,7 +698,7 @@ function cardView(){const P=players(),n=NH(),halves=n>9?[[0,9],[9,n]]:[[0,n]];
     return `<tr><td class="n">${esc(p.n)}</td>${cells.join('')}<td class="tot">${s||''}</td></tr>`}).join('')}</table></div>`).join('')+moneyCard()+`<button class="btn o" data-a="sharecard" style="margin:4px 0 8px">📸 결과 카드 만들어 단톡방에 공유</button>${MEDIA_OK&&S.mk?`<button class="btn l" data-a="album" style="margin:0 0 16px">🖼️ 라운드 앨범 (사진·영상·스코어) 공유</button>`:''}`}
 
 // ---------- 시작 ----------
-let HOME=false;
+let HOME=false,KALL=null,NEAR=null;
 let draft={course:null,base:null,names:['','','',''],q:'',det:null,code:''};
 function startView(){const d=draft;
   return `<header class="hero"><div class="wrap"><div class="logo">⛳ 골프콩</div><div class="crew">${[0,1,2,3,4,5].map(c=>`<img src="${CIMG[c+'_wow']}" alt="">`).join('')}</div><p>동반자랑 같이 웃으면서 치는 스코어카드</p></div></header><div class="wrap">
@@ -706,7 +707,8 @@ function startView(){const d=draft;
    <div class="row"><input class="t" id="jc" inputmode="numeric" placeholder="방 코드 6자리" value="${esc(d.code)}" aria-label="방 코드"><button class="btn s" style="width:90px;height:50px" data-a="join">참가</button></div></div>
   <div class="card"><h2>새 라운드</h2>
    <label class="f">골프장</label>${d.course?`<div class="row"><span class="chip">${esc(d.course.name)} · ${d.course.holes.length}홀</span><button class="mute" data-a="rechoose" style="margin-left:auto">바꾸기</button></div>${d.base&&d.base.holes.length===9?`<div class="tabs" style="margin-top:8px"><button data-a="h9" class="${d.course.holes.length===9?'on':''}">9홀</button><button data-a="h18" class="${d.course.holes.length===18?'on':''}">18홀 (두 바퀴)</button></div>`:''}`:
-   `<input class="t" id="cq" placeholder="골프장 이름이나 지역 검색" value="${esc(d.q)}" aria-label="골프장 검색"><div class="list" id="clist">${courseList()}</div>`}
+   `<button class="btn near" data-a="near">📍 지금 있는 골프장 찾기</button>${NEAR?`<div class="list">${NEAR.length?NEAR.map(c=>`<button class="it" ${/^olympic-country-club/.test(c.slug)?'data-c="occ"':c.complete?`data-c="${esc(c.slug)}"`:`data-fn="${esc(c.name)}"`}><b>${esc(c.name)}</b><span class="mute" style="font-size:13px">${c.d<1000?Math.round(c.d)+'m':(c.d/1000).toFixed(1)+'km'}${c.complete||/^olympic-country-club/.test(c.slug)?' · 홀 정보 있음':''}</span></button>`).join(''):'<p class="mute">근처 3km 안에 아는 골프장이 없어요. 아래에서 검색하거나 이름만 쓰고 시작하세요.</p>'}</div>`:''}
+   <input class="t" id="cq" placeholder="골프장 이름이나 지역 검색" value="${esc(d.q)}" aria-label="골프장 검색"><div class="list" id="clist">${courseList()}</div>`}
    <label class="f">선수 (내 이름부터) · 캐릭터와 목소리는 시작 후 얼굴을 눌러 바꿔요</label>${d.names.map((n,k)=>`<div class="row" style="margin-bottom:8px"><img class="av sm" src="${CIMG[(k%6)+'_happy']}" alt=""><input class="t" data-nm="${k}" placeholder="선수 ${k+1}" value="${esc(n)}" aria-label="선수 ${k+1} 이름"></div>`).join('')}
    <button class="mute" data-a="addname" style="padding:6px 0">+ 선수 추가</button>
    <div style="margin-top:12px"><button class="btn o" data-a="start">라운드 시작</button></div></div>
@@ -780,8 +782,9 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   if(D.z){if(!sc(D.z,S.cur))setScore(D.z,hole(S.cur).par);return}
   if(D.q){const [id,v]=D.q.split('|');setScore(id,+v);return}
   if(D.hr){showRound(D.hr);return}
-  if(D.c){draft.free=null;if(D.c==='occ'){draft.base=JSON.parse(JSON.stringify(OCC));draft.course=draft.base;render();return}
+  if(D.c){draft.free=null;NEAR=null;if(D.c==='occ'){draft.base=JSON.parse(JSON.stringify(OCC));draft.course=draft.base;render();return}
     try{draft.det=await (await fetch('kr/courses/'+encodeURIComponent(D.c)+'.json')).json();draft.det.slug=draft.det.slug||D.c;render()}catch(_){toast('골프장 정보를 못 불러왔어요')}return}
+  if(D.fn){const nm=D.fn;draft.free=nm;draft.base=freeCourse(nm,9);draft.course=freeCourse(nm,18);NEAR=null;render();return}
   if(D.free){let nm=draft.q.trim();if(!nm){nm=(prompt('골프장 이름','')||'').trim();if(!nm)return}draft.free=nm;draft.base=freeCourse(nm,9);draft.course=freeCourse(nm,18);render();return}
   if(D.sub){draft.base=mkCourse(draft.det,D.sub);draft.course=draft.base;draft.det=null;render();return}
   const a=D.a;
@@ -800,6 +803,9 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   if(a==='allpar'){const i=S.cur;players().forEach(p=>{if(!sc(p.id,i)){emit({t:'s',id:p.id,h:i,v:hole(i).par});scheduleR(p.id,i,true)}});render();autoNext(i);return}
   if(a==='mic'){toggleMic();return}
   if(a==='media'){pickMedia();return}
+  if(a==='near'){if(!navigator.geolocation){toast('이 폰에선 위치를 쓸 수 없어요');return}toast('위치 확인 중…');
+    navigator.geolocation.getCurrentPosition(p=>{const me=[p.coords.latitude,p.coords.longitude];const L=(KALL||[]).map(c=>({...c,d:gDist(me,[c.lat,c.lon])})).filter(c=>c.d<3000).sort((a,b)=>a.d-b.d).slice(0,5);
+      NEAR=L;if(L.length===1&&L[0].d<1500){toast(`${L[0].name} 근처예요`)}render()},e=>toast(e.code===1?'위치 권한을 허용해 주세요':'위치를 못 잡았어요. 다시 눌러 주세요'),{enableHighAccuracy:true,timeout:15000,maximumAge:60000});return}
   if(a==='dmap'){openDistMap();return}
   if(a==='par'){const i=S.cur,cur=hole(i).par,v=cur===3?4:cur===4?5:3;emit({t:'par',h:i,v});if(S.course.free)fparsSave(S.course.name,S.course.holes.map((_,k)=>hole(k).par));toast(`${i+1}번 홀을 파${v}로 바꿨어요 · 동반자 폰에도 반영`);render();return}
   if(a==='home'){HOME=true;render();scrollTo(0,0);return}
@@ -813,7 +819,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   if(a==='allhist'){sheet(`<h2 style="margin-top:12px">지난 라운드</h2><div class="card">${HIST.map(histRow).join('')}</div>`,(t,close)=>{if(t.dataset.hr){close();showRound(t.dataset.hr)}});return}});
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('tip')&&S){S.tipOpen=e.target.open;save()}},true);
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='cq'){draft.q=t.value;$('#clist').innerHTML=courseList()}if(t.dataset.nm!==undefined)draft.names[+t.dataset.nm]=t.value;if(t.id==='jc')draft.code=t.value});
-fetch('kr/courses.json').then(r=>r.json()).then(j=>{KIDX=j.courses.filter(c=>c.complete);if(!S&&$('#clist'))$('#clist').innerHTML=courseList()}).catch(()=>{});
+fetch('kr/courses.json').then(r=>r.json()).then(j=>{KALL=j.courses.filter(c=>c.lat&&!/^\(이름/.test(c.name)&&!/파크/.test(c.name));KIDX=j.courses.filter(c=>c.complete);if(!S&&$('#clist'))$('#clist').innerHTML=courseList()}).catch(()=>{});
 (function(){const m=location.hash.match(/r-(\d{6})/);
   if(m&&(!S||S.room!==m[1])){begin(m[1],false);return}
   if(S){location.hash='r-'+S.room;render();live();pull();flush();setTimeout(checkWho,2500)}else render();gpsWatch()})();
