@@ -35,7 +35,10 @@ def push(msg, paths):
     if git('diff', '--cached', '--quiet', check=False).returncode == 0: return True
     git('commit', '-q', '-m', msg)
     for i in range(6):
-        if git('push', '-q', 'origin', 'HEAD:main', check=False).returncode == 0: return True
+        r = git('push', '-q', 'origin', 'HEAD:main', check=False)
+        if r.returncode == 0: return True
+        if '403' in r.stderr or 'denied' in r.stderr.lower() or 'not permitted' in r.stderr.lower():
+            raise SystemExit('PUSH-DENIED  이 환경에서는 저장소에 올릴 권한이 없어요: ' + r.stderr.strip()[:200])
         r = git('pull', '--rebase', '-q', 'origin', 'main', check=False)
         if r.returncode:
             git('rebase', '--abort', check=False); return False
