@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>골프콩 라운드 앨범</title>
+<meta property="og:title" content="골프콩 라운드 앨범">
+<meta property="og:description" content="오늘 라운드 스코어와 사진·영상">
+<meta property="og:image" content="https://jleemedia01.github.io/golf/icon-512.png">
+<link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#1f5a43">
+<style>
+:root{--g:#1f5a43;--g2:#e8f1ec;--o:#e07a35;--ink:#17231c;--mute:#6b7a71;--line:#e3e8e5;--bg:#f6f7f5;--red:#d94b4b;--blue:#2f6fd6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,system-ui,"Apple SD Gothic Neo",sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px}
+.hero{background:linear-gradient(160deg,#1f5a43,#2f7d5f 60%,#e07a35 140%);color:#fff;padding:calc(env(safe-area-inset-top) + 22px) 0 22px}
+.hero .k{font-size:14px;opacity:.85;font-weight:700}.hero h1{margin:4px 0 2px;font-size:26px;letter-spacing:-.5px}.hero .d{opacity:.9;font-size:15px}
+.card{background:#fff;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+h2{font-size:18px;margin:0 0 10px}
+.pr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.pr:last-child{border:0}
+.pr.first{background:linear-gradient(90deg,#fff4dc,transparent);border-radius:12px;padding-left:6px}
+.rk{width:26px;text-align:center;font-weight:900;color:var(--mute)}.av{width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--g2)}
+.pr b{flex:1;font-size:17px}.ts{font-weight:900;font-size:22px}.td{width:42px;text-align:right;font-weight:800}.u{color:var(--blue)}.ov{color:var(--red)}
+.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px;text-align:center}th,td{padding:6px 3px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-size:11px}td.n{text-align:left;font-weight:800;position:sticky;left:0;background:#fff}td.t{font-weight:900}
+.k{display:inline-block;min-width:22px;height:22px;line-height:18px;border-radius:50%;border:2px solid transparent;font-weight:800}
+.k.b{border-color:var(--blue);color:var(--blue)}.k.e{border-color:#7b3fe4;color:#7b3fe4}.k.o1{border-radius:4px;border-color:#e6a23c}.k.o2{border-radius:4px;border-color:var(--red);color:var(--red)}
+.hole{margin-top:14px}.hole h3{font-size:15px;margin:0 0 8px;color:var(--g)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.grid button{aspect-ratio:1;border-radius:12px;overflow:hidden;position:relative;background:#e9ece9;padding:0}
+.grid img{width:100%;height:100%;object-fit:cover;display:block}.ply{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.who{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.5);color:#fff;font-size:11px;border-radius:6px;padding:1px 5px}
+.btn{display:flex;align-items:center;justify-content:center;height:52px;border-radius:14px;font-weight:800;font-size:17px;background:var(--o);color:#fff;width:100%;text-decoration:none}
+.btn.l{background:var(--g2);color:var(--g)}.mute{color:var(--mute)}
+.mview{position:fixed;inset:0;background:#000;z-index:60;display:flex;flex-direction:column;color:#fff}.mtop,.mnav{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px}
+.mtop span{flex:1;font-weight:800}.mview button{color:#fff;background:rgba(255,255,255,.15);border-radius:10px;padding:8px 12px;font-weight:700}.mview button:disabled{opacity:.3}
+.mbody{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}.mbody img,.mbody video{max-width:100%;max-height:100%}
+.mnav{justify-content:space-between;padding:10px 14px calc(14px + env(safe-area-inset-bottom))}
+</style></head><body>
+<div id="app"><div class="hero"><div class="wrap"><div class="k">⛳ 골프콩 라운드 앨범</div><h1>불러오는 중…</h1></div></div></div>
+<script>
+const API=(()=>{try{return localStorage.getItem('gk-api')}catch(e){}})()||'https://golfkong-api.jleemedia01.workers.dev';
+const RK=(location.hash.match(/(\d{6}-[a-z0-9]{8,16})/)||[])[1];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fURL=id=>`${API}/api/r/${RK}/f/${id}`;
+const fmt=d=>d===0?'E':(d>0?'+'+d:''+d);
+let D=null,M=[];
+function cls(v,p){if(!v)return'';const d=v-p;return d<=-2?'e':d===-1?'b':d===1?'o1':d>=2?'o2':''}
+function av(p,mood){return p.img?`<img class="av" src="${p.img}" alt="">`:`<img class="av" src="img/char/${(p.c|0)%6}_${mood}.webp" alt="">`}
+function render(){const A=document.getElementById('app');if(!RK){A.innerHTML='<div class="wrap"><div class="card">앨범 주소가 올바르지 않아요.</div></div>';return}
+  if(!D){A.innerHTML='<div class="hero"><div class="wrap"><div class="k">⛳ 골프콩 라운드 앨범</div><h1>앨범을 찾지 못했어요</h1><div class="d">라운드에서 앨범 공유를 다시 눌러 주세요.</div></div></div>';return}
+  const P=D.players.map(p=>{let s=0,par=0,c=0;p.sc.forEach((v,i)=>{if(v){s+=v;par+=D.pars[i];c++}});return{...p,s,d:s-par,cnt:c}}).sort((a,b)=>(a.cnt?a.d:999)-(b.cnt?b.d:999));
+  const NH=D.pars.length,halves=NH>9?[[0,9],[9,NH]]:[[0,NH]];
+  const byH={};M.forEach(m=>{(byH[m.h]=byH[m.h]||[]).push(m)});
+  const birdies=D.players.reduce((a,p)=>a+p.sc.filter((v,i)=>v&&v<D.pars[i]).length,0);
+  A.innerHTML=`<div class="hero"><div class="wrap"><div class="k">⛳ 골프콩 라운드 앨범</div><h1>${esc(D.course)}</h1><div class="d">${esc(D.date)} · ${D.players.length}명${birdies?` · 버디 ${birdies}개`:''}${M.length?` · 사진·영상 ${M.length}`:''}</div></div></div>
+  <div class="wrap">
+  <div class="card">${P.map((p,k)=>`<div class="pr${k===0&&p.cnt?' first':''}"><span class="rk">${k===0&&p.cnt?'👑':k+1}</span>${av(p,k===0&&p.cnt?'wow':k===P.length-1&&p.cnt?'sad':'happy')}<b>${esc(p.n)}</b><span class="ts">${p.cnt?p.s:'–'}</span><span class="td ${p.d<0?'u':p.d>0?'ov':''}">${p.cnt?fmt(p.d):''}</span></div>`).join('')}</div>
+  ${halves.map(([a,b])=>`<div class="card tbl"><table><tr><th></th>${D.pars.slice(a,b).map((x,k)=>`<th>${a+k+1}</th>`).join('')}<th>계</th></tr><tr><th>파</th>${D.pars.slice(a,b).map(x=>`<th>${x}</th>`).join('')}<th>${D.pars.slice(a,b).reduce((s,x)=>s+x,0)}</th></tr>
+   ${D.players.map(p=>{let t=0;const c=[];for(let i=a;i<b;i++){const v=p.sc[i]||0;t+=v;c.push(`<td><span class="k ${cls(v,D.pars[i])}">${v||'·'}</span></td>`)}return `<tr><td class="n">${esc(p.n)}</td>${c.join('')}<td class="t">${t||''}</td></tr>`}).join('')}</table></div>`).join('')}
+  ${M.length?`<div class="card"><h2>📸 사진·영상</h2>${Object.keys(byH).sort((a,b)=>a-b).map(h=>`<div class="hole"><h3>${+h+1}번 홀 · 파${D.pars[h]||''}</h3><div class="grid">${byH[h].map(m=>`<button data-m="${m.id}"><img loading="lazy" src="${fURL(m.k==='v'?(m.th||m.id):m.id)}" alt="">${m.k==='v'?'<span class="ply">▶</span>':''}${m.who?`<span class="who">${esc(m.who)}</span>`:''}</button>`).join('')}</div></div>`).join('')}</div>`:''}
+  <div style="margin:16px 0 8px"><button class="btn" id="sh">이 앨범 공유하기</button></div>
+  <div style="margin:0 0 30px"><a class="btn l" href="./">⛳ 골프콩으로 우리도 라운드 기록하기</a></div>
+  <p class="mute" style="text-align:center;font-size:12px;margin-bottom:30px">골프콩 · 동반자랑 같이 웃으면서 치는 스코어카드</p></div>`;
+  document.getElementById('sh').onclick=()=>{const url=location.href,text=`⛳ ${D.course} 라운드 앨범`;if(navigator.share)navigator.share({title:'골프콩 라운드 앨범',text,url}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(url);alert('링크를 복사했어요')}}}
+function view(id){const L=M.slice().sort((a,b)=>a.h-b.h||a.t-b.t);let k=L.findIndex(m=>m.id===id);if(k<0)return;const box=document.createElement('div');box.className='mview';document.body.appendChild(box);
+  const show=()=>{const m=L[k];box.innerHTML=`<div class="mtop"><span>${m.h+1}번 홀 · ${esc(m.who||'')}</span><button data-x="c">닫기 ✕</button></div><div class="mbody">${m.k==='v'?`<video src="${fURL(m.id)}" controls playsinline autoplay poster="${m.th?fURL(m.th):''}"></video>`:`<img src="${fURL(m.id)}" alt="">`}</div><div class="mnav"><button data-x="p" ${k?'':'disabled'}>‹ 이전</button><span>${k+1} / ${L.length}</span><button data-x="n" ${k<L.length-1?'':'disabled'}>다음 ›</button></div>`};
+  show();box.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;const a=b.dataset.x;if(a==='c')box.remove();if(a==='p'&&k>0){k--;show()}if(a==='n'&&k<L.length-1){k++;show()}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)view(b.dataset.m)});
+async function load(){if(!RK){render();return}
+  try{const [s,m]=await Promise.all([fetch(`${API}/api/r/${RK}/snap`),fetch(`${API}/api/r/${RK}/media`)]);D=s.ok?await s.json():null;M=m.ok?(await m.json()).items||[]:[]}catch(e){}
+  if(D)document.title=`${D.course} 라운드 앨범 · 골프콩`;if(!document.querySelector('.mview'))render()}
+load();setInterval(()=>{if(document.visibilityState==='visible')load()},30000);
+</script>
+</body></html>

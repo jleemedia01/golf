@@ -86,3 +86,9 @@
 - 겹침 방지: `kr/worker/claims/<id>.txt` 를 git push 로 선점(12시간 지나면 재배정). 결과 `kr/worker/results/<id>.json`, 데이터 `kr/data/manual/w-<id>.json`(osm 필드로 OSM 골프장과 바로 연결).
 - `.github/workflows/kr-build.yml`: manual 이 바뀌면 build.py 돌려 kr/courses 갱신.
 - 사실(숫자)만 옮기고 공략 문구·코스 그림은 복사 금지.
+
+## 동반자 초대 흐름 · 사진/영상 공유 (12/20 새벽)
+- 초대: 라운드 시작하면 바로 '동반자 초대' 창(QR·방 코드·카톡 보내기·들어온 폰). 헤더 '👥 2/4' = 접속한 폰 수(t:'here'). 링크로 들어온 폰은 '누구세요?'에서 이름 고름(localStorage gk-myname). 시작 화면 맨 위에 '초대받았어요' 방 코드 칸. qr.js = Kazuhiko Arase MIT.
+- 사진·영상: Cloudflare Worker `worker/`(golfkong-api, KV GOLFKONG_MEDIA; R2는 계정에서 아직 미사용). 방 열쇠 S.mk(무작위)를 course/mk 메시지로 공유, API 경로 /api/r/<방-열쇠>/. 앱은 API가 살아 있을 때만 📷 버튼·앨범 버튼을 보여 줌. 사진은 1600px JPEG, 영상 23MB까지(+미리보기 그림). 실시간 알림은 ntfy 't:md'.
+- 라운드 앨범: album.html#<방-열쇠> (스코어·순위·홀별 사진·영상). 캐릭터 그림 img/char/<번호>_<표정>.webp.
+- 배포: .github/workflows/deploy-worker.yml — golf 저장소 Secret CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID 필요(tiger-tutor 와 같은 값). 아직 등록 안 됨(12/20).

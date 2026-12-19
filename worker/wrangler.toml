@@ -1,0 +1,12 @@
+name = "golfkong-api"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+# 앱 주소 (GitHub Pages). 여러 개면 쉼표로
+ALLOWED_ORIGINS = "https://jleemedia01.github.io,http://localhost:8765"
+# 파일 하나 최대 크기(바이트) — KV 한도 25MiB 안쪽
+MAX_BYTES = "24000000"
+# 라운드(방) 하나에 올릴 수 있는 사진·영상 수
+MAX_ITEMS = "400"
+# 배포할 때 아래에 KV(MEDIA) 연결이 자동으로 붙습니다 (.github/workflows/deploy-worker.yml)
