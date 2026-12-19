@@ -17,6 +17,10 @@ PC 이름은 환경변수 `GK_PC` 다 (없으면 컴퓨터 이름). 아래 명�
       - `no-site` 홈페이지를 못 찾음 · `no-info` 홈페이지는 있는데 홀별 파가 없음 · `not-golf` 연습장·파크골프·스크린골프·폐업 · `review` 숫자가 애매하거나 검사를 통과 못 함
 3. 5곳을 다 처리했으면 끝낸다 (다음 묶음은 실행기가 새로 시작한다). 한 골프장에 15분 넘게 쓰지 말고 review/no-info 로 넘긴다.
 
+## 클라우드에서 돌 때 (PC 이름 CLOUD)
+
+클라우드 작업 공간은 셸에서 골프장 사이트에 접속이 안 된다(`w.py page`·`w.py img` 가 연결 오류). 그럴 땐 WebFetch 로 페이지를 열고, 코스 안내가 그림이면 클라우드 브라우저(mcp__remote-browser__*)로 그 페이지를 열어 스크린샷으로 숫자를 읽는다. claim·submit·skip·check 는 그대로 `w.py` 를 쓴다(GitHub 은 접속됨). JSON 파일은 Write 도구로 `kr/worker/tmp/<id>.json` 에 쓴다.
+
 ## JSON 형식
 
 ```json
