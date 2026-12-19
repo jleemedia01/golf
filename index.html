@@ -121,6 +121,7 @@ label.tg{display:flex;align-items:center;gap:10px;padding:10px 0;font-size:15px}
 .gps{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}.gps .big{font-size:28px;font-weight:900;color:var(--g)}.gps button{background:#fff;border-radius:999px;padding:7px 14px;font-weight:800;font-size:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .money .ln{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}.money .ln:last-child{border:0}.plus{color:var(--blue);font-weight:900}.minus{color:var(--red);font-weight:900}
 .hrow{display:flex;justify-content:space-between;align-items:center;width:100%;padding:11px 0;border-bottom:1px solid var(--line);text-align:left;gap:8px}.hrow small{color:var(--mute)}
+button[data-a="mic"]{background:var(--o)!important;color:#fff!important;font-size:17px!important;font-weight:900!important;min-height:52px}button[data-a="mic"].rec{background:#d94b4b!important}
 </style></head><body>
 <div id="app"></div><div id="rx"></div><div id="toast"></div>
 <script>
@@ -287,7 +288,7 @@ function useCourse(c){if(!c||!c.key)return;if(S.course&&S.course.key===c.key&&S.
 // ---------- 실시간 공유 (ntfy) ----------
 function apply(o,live){if(!o||!S||(o.r&&o.r!==S.room))return;
   if(o.t==='course'&&(!S.courseTs||o.ts>S.courseTs)){S.courseTs=o.ts;useCourse(o.c)}
-  else if(o.t==='p'){const c=S.players[o.id];if(!c||o.ts>=c.ts){S.players[o.id]={n:o.n,o:o.o,ts:o.ts,del:!!o.del,c:o.c|0,vo:o.vo||'hyelee',img:o.img||(o.keep&&c?c.img:null)||null}}}
+  else if(o.t==='p'){const c=S.players[o.id];if(!c||o.ts>=c.ts){S.players[o.id]={n:o.n,o:o.o,ts:o.ts,del:!!o.del,c:o.c|0,vo:o.vo||'hyelee',al:o.al||'',img:o.img||(o.keep&&c?c.img:null)||null}}}
   else if(o.t==='s'){const m=(S.sc[o.id]=S.sc[o.id]||{});const c=m[o.h];if(!c||o.ts>=c[1]){const ch=!c||o.ts>c[1]||c[0]!==o.v;m[o.h]=[o.v,o.ts];if(ch&&live&&o.by!==ME)onRemote(o)}}
   else if(o.t==='snap'&&o.d){const d=o.d;if(d.course&&(!S.courseTs||d.courseTs>S.courseTs)){S.courseTs=d.courseTs;useCourse(d.course)}
     for(const id in d.players||{}){const p=d.players[id],c=S.players[id];if(!c||p.ts>c.ts)S.players[id]=Object.assign({},p,{img:c&&c.img||null})}
@@ -335,18 +336,29 @@ function termVal(t,par){t=t.replace(/\s/g,'');if(!t)return 0;
   const m=t.match(/(\d{1,2})/);if(m)return +m[1];
   const k=t.match(/(다섯|여섯|일곱|여덟|아홉|하나|하나|둘|셋|넷|열|한|두|세|네)/);if(k)return KN[k[1]];return 0}
 function parseVoice(txt){const i=S.cur,par=hole(i).par,P=players(),out={};txt=txt.replace(/[.,!?]/g,' ');
-  const hits=[];P.forEach(p=>{const keys=[p.n];if(p.n.length===3)keys.push(p.n.slice(1));for(const k of keys){const at=txt.indexOf(k);if(at>=0){hits.push({p,at,len:k.length});break}}});
+  const sp=t=>t.replace(/\s/g,'');const T=sp(txt);txt=T;
+  const TT='(프로|사장님|사장|대표님|대표|부장님|부장|이사님|이사|감독님|감독|회장님|회장|장로님|장로|집사님|집사|목사님|목사|선배|형님|형|씨|님)';
+  const hits=[];
+  P.forEach(p=>{const keys=String(p.al||'').split(/[,·\/]+/).map(sp).filter(Boolean).concat([sp(p.n)]);if(p.n.length===3)keys.push(p.n.slice(1));
+    let best=null;for(const k of keys){const at=T.indexOf(k);if(at>=0&&(!best||k.length>best.len)){best={p,at,len:k.length}}}
+    if(!best)for(const ch of (p.n.length===3?[p.n[0],p.n[1]]:[p.n[0]])){if(P.filter(q=>q.n.includes(ch)).length!==1)continue;const m=new RegExp(ch+TT).exec(T);if(m){best={p,at:m.index,len:m[0].length};break}}
+    if(best)hits.push(best)});
   hits.sort((a,b)=>a.at-b.at);hits.forEach((h,k)=>{const end=k+1<hits.length?hits[k+1].at:txt.length;const v=termVal(txt.slice(h.at+h.len,end),par);if(v)out[h.p.id]=v});
   if(/(모두|전부|다|모두다)\s*파/.test(txt)||/(나머지|남은\s*사람)\s*(다|모두)?\s*파/.test(txt))P.forEach(p=>{if(!out[p.id]&&!sc(p.id,i))out[p.id]=par});
   if(!hits.length&&P.length===1){const v=termVal(txt,par);if(v)out[P[0].id]=v}return out}
-function toggleMic(){if(!SR)return;if(recOn&&rec){rec.stop();return}
+function applyVoice(alts){let best={};for(const a of alts){const r=parseVoice(a);if(Object.keys(r).length>Object.keys(best).length)best=r}
+  const ks=Object.keys(best);if(!ks.length){toast(`"${alts[0]||''}" — 알아듣지 못했어요. 예: "박프로 파, 종프로 버디"`);return false}
+  const i=S.cur;ks.forEach(id=>{emit({t:'s',id,h:i,v:best[id]});scheduleR(id,i,true)});
+  toast(ks.map(id=>`${S.players[id].n} ${lblOf(best[id],hole(i).par)||best[id]}`).join(' · '));render();autoNext(i);return true}
+function typeVoice(){sheet(`<h2 style="margin-top:12px">🎤 말로 입력</h2><div class="card"><p class="mute" style="margin:0 0 10px">키보드의 <b>마이크(🎤)</b>를 누르고 말하세요. 예: <b>박프로 파, 종프로 버디</b></p>
+   <input class="t" id="vtx" placeholder="박프로 파 종프로 버디" autocomplete="off"><div style="height:10px"></div><button class="btn o" data-a="vok">입력</button></div>`,
+  (t,close,box)=>{if(t.dataset.a==='vok'){const v=box.querySelector('#vtx').value.trim();if(v&&applyVoice([v]))close()}});
+  setTimeout(()=>{const el=document.querySelector('#vtx');if(el){el.focus();el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const v=el.value.trim();if(v&&applyVoice([v])){const sh=document.querySelector('.sheet');if(sh){sh.remove();render()}}}})}},50)}
+function toggleMic(){if(!SR){typeVoice();return}if(recOn&&rec){rec.stop();return}
   rec=new SR();rec.lang='ko-KR';rec.interimResults=false;rec.maxAlternatives=3;recOn=true;render();
-  rec.onresult=e=>{const alts=[...e.results[0]].map(a=>a.transcript);let best={},bt='';for(const a of alts){const r=parseVoice(a);if(Object.keys(r).length>Object.keys(best).length){best=r;bt=a}}
-    const ks=Object.keys(best);if(!ks.length){toast(`"${alts[0]||''}" — 알아듣지 못했어요. 예: "철수 보기, 영희 파"`);return}
-    const i=S.cur;ks.forEach(id=>{emit({t:'s',id,h:i,v:best[id]});scheduleR(id,i,true)});
-    toast(ks.map(id=>`${S.players[id].n} ${lblOf(best[id],hole(i).par)||best[id]}`).join(' · '));render();autoNext(i)};
-  rec.onerror=e=>{if(e.error==='not-allowed')toast('마이크 권한을 허용해 주세요')};rec.onend=()=>{recOn=false;rec=null;render()};
-  try{rec.start()}catch(_){recOn=false;render()}}
+  rec.onresult=e=>{applyVoice([...e.results[0]].map(a=>a.transcript))};
+  rec.onerror=e=>{if(e.error==='no-speech'){toast('말소리를 못 들었어요. 다시 눌러 말해 주세요');return}if(e.error!=='aborted'){recOn=false;rec=null;typeVoice()}};rec.onend=()=>{recOn=false;rec=null;render()};
+  try{rec.start()}catch(_){recOn=false;rec=null;typeVoice()}}
 
 // ---------- 그린까지 거리 (GPS) ----------
 let ME_POS=null,GW=null;const GKEY='gk3-greens';
@@ -446,7 +458,7 @@ function holeView(){const i=S.cur,h=hole(i),P=players();
     <div class="hinfo"><div class="n">${i+1}번 홀${isBae(i)?'<span class="bae">🔥배판</span>':''}</div><div class="s">파${h.par}${h.m?' · '+h.m+'m':''}${h.hc?' · 핸디 '+h.hc:''}${h.t?' · '+esc(h.t):''}</div></div>
     <button class="arr" data-a="next" ${i<NH()-1?'':'disabled'} aria-label="다음 홀">›</button></div>${gpsLine(i)}
   <div class="strip">${S.course.holes.map((x,k)=>`<button data-h="${k}" class="${k===i?'c':''} ${holeDone(k)?'d':''}">${k+1}</button>`).join('')}</div>
-  <div class="card">${P.length?`<div class="tools">${P.some(p=>!sc(p.id,i))?`<button data-a="allpar">⛳ 남은 사람 모두 파</button>`:''}${SR?`<button data-a="mic" class="${recOn?'rec':''}">${recOn?'● 듣는 중… (다시 누르면 끝)':'🎤 말로 입력'}</button>`:''}</div>`:''}${P.length?P.map(p=>{const v=sc(p.id,i),T=tot(p.id);
+  <div class="card">${P.length?`<div class="tools">${P.some(p=>!sc(p.id,i))?`<button data-a="allpar">⛳ 남은 사람 모두 파</button>`:''}<button data-a="mic" class="${recOn?'rec':''}">${recOn?'● 듣는 중… (다시 누르면 끝)':'🎤 말로 입력'}</button></div>`:''}${P.length?P.map(p=>{const v=sc(p.id,i),T=tot(p.id);
     return `<div class="pl"><button class="avb" data-ed="${p.id}" aria-label="${esc(p.n)} 캐릭터·목소리 바꾸기">${avatar(p,moodOf(v,h.par))}</button><div class="nm"><b>${esc(p.n)}</b><small>${T.n?`${T.s}타 <span class="${T.d<0?'u':T.d>0?'ov':''}">${fmtD(T.d)}</span>`:'—'}</small></div>
     <div class="stp"><button class="pm" data-m="${p.id}" aria-label="${esc(p.n)} 한 타 빼기">−</button>
     <button class="v ${v?KC[kind(v,h.par)]:'e'}" data-z="${p.id}" aria-label="${esc(p.n)} 점수">${v?`<b>${v}</b><i>${lblOf(v,h.par)}</i>`:`<b>–</b><i>탭=파</i>`}</button>
@@ -492,7 +504,7 @@ function begin(room,fresh){S={room,course:null,courseTs:0,players:{},sc:{},cur:0
   if(fresh){S.course=draft.course;emit({t:'course',c:{key:draft.course.key,name:draft.course.name}});
     draft.names.map(n=>n.trim()).filter(Boolean).forEach((n,k)=>emit({t:'p',id:pid(),n,o:k,c:k%6,vo:k%2?'heesu':'hyelee'}))}
   else pull(true).then(()=>{emit({t:'hello'});render()});render()}
-function pOp(id,ch){const p=S.players[id];emit(Object.assign({t:'p',id,n:p.n,o:p.o,c:p.c|0,vo:p.vo||'hyelee',img:p.img||null,del:!!p.del},ch))}
+function pOp(id,ch){const p=S.players[id];emit(Object.assign({t:'p',id,n:p.n,o:p.o,c:p.c|0,vo:p.vo||'hyelee',al:p.al||'',img:p.img||null,del:!!p.del},ch))}
 let advT=null;
 function setScore(id,v){const i=S.cur;v=Math.max(0,Math.min(15,v));if(!v&&!sc(id,i))return;emit({t:'s',id,h:i,v});if(v)scheduleR(id,i,true);render();autoNext(i)}
 function autoNext(i){clearTimeout(advT);if(!C.auto||!holeDone(i)||i>=NH()-1)return;advT=setTimeout(()=>{if(S&&S.cur===i&&holeDone(i)&&!document.querySelector('.sheet')){S.cur=i+1;save();render();scrollTo(0,0);toast(`${i+1}번 홀 저장 · ${i+2}번 홀로`)}},2600)}
@@ -506,6 +518,7 @@ function sheet(html,onClick,onChange){const box=document.createElement('div');bo
 function editPlayer(id){const p=S.players[id];
   sheet(`<h2 style="margin-top:12px">${avatar(p,'wow','av sm')} ${esc(p.n)}</h2>
    <div class="card"><label class="f" style="margin-top:0">이름</label><input class="t" id="en" value="${esc(p.n)}" aria-label="이름">
+   <label class="f">부르는 이름 <span class="mute" style="font-size:12px">말로 입력할 때 (쉼표로 여러 개: 박프로, 박사장)</span></label><input class="t" id="eal" value="${esc(p.al||'')}" placeholder="박프로" aria-label="부르는 이름">
    <label class="f">캐릭터</label><div class="cgrid">${CHN.map((k,c)=>`<button data-ch="${c}" class="${!p.img&&(p.c|0)===c?'on':''}"><img src="${CIMG[c+'_happy']}" alt="${k}"><span>${k}</span></button>`).join('')}
      <button data-a="photo" class="${p.img?'on':''}">${p.img?`<img src="${p.img}" alt="내 사진">`:'<span class="ph">📷</span>'}<span>내 사진</span></button></div>
    <label class="f">리액션 목소리</label><div class="tabs" style="margin-top:0">${VOS.map(([k,t])=>`<button data-vo="${k}" class="${(p.vo||'hyelee')===k?'on':''}">${t}</button>`).join('')}</div>
@@ -517,6 +530,7 @@ function editPlayer(id){const p=S.players[id];
     if(t.dataset.a==='photo'){box.querySelector('#pf').click();return}
     if(t.dataset.a==='pdel'&&confirm(`${p.n} 선수를 뺄까요? 넣은 점수는 남아 있어요.`)){pOp(id,{del:true});close()}},
   (t,close,box)=>{if(t.id==='en'){const n=t.value.trim();if(n&&n!==p.n)pOp(id,{n})}
+    if(t.id==='eal'){const v=t.value.trim().slice(0,60);if(v!==(p.al||''))pOp(id,{al:v})}
     if(t.id==='pf'&&t.files[0]){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>openCrop(im,u=>{pOp(id,{img:u});close();editPlayer(id)});im.src=fr.result};fr.readAsDataURL(t.files[0])}})}
 function menu(){const P=players();
   sheet(`<h2 style="margin-top:12px">메뉴</h2>
