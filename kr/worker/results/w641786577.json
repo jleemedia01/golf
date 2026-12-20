@@ -1,9 +1,9 @@
 {
  "id": "w641786577",
  "status": "review",
- "pc": "CLOUD-122012",
- "note": "hole19 9홀 총파 29(파3 위주, 1207yds) 숏코스. 검사 기준(9홀 32~38) 밖이라 판단 필요. https://www.hole19golf.com/courses/pinehurst-golf-club-asan-si-kr",
- "at": "2026-12-20T12:49:15",
- "round": 1,
- "ts": 1797738555
+ "pc": "CLOUD-122013",
+ "note": "Hole19(https://hole19golf.com/courses/pinehurst-golf-club-asan-si-kr)만 있음: 9홀 파29, 41~101yd 파3 등 숫자 신뢰 어려움, 공식 사이트 클라우드 접속 불가",
+ "at": "2026-12-20T13:20:19",
+ "round": 2,
+ "ts": 1797740420
 }
