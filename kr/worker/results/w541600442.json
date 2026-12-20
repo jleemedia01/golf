@@ -1,7 +1,10 @@
 {
  "id": "w541600442",
- "status": "review",
- "pc": "CLOUD-122004",
- "note": "Hole19 에 18홀 파·핸디캡 있으나 레드(여성) 티 거리만 있음, 남성 티 없음. 공식 benestgolf.com/reve 클라우드에서 열람 불가. 확인: hole19golf.com/courses/glenross-golf-club-yongin-si-kr",
- "at": "2026-12-20T04:19:01"
+ "status": "ok",
+ "pc": "CLOUD-122010",
+ "note": "Hole19·18birdies 홀별 파·핸디캡 일치, 티별 거리는 두 출처가 서로 달라 거리 0. 주소 용인시 처인구 포곡읍 확인",
+ "at": "2026-12-20T10:19:32",
+ "round": 2,
+ "ts": 1797729573,
+ "holes": 18
 }
