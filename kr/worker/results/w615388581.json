@@ -1,7 +1,9 @@
 {
  "id": "w615388581",
  "status": "review",
- "pc": "CLOUD-122008",
- "note": "공식 blackstoneresort.com 클라우드에서 열람 불가, golfify 이스트/노스/웨스트 페이지도 4xx. 홀별 숫자 못 얻음. PC 워커로 재시도 필요",
- "at": "2026-12-20T08:18:14"
+ "pc": "CLOUD-122010",
+ "note": "GolfPass East/North와 Hole19 East-North 전반 파(8·9번)와 핸디캡이 서로 다름, 코스명 매칭 불가. golfpass 38639, hole19 black-stone-icheon-exclusive-golf-club",
+ "at": "2026-12-20T10:41:56",
+ "round": 2,
+ "ts": 1797730917
 }
