@@ -1,9 +1,9 @@
 {
  "id": "w589108539",
  "status": "review",
- "pc": "CLOUD-122011",
- "note": "Golfpass(Hill-Forest)와 Hole19 파가 여러 홀에서 다름(7·9·12·18번 등)",
- "at": "2026-12-20T12:28:30",
- "round": 2,
- "ts": 1797737311
+ "pc": "CLOUD-122012",
+ "note": "재확인: 공식 onetheclub.com 열리지 않음. golfpass와 hole19 홀별 파 불일치 그대로",
+ "at": "2026-12-20T12:31:50",
+ "round": 3,
+ "ts": 1797737511
 }
