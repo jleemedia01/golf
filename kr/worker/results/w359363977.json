@@ -2,8 +2,8 @@
  "id": "w359363977",
  "status": "review",
  "pc": "CLOUD-122013",
- "note": "27홀 중 9홀만 확인, 이름 불일치: Hole19 'Dragon'(https://www.hole19golf.com/courses/king-s-rock-country-club) = GolfPass South(파 5,4,4,3,5,4,4,3,4). 나머지 코스 미확인",
- "at": "2026-12-20T13:30:14",
- "round": 1,
- "ts": 1797741014
+ "note": "2차: 9홀 이름(Dragon/South) 불일치, 나머지 18홀 없음",
+ "at": "2026-12-20T13:30:16",
+ "round": 2,
+ "ts": 1797741016
 }
