@@ -1,9 +1,10 @@
 {
  "id": "w389309257",
- "status": "review",
- "pc": "CLOUD-122012",
- "note": "36홀(동·중·남·서?). golfpass East/Center 페이지가 같은 9홀 표를 보여 코스 구분 불가, hole19 East-Middle 카드와 파 배열도 다름",
- "at": "2026-12-20T12:49:13",
- "round": 1,
- "ts": 1797738553
+ "status": "ok",
+ "pc": "CLOUD-122013",
+ "note": "중·남 GolfPass 화이트 야드. 동은 Hole19 East-Middle 조합 전반(레이디 티만 공개)이라 거리 0. 중 코스 파/핸디캡 순서가 Hole19 후반과 일치",
+ "at": "2026-12-20T13:20:17",
+ "round": 2,
+ "ts": 1797740418,
+ "holes": 27
 }
