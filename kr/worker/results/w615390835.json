@@ -1,7 +1,9 @@
 {
  "id": "w615390835",
  "status": "review",
- "pc": "CLOUD-122009",
- "note": "27홀(Hole19: 세종·여강·황학 / GolfPass: Lake·Mountain·Valley). 공식 sophiagreen.co.kr 클라우드에서 열람 불가. GolfPass 레이크·마운틴 페이지 홀별 표가 동일하고 티 목록 합계와 불일치, 밸리 미열람. Hole19 는 황학-세종 18홀 white2 만. 코스 대응 불확실. 확인: golfpass.com/courses/39399-sophia-green-country-club-lake-course/scorecard-and-layout, hole19golf.com/courses/sophia-green-country-club",
- "at": "2026-12-20T09:19:34"
+ "pc": "CLOUD-122010-now",
+ "note": "27홀. Hole19는 세종/여강/황학, GolfPass는 Mountain/Lake/Valley로 이름이 다르고 GolfPass Lake 카드가 Mountain과 똑같이 복사돼 있음. Hole19 후반 파도 Mountain과 불일치",
+ "at": "2026-12-20T10:45:35",
+ "round": 2,
+ "ts": 1797731135
 }
