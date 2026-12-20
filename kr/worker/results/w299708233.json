@@ -1,7 +1,10 @@
 {
  "id": "w299708233",
- "status": "review",
- "pc": "CLOUD-122004",
- "note": "공식 yeojoocc.co.kr 클라우드 WebFetch 권한 거부로 열람 못함, 클라우드 브라우저 없음. PC 워커로 재시도 필요",
- "at": "2026-12-20T04:17:34"
+ "status": "ok",
+ "pc": "CLOUD-122010",
+ "note": "공식 홈페이지 열람 불가. 파는 GolfPass와 Hole19 Ace-Dream 조합이 일치. 핸디캡은 출처마다 달라 0. Dream 6번 파5 401yd로 거리 의심되어 Dream 거리 0. Challenge 코스는 자료 없어 빠짐. 주소 여주시 월평로 확인",
+ "at": "2026-12-20T10:19:34",
+ "round": 2,
+ "ts": 1797729575,
+ "holes": 18
 }
