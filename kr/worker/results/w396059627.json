@@ -1,0 +1,9 @@
+{
+ "id": "w396059627",
+ "status": "no-info",
+ "pc": "CLOUD-122011",
+ "note": "6홀 대중제. jpublic.co.kr 은 JS 렌더링이라 클라우드 WebFetch로 코스 숫자 못 읽음(pagesite/course/intro.asp 실패). 브라우저 있는 PC에서 재확인 필요",
+ "at": "2026-12-20T11:14:08",
+ "round": 1,
+ "ts": 1797732848
+}
