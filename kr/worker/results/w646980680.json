@@ -2,8 +2,8 @@
  "id": "w646980680",
  "status": "review",
  "pc": "CLOUD-122012",
- "note": "hole19에 L 9홀(파36)만 있고 18홀 나머지·코스 이름 없음. https://www.hole19golf.com/courses/boryeong-base-golf-course",
- "at": "2026-12-20T12:45:40",
- "round": 1,
- "ts": 1797738340
+ "note": "9홀 투그린(L/R) 18홀. 공식 Hole01~09.aspx 파 4,4,3,4,5,4,4,3,5 인데 4번 파4 블랙 472m·5번 파5 374m 로 어색, hole19 는 4번 파5·5번 파4. 4·5번 파 확정 불가. https://www.boryeongbase.co.kr/Golf/Course/Hole01.aspx",
+ "at": "2026-12-20T12:48:04",
+ "round": 2,
+ "ts": 1797738485
 }
