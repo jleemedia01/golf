@@ -2,8 +2,8 @@
  "id": "w471304660",
  "status": "review",
  "pc": "CLOUD-122010-now",
- "note": "GolfPass(파72)와 Hole19(11번 파6, 파73)가 11번 홀 파에서 다름. golfpass 39492, hole19 yongin-country-club",
- "at": "2026-12-20T10:53:12",
- "round": 1,
- "ts": 1797731592
+ "note": "같은 실행에서 다시 배정됨 — 바로 앞 review 메모와 같은 이유",
+ "at": "2026-12-20T10:54:21",
+ "round": 2,
+ "ts": 1797731662
 }
