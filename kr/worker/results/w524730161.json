@@ -1,7 +1,9 @@
 {
  "id": "w524730161",
  "status": "review",
- "pc": "CLOUD-122006",
- "note": "27홀(레이크·마운틴·밸리) 중 GolfPass 에 레이크·마운틴 9홀씩(블루/화이트/레드, yd)만 있고 밸리 없음. 마운틴 핸디캡이 GolfPass/Hole19 에서 1씩 다름. 확인: golfpass.com/courses/39341-rexfield-country-club-lake-course/scorecard-and-layout, 39342-...-mountain-course, hole19golf.com/courses/rexfield-country-club. 공식 사이트로 재확인 필요",
- "at": "2026-12-20T06:19:10"
+ "pc": "CLOUD-122010",
+ "note": "27홀(Lake/Mountain/Valley). Hole19 Lake-Mountain 18홀 카드만 있고 어느 9홀이 Lake인지 불명, Valley 없음. hole19golf.com/courses/rexfield-country-club",
+ "at": "2026-12-20T10:38:55",
+ "round": 2,
+ "ts": 1797730735
 }
