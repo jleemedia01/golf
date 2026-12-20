@@ -1,9 +1,10 @@
 {
  "id": "w378528287",
- "status": "review",
- "pc": "CLOUD-122012",
- "note": "hole19 홀별 파 합이 전반 37인데 표기 합계는 36/72로 서로 안 맞음. https://www.hole19golf.com/courses/edinburgh-country-club",
- "at": "2026-12-20T12:49:09",
- "round": 1,
- "ts": 1797738549
+ "status": "ok",
+ "pc": "CLOUD-122013",
+ "note": "golfingrecord·Hole19 파/핸디캡 일치. 티 이름이 출처마다 달라(White/back) 거리 0",
+ "at": "2026-12-20T13:20:14",
+ "round": 2,
+ "ts": 1797740414,
+ "holes": 18
 }
