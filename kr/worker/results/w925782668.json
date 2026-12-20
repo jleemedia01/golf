@@ -1,7 +1,10 @@
 {
  "id": "w925782668",
- "status": "review",
- "pc": "CLOUD-122006",
- "note": "golfingrecord 에 크릭·챌린지·레이크 27홀 파·핸디캡·화이트 거리 있으나 단위(m/yd) 표기 없음. 확인: golfingrecord.com/golf-scorecard/1c60b604-f0f0-453e-842b-6d8a08a00629 (+db7b1b4c..., b8b559e3...). 공식 사이트로 단위 확인 필요",
- "at": "2026-12-20T06:19:11"
+ "status": "ok",
+ "pc": "CLOUD-122010",
+ "note": "golfingrecord 스코어카드 기준. 거리 단위 표기가 없어 거리 0",
+ "at": "2026-12-20T10:36:31",
+ "round": 2,
+ "ts": 1797730592,
+ "holes": 27
 }
