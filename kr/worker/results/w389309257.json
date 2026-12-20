@@ -1,10 +1,9 @@
 {
  "id": "w389309257",
- "status": "ok",
- "pc": "CLOUD-122013",
- "note": "중·남 GolfPass 화이트 야드. 동은 Hole19 East-Middle 조합 전반(레이디 티만 공개)이라 거리 0. 중 코스 파/핸디캡 순서가 Hole19 후반과 일치",
- "at": "2026-12-20T13:20:17",
- "round": 2,
- "ts": 1797740418,
- "holes": 27
+ "status": "review",
+ "pc": "CLOUD-122012",
+ "note": "공식 sangnokresort.co.kr 코스 페이지 오류. 코스 구분 불가 그대로",
+ "at": "2026-12-20T13:22:59",
+ "round": 3,
+ "ts": 1797740579
 }
