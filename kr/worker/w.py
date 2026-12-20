@@ -190,6 +190,13 @@ def submit(pc, tid, path):
         for x in e: print('오류', x)
         print('FAIL  고쳐서 다시 submit 하거나, 확신이 없으면 skip ... review 로 넘기세요'); return
     d = json.load(open(path, encoding='utf-8'))
+    if d['unit'] == 'yd':  # 저장은 항상 미터로 (야드 표기는 ×0.9144 반올림)
+        has = False
+        for v in d['courses'].values():
+            for h in v:
+                if len(h) > 2 and h[2]: h[2] = round(h[2] * 0.9144); has = True
+        d['unit'] = 'm'
+        if has: d['tee'] = (d.get('tee') or '') + ' · yd→m 환산'
     out = {'match': d.get('match') or t['name'].replace(' ', '')[:20], 'osm': tid, 'name': d['name'], 'unit': d['unit'], 'tee': d['tee'],
            'sources': d['sources'], 'courses': d['courses'], 'by': f'worker:{pc}'}
     if d.get('holesTotal'): out['holesTotal'] = d['holesTotal']
