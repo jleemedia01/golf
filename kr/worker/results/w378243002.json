@@ -1,9 +1,10 @@
 {
  "id": "w378243002",
- "status": "review",
+ "status": "ok",
  "pc": "CLOUD-122012",
- "note": "hole19 Blue-Silk 18홀 카드(파72)뿐, 27홀 중 어느 나인이 블루/실크인지 표시 없음, 리버 코스 자료 없음. https://www.hole19golf.com/courses/serenity-country-club",
- "at": "2026-12-20T12:34:36",
- "round": 1,
- "ts": 1797737676
+ "note": "golfpass Blue/Silk·Silk/River 에서 공통 9홀=실크로 구분, hole19 Blue-Silk 파와 일치. 화이트 야드. 핸디캡은 페이지마다 달라 0",
+ "at": "2026-12-20T12:42:47",
+ "round": 2,
+ "ts": 1797738168,
+ "holes": 27
 }
