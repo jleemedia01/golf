@@ -1,7 +1,10 @@
 {
  "id": "w524449266",
- "status": "review",
- "pc": "CLOUD-122004",
- "note": "golfpass 에 메이플 9홀(화이트, yd)만 있고 나머지 코스 없음. 공식 홈페이지 미확인. 확인: golfpass.com/courses/39554-gapyeong-benest-golf-club-maple-course/scorecard-and-layout",
- "at": "2026-12-20T04:17:36"
+ "status": "ok",
+ "pc": "CLOUD-122010",
+ "note": "Maple은 GolfPass 화이트 yd. Birch·Pine은 Hole19 Birch-Pine 18홀 조합(OUT=Birch, IN=Pine), 블루티만 있어 거리 0. 주소 가평군 상면 확인",
+ "at": "2026-12-20T10:19:30",
+ "round": 2,
+ "ts": 1797729570,
+ "holes": 27
 }
