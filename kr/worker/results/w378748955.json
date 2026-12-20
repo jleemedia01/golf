@@ -2,8 +2,8 @@
  "id": "w378748955",
  "status": "review",
  "pc": "CLOUD-122013",
- "note": "출처끼리 파 불일치: Hole19 Beauty-Blue 전반 파 4,4,4,3,4,5,3,5,4 vs GolfPass Beauty 4,4,5,3,4,5,3,4,4. 27홀(Power/Blue/Beauty). https://www.hole19golf.com/courses/dae-young-hills-country-club , https://www.golfpass.com/courses/38718-dae-young-hills-country-club-beauty-course/scorecard-and-layout",
- "at": "2026-12-20T13:21:36",
- "round": 1,
- "ts": 1797740497
+ "note": "2차 확인: 이전 메모대로 Hole19와 GolfPass의 Beauty 코스 파 자체가 달라 판단 불가",
+ "at": "2026-12-20T13:21:53",
+ "round": 2,
+ "ts": 1797740513
 }
