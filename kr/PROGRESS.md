@@ -93,3 +93,9 @@
 - 라운드 앨범: album.html#<방-열쇠> (스코어·순위·홀별 사진·영상). 캐릭터 그림 img/char/<번호>_<표정>.webp.
 - 배포: .github/workflows/deploy-worker.yml — golf 저장소 Secret CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID 필요(tiger-tutor 와 같은 값). 아직 등록 안 됨(12/20).
 - (12/20) 실시간 공유 서버 교체: worker 의 Room(Durable Object, SQLite)이 방 메시지 기록 + WebSocket 전달. /api/room/<6자리>/ops (GET since, POST 배열) · /ws. 앱은 서버 응답에 rooms:true 가 있으면 자동으로 서버 사용(S.seq), 아니면 ntfy. 예전 ntfy 방은 seedServer()로 서버에 옮김. 배포 전까지는 계속 ntfy.
+
+## 음성 캐디 · 핸디 순위 · 쇼츠 영상 · 홀 정보 제보 (12/20 저녁, 브랜치 feat/caddie-reel-fix)
+- 음성 캐디(메뉴 토글 C.caddie, 홀 화면 '🧑‍✈️ 캐디' 버튼은 언제나 다시 듣기): 홀이 바뀌면 "N번 홀, 파·거리·핸디캡·(GPS)그린까지 거리·공략 첫 줄"을 기본 음성으로 읽음. GPS 켜져 있으면 그린 22m 안 도착 안내, 다음 홀 티(코스 JSON tee) 35m 안에 오면 스코어가 다 들어간 경우 자동 다음 홀·안 들어갔으면 알림. mkCourse 가 홀에 te(티 좌표)·src([코스 번호, 홀 번호])를 넣음.
+- 핸디 적용 순위: 선수 편집에 핸디캡(0~54, 't:p' 의 hd). 스코어카드에 핸디×(친 홀/18) 뺀 순위. 돈 계산 없음(12/20 내기 제거 결정 유지).
+- 쇼츠 영상: 스코어카드 '🎬 쇼츠 영상 만들기' → 1080×1920 캔버스를 MediaRecorder 로 녹화(제목·홀 사진 최대 6장·하이라이트·최종 순위·끝 화면, 사진 없으면 약 13초). mp4 되면 mp4, 아니면 webm. 사진은 Worker API 에서 fetch→createImageBitmap(캔버스 오염 없음).
+- 홀 정보 제보: 공략 펼치면 '✎ 이 홀 파·거리가 틀려요' → ntfy 'golfkong-fix' 로 {id:"slug/코스번호/홀번호", par, m, hc, memo, cur} 전송, 바꾼 파는 그 라운드에 바로 반영. kr/tools/fix.py(crowd.yml 이 매시간 같이 실행)가 kr/data/fix_raw.jsonl 에 쌓고 kr/data/fix.json 에 홀별 투표로 묶음. 자동 반영 안 함 — 여러 사람이 같은 값을 보낸 홀을 보고 manual 로 옮길 것.
