@@ -1,7 +1,9 @@
 {
  "id": "w378023817",
  "status": "review",
- "pc": "CLOUD-122008",
- "note": "27홀(이스트·미들·웨스트). 공식 yi.blueone.com 클라우드에서 열람 불가. GolfPass 에 이스트·미들 9홀씩 화이트만(단위 불명, 합계 칸 불일치), 웨스트 없음. Hole19 는 레드 티만. 확인: golfpass.com/courses/38653-blue-one-yongin-country-club-east-course/scorecard-and-layout, 38652-...-middle-course, hole19golf.com/courses/blueone-yongin-country-club",
- "at": "2026-12-20T08:18:18"
+ "pc": "CLOUD-122010",
+ "note": "Hole19 East-Middle 레드 카드 전반 파가 GolfPass East·Middle 어느 쪽과도 안 맞고 GolfPass 두 페이지 합계가 섞여 있음. West 코스 없음",
+ "at": "2026-12-20T10:41:58",
+ "round": 2,
+ "ts": 1797730919
 }
