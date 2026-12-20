@@ -1,7 +1,9 @@
 {
  "id": "w541810105",
  "status": "review",
- "pc": "CLOUD-122006",
- "note": "Hole19 에 9홀 1개(화이트 2523, 파36)만 있고 전체 홀 수·단위 불확실. 확인: hole19golf.com/courses/la-vie-d-or-country-club. 공식 사이트 미확인",
- "at": "2026-12-20T06:19:16"
+ "pc": "CLOUD-122010",
+ "note": "Hole19 la-vie-d-or-country-club 9홀 카드 한 곳뿐, 1번 파5가 381yd 등 파 신뢰 낮음",
+ "at": "2026-12-20T10:38:53",
+ "round": 2,
+ "ts": 1797730734
 }
