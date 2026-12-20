@@ -1,7 +1,9 @@
 {
  "id": "w380276785",
  "status": "review",
- "pc": "CLOUD-122009",
- "note": "36홀. 공식 사이트 미확인. GolfPass 체리·파인 페이지 홀별 표가 동일하고 티 목록(m)과 표 합계 불일치, Hole19 는 메이플-파인 18홀 화이트만(어느 쪽과도 불일치). 확인: golfpass.com/courses/39393-solmoro-country-club-cherry-course/scorecard-and-layout, hole19golf.com/courses/solmoro-country-club",
- "at": "2026-12-20T09:19:36"
+ "pc": "CLOUD-122010-now",
+ "note": "4개 9홀(Maple/Pine/Cherry/Persimmon). golfify 페이지 열리지 않고 다른 홀별 출처 못 찾음",
+ "at": "2026-12-20T10:45:40",
+ "round": 2,
+ "ts": 1797731140
 }
