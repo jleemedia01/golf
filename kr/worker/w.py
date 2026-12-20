@@ -46,18 +46,32 @@ def push(msg, paths):
     return False
 
 def targets(): return json.load(open(os.path.join(W, 'targets.json'), encoding='utf-8'))['targets']
-def done_ids(): return {f[:-5] for f in os.listdir(RESULTS) if f.endswith('.json')}
+def done_ids():
+    out = set()
+    for f in os.listdir(RESULTS):
+        if not f.endswith('.json'): continue
+        try: r = json.load(open(os.path.join(RESULTS, f), encoding='utf-8'))
+        except Exception: continue
+        if r.get('status') == 'review' and r.get('round', 1) < 2: continue  # 확인 필요는 '파만 넣기' 규칙으로 한 번 더
+        out.add(f[:-5])
+    return out
 
 def claim(pc, n=5):
     n = int(n)
     for attempt in range(6):
         sync()
         done = done_ids(); now = time.time(); mine = []
-        for t in targets():
+        order = sorted(targets(), key=lambda t: 0 if os.path.exists(os.path.join(RESULTS, t['id'] + '.json')) else 1)
+        for t in order:
             if t['id'] in done: continue
             cf = os.path.join(CLAIMS, t['id'] + '.txt')
             if os.path.exists(cf):
                 who, ts = (open(cf, encoding='utf-8').read().split('|') + ['0'])[:2]
+                rp = os.path.join(RESULTS, t['id'] + '.json')
+                if os.path.exists(rp):  # 확인 필요로 끝난 곳: 결과보다 오래된 맡음 표시는 무시
+                    try: rts = json.load(open(rp, encoding='utf-8')).get('ts', 0)
+                    except Exception: rts = 0
+                    if float(ts or 0) <= rts or not rts: ts = '0'
                 if who.strip() == pc: mine.append(t); continue  # 내가 맡았던 것 이어서
                 if now - float(ts or 0) < STALE_H * 3600: continue
             mine.append(t)
@@ -140,7 +154,8 @@ def check(path):
             par, hc, dist = r
             if par not in (3, 4, 5, 6): errs.append(f'[{cn}] {i+1}번 홀 파 {par}?')
             if hc not in (0, None) and not (isinstance(hc, int) and 1 <= hc <= 18): errs.append(f'[{cn}] {i+1}번 홀 핸디캡 {hc}? (없으면 0)')
-            if not isinstance(dist, (int, float)) or dist <= 0: errs.append(f'[{cn}] {i+1}번 홀 거리 {dist}?'); continue
+            if not isinstance(dist, (int, float)) or dist < 0: errs.append(f'[{cn}] {i+1}번 홀 거리 {dist}? (모르면 0)'); continue
+            if dist == 0: continue  # 거리 미확인 — 파만 넣기
             m = dist if d['unit'] == 'm' else dist * 0.9144
             lo, hi = LIM.get(par, (0, 9999))
             if not lo <= m <= hi: errs.append(f'[{cn}] {i+1}번 홀 파{par}인데 {round(m)}m — 단위(m/yd)나 숫자를 다시 확인')
@@ -159,7 +174,10 @@ def cmd_check(path):
     print('OK' if not e else 'FAIL'); return not e
 
 def result(pc, tid, status, note, extra=None):
-    rec = {'id': tid, 'status': status, 'pc': pc, 'note': note, 'at': datetime.datetime.now().isoformat(timespec='seconds')}
+    p0 = os.path.join(RESULTS, tid + '.json'); prev = {}
+    try: prev = json.load(open(p0, encoding='utf-8'))
+    except Exception: pass
+    rec = {'id': tid, 'status': status, 'pc': pc, 'note': note, 'at': datetime.datetime.now().isoformat(timespec='seconds'), 'round': prev.get('round', 1) + 1 if prev else 1, 'ts': round(time.time())}
     if extra: rec.update(extra)
     p = os.path.join(RESULTS, tid + '.json'); json.dump(rec, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1); return p
 

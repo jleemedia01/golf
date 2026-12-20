@@ -410,7 +410,7 @@ for c in courses:
             if osm_single and len(mc) == 1:
                 fmap = {int(num(f['ref'])): f for f in facts if num(f['ref'])}
             hl = [hole_rec(i + 1, fmap.get(i + 1), par=r[0], hc=r[1] if r[1] else None,
-                           m=(r[2] if man.get('unit') == 'm' else round(r[2] * 0.9144)), msrc='web', yd=(None if man.get('unit') == 'm' else r[2])) for i, r in enumerate(rows)]
+                           m=(None if not r[2] else r[2] if man.get('unit') == 'm' else round(r[2] * 0.9144)), msrc=('web' if r[2] else None), yd=(None if man.get('unit') == 'm' or not r[2] else r[2])) for i, r in enumerate(rows)]
             subs.append({'name': cname, 'tee': man.get('tee'), 'holes': hl})
     else:
         for gname, fl in groups.items():
@@ -441,7 +441,7 @@ for d in manual:
     print('manual only (OSM 윤곽 없음):', d['file'])
     slug = 'web-' + d['file'][:-5]
     subs = [{'name': cname, 'tee': d.get('tee'), 'holes': [hole_rec(i + 1, None, par=r[0], hc=r[1] or None,
-             m=(r[2] if d.get('unit') == 'm' else round(r[2] * 0.9144)), msrc='web', yd=(None if d.get('unit') == 'm' else r[2]))
+             m=(None if not r[2] else r[2] if d.get('unit') == 'm' else round(r[2] * 0.9144)), msrc=('web' if r[2] else None), yd=(None if d.get('unit') == 'm' or not r[2] else r[2]))
              for i, r in enumerate(rows)]} for cname, rows in d['courses'].items()]
     nh = sum(len(x['holes']) for x in subs)
     rec = {'slug': slug, 'osm': None, 'name': d['name'], 'nameEn': None, 'sido': d.get('sido', ''), 'sgg': d.get('sgg', ''),
