@@ -1,9 +1,9 @@
 {
  "id": "w389268855",
  "status": "review",
- "pc": "CLOUD-122010",
- "note": "신안CC 54홀(18홀x3). 공식사이트 미확인. golfingrecord(https://www.golfingrecord.com/golf-scorecard/3ac5127d-f6d8-21e9-c507-7365e23dcd98, 코스명 없음)와 Hole19(https://www.hole19golf.com/courses/shinan-country-club, Apple-Orange 조합) 홀별 파가 서로 달라 어느 코스인지 확인 불가",
- "at": "2026-12-20T10:18:05",
- "round": 1,
- "ts": 1797729486
+ "pc": "CLOUD-122010-now",
+ "note": "54홀(Apple/Orange/Tomato 등). Hole19 Apple-Orange, GolfPass Apple/Tomato, golfingrecord 단일 18홀 카드가 서로 맞지 않아 코스 매칭 불가",
+ "at": "2026-12-20T10:47:06",
+ "round": 2,
+ "ts": 1797731227
 }
