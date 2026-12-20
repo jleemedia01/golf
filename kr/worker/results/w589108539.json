@@ -1,9 +1,9 @@
 {
  "id": "w589108539",
  "status": "review",
- "pc": "CLOUD-122012",
- "note": "홀별 파가 출처끼리 다름: golfpass(Hill-Forest) 4,4,5,4,3,5,4,3,4/4,4,5,4,3,4,5,3,4 vs hole19 4,4,5,4,3,5,5,3,4/4,4,3,4,3,4,5,3,5. 공식 https://onetheclub.com/paganica/main 미확인",
- "at": "2026-12-20T12:25:51",
- "round": 1,
- "ts": 1797737151
+ "pc": "CLOUD-122011",
+ "note": "Golfpass(Hill-Forest)와 Hole19 파가 여러 홀에서 다름(7·9·12·18번 등)",
+ "at": "2026-12-20T12:28:30",
+ "round": 2,
+ "ts": 1797737311
 }
