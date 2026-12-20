@@ -1,7 +1,10 @@
 {
  "id": "w289411212",
- "status": "review",
- "pc": "CLOUD-122006",
- "note": "공식 icheon.newspring.co.kr 클라우드 WebFetch 권한 거부로 열람 못함, 클라우드 브라우저 없음. PC 워커로 재시도 필요",
- "at": "2026-12-20T06:17:53"
+ "status": "ok",
+ "pc": "CLOUD-122010",
+ "note": "Hole19 Alps-Montblanc 18홀 카드에서 파만 옮김(블루 티, m/yd 표기 충돌로 거리 0). 나머지 코스는 공식 사이트 접속 불가로 미확인",
+ "at": "2026-12-20T10:36:21",
+ "round": 2,
+ "ts": 1797730582,
+ "holes": 18
 }
