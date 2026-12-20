@@ -1,7 +1,10 @@
 {
  "id": "w391816707",
- "status": "review",
- "pc": "CLOUD-122007",
- "note": "https://www.bestvalleygc.com/ 클라우드에서 열기 불가. GolfPass(38629) Green Right 9홀만 있고 홀 합계가 티 길이와 불일치, Hole19 숫자와도 불일치",
- "at": "2026-12-20T07:20:32"
+ "status": "ok",
+ "pc": "CLOUD-122010",
+ "note": "9홀. 파·핸디캡 GolfPass와 Hole19 일치. 거리는 단위·값이 출처마다 달라 0",
+ "at": "2026-12-20T10:41:52",
+ "round": 2,
+ "ts": 1797730913,
+ "holes": 9
 }
