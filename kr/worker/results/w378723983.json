@@ -2,8 +2,8 @@
  "id": "w378723983",
  "status": "review",
  "pc": "CLOUD-122013",
- "note": "Hole19(https://www.hole19golf.com/courses/tgv-country-club)는 East-West 조합 18홀만 있으나 golfify 는 Moses/Joshua/Caleb/Solomon 코스명이라 코스 매칭 불가. Hole19 파: 4,5,4,3,4,5,3,4,4 / 4,3,4,4,5,3,4,4,5",
- "at": "2026-12-20T13:22:50",
- "round": 1,
- "ts": 1797740571
+ "note": "2차: 코스명 매칭 불가(이전 메모 참조)",
+ "at": "2026-12-20T13:23:23",
+ "round": 2,
+ "ts": 1797740604
 }
