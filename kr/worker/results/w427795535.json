@@ -1,7 +1,9 @@
 {
  "id": "w427795535",
  "status": "review",
- "pc": "CLOUD-122007",
- "note": "공식 홈페이지 못 찾음. GolfPass 동/서/남(38611~38613) 카드에서 남 코스가 동과 똑같이 표기되고 단위 불명, Hole19 동-남 조합은 핸디캡이 달라 코스별 숫자 확정 불가",
- "at": "2026-12-20T07:20:30"
+ "pc": "CLOUD-122010",
+ "note": "27홀. GolfPass East 카드가 South와 똑같이 복사돼 있고 Hole19 East-South 후반 파가 어느 GolfPass 코스와도 안 맞음. golfpass 38611/38612/38613, hole19 balios-country-club",
+ "at": "2026-12-20T10:41:54",
+ "round": 2,
+ "ts": 1797730915
 }
