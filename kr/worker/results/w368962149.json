@@ -1,9 +1,9 @@
 {
  "id": "w368962149",
  "status": "review",
- "pc": "CLOUD-122016",
- "note": "2차 확인: 파가 출처끼리 다름. Hole19(https://www.hole19golf.com/courses/nine-bridges-golf-club) 파71, kimigolf 리뷰 파72로 6개 홀 불일치. 공식 스코어카드 필요.",
- "at": "2026-12-20T16:29:21",
- "round": 2,
- "ts": 1797751761
+ "pc": "CLOUD-122015",
+ "note": "GolfPass 크릭-하이랜드 18홀(파72)과 Hole19 나인브릿지 18홀(파71, 레드 티) 파 배열이 다름. 주소는 서귀포 안덕면(대상 시군은 제주시)",
+ "at": "2026-12-20T16:35:28",
+ "round": 3,
+ "ts": 1797752128
 }
