@@ -1,9 +1,9 @@
 {
  "id": "w375194479",
  "status": "review",
- "pc": "CLOUD-122016",
- "note": "2차 확인: Hole19(https://www.hole19golf.com/courses/raon-private-country-club)에 18홀 중 L 9홀만 있고 전·후반·코스 이름 불명. 다른 출처 없음.",
- "at": "2026-12-20T16:29:23",
- "round": 2,
- "ts": 1797751763
+ "pc": "CLOUD-122015",
+ "note": "Hole19 라온 프라이빗 18홀 중 'L' 9홀(파 4,5,3,4,4,3,4,5,4)만 있음, 어느 9홀인지 불명",
+ "at": "2026-12-20T16:35:30",
+ "round": 3,
+ "ts": 1797752130
 }
