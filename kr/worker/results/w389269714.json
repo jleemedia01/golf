@@ -1,10 +1,9 @@
 {
  "id": "w389269714",
- "status": "ok",
- "pc": "CLOUD-122011",
- "note": "Golfpass(West/East)와 Hole19(East-West) 파·핸디캡 일치. 거리는 두 출처가 달라 0",
- "at": "2026-12-20T11:16:06",
- "round": 2,
- "ts": 1797732966,
- "holes": 18
+ "status": "review",
+ "pc": "CLOUD-122010",
+ "note": "재확인: Hole19과 GolfPass는 같은 두 9홀을 앞뒤 바꿔 적은 것으로 보임(Hole19 1~9 파 4,4,5,4,3,5,4,3,4 = GolfPass 10~18). 어느 쪽이 1~9번인지 확인 안 됨. 공식 http://www.ehscc.co.kr 열람 불가",
+ "at": "2026-12-20T11:17:26",
+ "round": 3,
+ "ts": 1797733046
 }
