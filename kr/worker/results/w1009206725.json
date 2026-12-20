@@ -2,8 +2,8 @@
  "id": "w1009206725",
  "status": "review",
  "pc": "CLOUD-122015",
- "note": "27홀(해/달/별?) 중 Moon 9홀만 외부 자료, GolfPass와 Hole19 파가 7개 홀에서 다름. 공식 kyongjugolf.co.kr 열리지 않음",
- "at": "2026-12-20T15:17:35",
- "round": 1,
- "ts": 1797747456
+ "note": "재확인: GolfPass Sea/Moon 페이지가 같은 숫자, Hole19 Moon과 파 7개 홀 다름. Sun 자료 없음, 공식·golfify 열리지 않음",
+ "at": "2026-12-20T15:20:03",
+ "round": 2,
+ "ts": 1797747604
 }
