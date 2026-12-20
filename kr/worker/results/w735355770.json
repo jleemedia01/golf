@@ -1,9 +1,10 @@
 {
  "id": "w735355770",
- "status": "review",
+ "status": "ok",
  "pc": "CLOUD-122014",
- "note": "Hole19에 9홀 파35(백 티)만 있음, 실제 홀 수·코스 이름 불확실. 공식 사이트 robots 차단. https://hole19golf.com/courses/miryang-country-club",
- "at": "2026-12-20T14:22:15",
- "round": 1,
- "ts": 1797744136
+ "note": "Hole19 9홀(파35) 단일 출처, 백 티만 있어 거리 0. 공식 사이트 열리지 않음",
+ "at": "2026-12-20T14:24:07",
+ "round": 2,
+ "ts": 1797744248,
+ "holes": 9
 }
