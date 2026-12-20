@@ -1,9 +1,10 @@
 {
  "id": "w708683097",
- "status": "review",
+ "status": "ok",
  "pc": "CLOUD-122012",
- "note": "hole19에 9홀(9L)만 있음, 18홀(Right/Left Green) 나머지 미확인. golfpass 읽기 제한. https://www.hole19golf.com/courses/hanmir-daedeok-country-club",
- "at": "2026-12-20T12:32:45",
- "round": 1,
- "ts": 1797737565
+ "note": "9홀 투그린(Right/Left Green)으로 18홀. golfpass Right·hole19 9L 파 일치. 핸디캡·거리는 출처끼리 달라 0",
+ "at": "2026-12-20T12:34:34",
+ "round": 2,
+ "ts": 1797737675,
+ "holes": 18
 }
