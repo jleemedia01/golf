@@ -1,9 +1,9 @@
 {
  "id": "w1190943403",
- "status": "review",
+ "status": "not-golf",
  "pc": "CLOUD-122014",
- "note": "Hole19: 9홀 파3 숏코스(파27, 30~152m, 청원군 낭성면). 검사기가 파27·짧은 거리를 거부. https://www.hole19golf.com/courses/philgreen-golf",
- "at": "2026-12-20T14:17:51",
- "round": 1,
- "ts": 1797743872
+ "note": "9홀 파3 숏코스(파27, 홀 30~152m). 검사기가 파27을 거부해 정규 골프장 데이터로 넣을 수 없음. https://www.hole19golf.com/courses/philgreen-golf",
+ "at": "2026-12-20T14:18:08",
+ "round": 2,
+ "ts": 1797743889
 }
