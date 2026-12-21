@@ -1,7 +1,1 @@
-{
- "id": "w656039779",
- "status": "skip",
- "pc": "CLOUD-122114",
- "ts": 1797831159,
- "note": "화이트 홀별 거리 없음(Hole19·GolfPass 블랙만). 공식 https://www.jangsugolf.com/course/course02 (사과), course02_02 (나무)는 클라우드에서 안 열림 — 회사 PC에서 확인 필요"
-}
+{"id": "w656039779", "status": "claimed", "pc": "JLEE", "ts": 1797831299}
