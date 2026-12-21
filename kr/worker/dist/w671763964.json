@@ -1,7 +1,1 @@
-{
- "id": "w671763964",
- "status": "skip",
- "pc": "CLOUD-122114",
- "ts": 1797831311,
- "note": "화이트 자료 없음(Hole19 블랙만, tokti 는 총 7138yd만). 공식 http://www.ownersgc.co.kr/html/course/course_01.asp , 홀별 course_02_01_01~09 / course_02_02_01~09.asp 는 클라우드에서 안 열림 — 회사 PC에서 확인하면 채울 수 있을 듯"
-}
+{"id": "w671763964", "status": "claimed", "pc": "JLEE", "ts": 1797831453}
