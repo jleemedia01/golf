@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta property="og:title" content="골프콩 · 동반자랑 같이 웃으면서 치는 스코어카드">
 <meta property="og:description" content="QR 한 번이면 동반자 폰에 같은 스코어카드가 실시간으로">
-<meta property="og:image" content="https://jleemedia01.github.io/golf/og.png">
+<meta property="og:image" content="https://golfkong.jleemedia.co.kr/og.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="골프콩"><meta name="theme-color" content="#1f5a43">
 <style>
@@ -702,7 +702,7 @@ async function shareCard(){const P=players();if(!P.length)return;toast('결과 �
   const tw=Object.entries(wins).sort((a,b)=>b[1]-a[1])[0];if(tw)hl.push(`🏅 홀 위너 최다: ${tw[0]} ${tw[1]}홀`);
   if(window.FUN&&P.some(p=>tot(p.id).n>=Math.min(9,NH())))FUN.titles().filter(t=>t.t!=='오늘의 챔피언').slice(0,2).reverse().forEach(t=>hl.unshift(`${t.e} ${t.t}: ${t.p.n}`));
   x.textAlign='center';x.fillStyle='#fff';x.font=F(34,800);hl.slice(0,3).forEach((t,k)=>x.fillText(t,W/2,y+70+k*60));
-  x.font=F(26,600);x.globalAlpha=.8;x.fillText('jleemedia01.github.io/golf',W/2,H-40);x.globalAlpha=1;
+  x.font=F(26,600);x.globalAlpha=.8;x.fillText('golfkong.jleemedia.co.kr',W/2,H-40);x.globalAlpha=1;
   cv.toBlob(async b=>{const f=new File([b],'golfkong.png',{type:'image/png'});
     try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'골프콩 결과',text:`⛳ ${S.course.name} 결과`});return}}catch(e){if(e&&e.name==='AbortError')return}
     const u=URL.createObjectURL(b);sheet(`<h2 style="margin-top:12px">결과 카드</h2><p class="mute">이미지를 길게 눌러 저장하거나 공유하세요.</p><img src="${u}" style="width:100%;border-radius:16px" alt="결과 카드"><a class="btn o" href="${u}" download="golfkong.png" style="margin-top:12px;text-decoration:none">이미지 저장</a>`,()=>{})},'image/png')}
@@ -804,7 +804,7 @@ async function makeReel(){
       txt((first?'👑 ':(k+1)+'. ')+p.n,150+r*2,cy+18,fit(p.n,first?60:50,900,420),900,'#17231c','left');
       txt(T.n?String(T.s):'–',W-250,cy+26,first?84:66,900,'#17231c','right');txt(T.n?fmtD(T.d):'',W-100,cy+20,46,900,T.d<0?'#2f6fd6':T.d>0?'#d94b4b':'#1f5a43','right')});x.globalAlpha=1}});
   scenes.push({d:2200,f:t=>{bg();x.globalAlpha=ease(t*3);txt('⛳ 골프콩',W/2,H/2-60,110,900);txt('동반자랑 같이 웃으면서 치는 스코어카드',W/2,H/2+40,40,700,'rgba(255,255,255,.9)');
-    txt('jleemedia01.github.io/golf',W/2,H/2+120,36,600,'rgba(255,255,255,.8)');x.globalAlpha=1}});
+    txt('golfkong.jleemedia.co.kr',W/2,H/2+120,36,600,'rgba(255,255,255,.8)');x.globalAlpha=1}});
   // 녹화
   const total=scenes.reduce((s,c)=>s+c.d,0);let stream,rec;
   try{stream=cv.captureStream(30);rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6e6})}catch(e){toast('영상 녹화를 시작하지 못했어요');box.remove();render();return}
