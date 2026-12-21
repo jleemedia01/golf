@@ -1,1 +1,9 @@
-{"id": "w366335418", "status": "claimed", "pc": "JLEE", "ts": 1797826556}
+{
+ "id": "w366335418",
+ "status": "ok",
+ "pc": "JLEE",
+ "ts": 1797826616,
+ "filled": 9,
+ "added": 0,
+ "note": "공식 코스안내 R/T white. 썬·밸리 숫자가 기존 저장 m 값과 같아 m 로 판단"
+}
