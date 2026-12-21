@@ -1,9 +1,10 @@
 {
  "id": "w378023817",
- "status": "review",
- "pc": "CLOUD-122010",
- "note": "Hole19 East-Middle 레드 카드 전반 파가 GolfPass East·Middle 어느 쪽과도 안 맞고 GolfPass 두 페이지 합계가 섞여 있음. West 코스 없음",
- "at": "2026-12-20T10:41:58",
- "round": 2,
- "ts": 1797730919
+ "status": "ok",
+ "pc": "JLEE",
+ "note": "공식 홈페이지 코스안내 표(서·중 회원제, 동 대중형)",
+ "at": "2026-12-21T10:55:13",
+ "round": 3,
+ "ts": 1797818113,
+ "holes": 27
 }
