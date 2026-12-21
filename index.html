@@ -1095,7 +1095,8 @@ const logoImg=(cls)=>`<img class="${cls}" src="img/logo/l${LOGO()}.webp" alt="�
 let draft={course:null,base:null,names:['','','',''],ch:[],q:'',det:null,code:''};
 function startView(){const d=draft;
   return `<header class="hero"><div class="wrap"><div class="logo2">${logoImg('hl'+(LOGO()===5?' wide':''))}${LOGO()===5?'':'<span>골프콩</span>'}</div><p>동반자랑 같이 웃으면서 치는 스코어카드</p></div></header><div class="wrap">
-  ${S&&S.course?`<div class="card resume"><div class="mute" style="font-size:13px">진행 중인 라운드</div><b style="font-size:18px">${esc(S.course.name)} · ${S.cur+1}번 홀</b><div class="mute" style="font-size:13px;margin:2px 0 10px">${players().map(p=>esc(p.n)).join(', ')}</div><button class="btn o" data-a="resume">이어서 기록하기 ›</button></div>`:''}
+  ${(()=>{const st=(!S||S.demo)&&stashGet();return st&&st.S&&st.S.course?`<div class="card resume"><div class="mute" style="font-size:13px">체험 전에 하던 라운드</div><b style="font-size:18px">${esc(st.S.course.name)} · ${(st.S.cur|0)+1}번 홀</b><div class="mute" style="font-size:13px;margin:2px 0 10px">${Object.values(st.S.players||{}).filter(p=>!p.del).map(p=>esc(p.n)).join(', ')}</div><button class="btn o" data-a="unstash">내 라운드로 돌아가기 ›</button></div>`:''})()}
+  ${S&&S.course?`<div class="card resume"><div class="mute" style="font-size:13px">${S.demo?'체험 중':'진행 중인 라운드'}</div><b style="font-size:18px">${esc(S.course.name)} · ${S.cur+1}번 홀</b><div class="mute" style="font-size:13px;margin:2px 0 10px">${players().map(p=>esc(p.n)).join(', ')}</div><button class="btn o" data-a="resume">이어서 기록하기 ›</button></div>`:''}
   <div class="card joinq"><b>초대받았어요</b><p class="mute" style="margin:4px 0 10px;font-size:14px">동반자 폰의 QR을 카메라로 찍거나, 받은 링크를 누르면 바로 들어가요. 방 코드로도 돼요.</p>
    <div class="row"><input class="t" id="jc" inputmode="numeric" placeholder="방 코드 6자리" value="${esc(d.code)}" aria-label="방 코드"><button class="btn s" style="width:90px;height:50px" data-a="join">참가</button></div></div>
   ${HIST.length?'':`<a class="card" href="about.html" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit"><span style="font-size:30px">📖</span><span><b>처음이세요? 골프콩 사용법</b><br><span class="mute" style="font-size:13px">설치 없이 넷이 같이 기록하는 법, 1분이면 끝</span></span><span style="margin-left:auto" class="mute">›</span></a>`}
@@ -1126,7 +1127,15 @@ function detList(){const d=draft.det,cs=d.courses,o=[];cs.forEach((c,i)=>{if(c.h
 
 // ---------- 동작 ----------
 // 체험 모드: 서버에 안 보내는 가상 라운드 (테스터·처음 온 사람용)
-function demoRound(){if(S&&S.course&&!S.demo&&!confirm('진행 중인 라운드를 두고 체험 모드를 열까요? 지금 라운드 기록은 남아요.'))return;
+// 진행 중인 라운드는 체험 동안 따로 보관(아직 못 보낸 점수 포함) → 처음 화면·메뉴에서 그대로 이어서 하기
+function stashGet(){try{return JSON.parse(localStorage.getItem('gk3-stash'))}catch(e){return null}}
+function stashPut(){if(!S||S.demo||!S.course)return true;try{localStorage.setItem('gk3-stash',JSON.stringify({S,ob:outbox.filter(o=>o.r===S.room),t:now()}));return true}catch(e){return false}}
+function unstash(){const st=stashGet();if(!st||!st.S)return false;const demoRoom=S&&S.demo?S.room:null;
+  S=st.S;HOME=false;DONE.clear();REFD.clear();const have=new Set(outbox.map(o=>o.r+'|'+o.by+'|'+o.ts+'|'+o.t));
+  outbox=outbox.filter(o=>o.r!==demoRoom).concat((st.ob||[]).filter(o=>!have.has(o.r+'|'+o.by+'|'+o.ts+'|'+o.t)));
+  save();try{localStorage.removeItem('gk3-stash')}catch(e){}location.hash='r-'+S.room;live();pull();flush();render();scrollTo(0,0);toast('내 라운드로 돌아왔어요');return true}
+function demoRound(){if(S&&S.course&&!S.demo&&!confirm('진행 중인 라운드는 그대로 두고 체험 모드를 열까요? 체험이 끝나면 처음 화면에서 이어서 할 수 있어요.'))return;
+  if(!stashPut()){toast('폰 저장 공간이 부족해 체험 모드를 열 수 없어요');return}
   draft.base=JSON.parse(JSON.stringify(OCC));draft.course=draft.base;const keepN=draft.names,keepC=draft.ch;draft.names=['나','박프로','김사장','최여사'];draft.ch=[6,10,7,11];
   begin('9'+String(Math.floor(Math.random()*1e5)).padStart(5,'0'),true,true);draft.names=keepN;draft.ch=keepC;
   const P=players(),D=[[0,1,-1,0,1,0,2,0,1],[1,0,1,2,0,1,0,1,1],[2,1,0,1,3,1,1,2,0],[1,1,0,1,1,0,1,1,2]];
@@ -1134,7 +1143,7 @@ function demoRound(){if(S&&S.course&&!S.demo&&!confirm('진행 중인 라운드�
   setTimeout(()=>toast('체험 모드예요. 6번 홀까지 채워 뒀어요. 점수 넣기·말로 입력·사다리·쇼츠를 눌러 보세요'),400)}
 const newRoom=()=>String(Math.floor(100000+Math.random()*900000));
 const pid=()=>'p'+Math.random().toString(36).slice(2,8);
-function begin(room,fresh,demo){HOME=false;S={seq:0,demo:!!demo,room,course:null,courseTs:0,players:{},sc:{},cur:0,lastId:null,start:now()};DONE.clear();REFD.clear();outbox=outbox.filter(o=>o.r===room);save();location.hash='r-'+room;live();
+function begin(room,fresh,demo){if(!demo){const st=stashGet();if(st&&st.S){if(!fresh&&st.S.room===room&&unstash())return}}HOME=false;S={seq:0,demo:!!demo,room,course:null,courseTs:0,players:{},sc:{},cur:0,lastId:null,start:now()};DONE.clear();REFD.clear();outbox=outbox.filter(o=>o.r===room);save();location.hash='r-'+room;live();
   if(fresh){S.course=draft.course;emit({t:'course',c:{key:draft.course.key,name:draft.course.name},mk:newMK()});
     draft.names.map((n,i)=>[n.trim(),draft.ch[i]??DEFCH(i)]).filter(x=>x[0]).forEach(([n,c],k)=>emit({t:'p',id:pid(),n,o:k,c,vo:k%2?'heesu':'hyelee'}));
     const host=draft.names.map(n=>n.trim()).filter(Boolean)[0];if(host&&!demo)setMyNm(host);render();if(!demo)setTimeout(()=>inviteSheet(true),300);return}
@@ -1172,7 +1181,7 @@ function editPlayer(id){const p=S.players[id];
     if(t.id==='ehd'){const v=Math.max(0,Math.min(54,parseInt(t.value.replace(/\D/g,''),10)||0));if(v!==(p.hd|0))pOp(id,{hd:v})}
     if(t.id==='pf'&&t.files[0]){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>openCrop(im,u=>{pOp(id,{img:u});close();editPlayer(id)});im.src=fr.result};fr.readAsDataURL(t.files[0])}})}
 function menu(){const P=players();
-  sheet(`<h2 style="margin-top:12px">메뉴</h2>
+  sheet(`<h2 style="margin-top:12px">메뉴</h2>${S&&S.demo&&stashGet()?`<div class="card"><button class="btn o" data-a="unstash">체험 끝내고 내 라운드로 돌아가기</button></div>`:''}
    <div class="card"><b>선수</b> <span class="mute" style="font-size:13px">얼굴을 누르면 캐릭터·목소리를 바꿔요</span>${P.map(p=>`<button class="it2" data-ed="${p.id}">${avatar(p,'happy','av sm')}<b>${esc(p.n)}</b><span class="mute">${(VOS.find(v=>v[0]===(p.vo||'hyelee'))||[])[1]||''} ›</span></button>`).join('')}
     <div class="row" style="margin-top:8px"><input class="t" id="np" placeholder="선수 추가" aria-label="새 선수 이름"><button class="btn s" style="width:80px;height:50px" data-a="padd">추가</button></div></div>
    <div class="card">${[['sound','이 폰에서 리액션·레프리 소리 켜기'],['remote','다른 폰이 넣은 점수도 소리 내기'],['ref','레프리 (홀 위너·배판 안내)'],['follow','다른 폰이 다음 홀을 넣으면 따라가기'],['auto','모두 입력하면 자동으로 다음 홀'],['fun','🎲 홀 미션·이모지 던지기'],['gps','그린까지 거리 (GPS)'],['caddie','음성 캐디 — 홀마다 파·거리 안내, 그린 도착·다음 티 자동']].map(([k,t])=>`<label class="tg"><input type="checkbox" data-cf="${k}" ${C[k]?'checked':''}><span>${t}</span></label>`).join('')}</div>
@@ -1188,6 +1197,7 @@ function menu(){const P=players();
     if(t.dataset.a==='padd'){const n=document.querySelector('#np').value.trim();if(n){const k=players().length;emit({t:'p',id:pid(),n,o:k,c:DEFCH(k),vo:'hyelee'});close();menu()}}
     if(t.dataset.a==='share')share();
     if(t.dataset.a==='ladder'){close();ladderSetup();return}
+    if(t.dataset.a==='unstash'){document.querySelectorAll('.sheet').forEach(x=>x.remove());if(!unstash())toast('돌아갈 라운드를 찾지 못했어요');return}
     if(t.dataset.a==='leave'&&confirm('이 폰에서 라운드를 나갈까요? 기록은 다른 폰에 그대로 남아요.')){if(es)es.close();S=null;localStorage.removeItem(KEY);outbox=[];save();history.replaceState(null,'',location.pathname);close()}
     
     if(t.dataset.logo){C.logo=+t.dataset.logo;save();if(location.search.includes('logo='))history.replaceState(null,'',location.pathname+location.hash);close();menu();return}
@@ -1235,6 +1245,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   if(a==='par'){const i=S.cur,cur=hole(i).par,v=cur===3?4:cur===4?5:3;emit({t:'par',h:i,v});if(S.course.free)fparsSave(S.course.name,S.course.holes.map((_,k)=>hole(k).par));toast(`${i+1}번 홀을 파${v}로 바꿨어요 · 동반자 폰에도 반영`);render();return}
   if(a==='home'){HOME=true;render();scrollTo(0,0);return}
   if(a==='resume'){HOME=false;render();scrollTo(0,0);return}
+  if(a==='unstash'){if(!unstash())toast('돌아갈 라운드를 찾지 못했어요');return}
   if(a==='invite'){inviteSheet(false);return}
   if(a==='album'){shareAlbum();return}
   if(a==='gpson'){C.gps=true;save();gpsWatch();render();return}
