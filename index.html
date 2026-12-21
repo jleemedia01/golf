@@ -1233,7 +1233,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   if(a==='invite'){inviteSheet(false);return}
   if(a==='album'){shareAlbum();return}
   if(a==='gpson'){C.gps=true;save();gpsWatch();render();return}
-  if(a==='setg'){if(!ME_POS){toast('위치를 아직 못 잡았어요');return}if(ME_POS.acc>30){toast(`GPS 오차가 커요(±${Math.round(ME_POS.acc)}m). 잠시 뒤 다시 눌러 주세요`);return}emit({t:'g',h:S.cur,p:[+ME_POS.p[0].toFixed(6),+ME_POS.p[1].toFixed(6)]});toast('이 홀 그린 위치를 저장했어요. 동반자 폰에도 반영돼요');render();return}
+  if(a==='setg'){if(!ME_POS){toast('위치를 아직 못 잡았어요');return}if(ME_POS.acc>30){toast(`GPS 오차가 커요(±${Math.round(ME_POS.acc)}m). 잠시 뒤 다시 눌러 주세요`);return}// 위치정보법: 내 GPS 좌표는 서버로 보내지 않고 이 폰에만 저장한다 (동반자와 나누려면 거리 지도에서 핀을 직접 찍는다)
+    apply({t:'g',h:S.cur,p:[+ME_POS.p[0].toFixed(6),+ME_POS.p[1].toFixed(6)],ts:now()},false);save();toast('이 홀 그린 위치를 이 폰에 저장했어요');render();return}
   
   if(a==='sharecard'){shareCard();return}
   if(a==='reel'){makeReel();return}
