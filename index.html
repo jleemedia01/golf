@@ -866,7 +866,7 @@ function startView(){const d=draft;
 let KSITE={};const canPlay=c=>c.complete||c.par;
 function siteLinks(key){const slug=String(key||'').split(/[|#]/)[0],c=slug==='occ'?Object.values(KSITE).find(x=>/^olympic-country-club/.test(x.slug)):KSITE[slug];if(!c)return'';
   const u=/^https?:\/\//.test(c.website||'')?c.website:'',n='https://search.naver.com/search.naver?query='+encodeURIComponent(c.name+' '+(c.sgg||'')+' 골프장 홈페이지'),st='padding:8px 0;font-weight:700;color:var(--g)';
-  return `<div class="row site" style="gap:16px;flex-wrap:wrap">${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" style="${st}">🏠 골프장 홈페이지 ↗</a>`:''}<a href="${esc(n)}" target="_blank" rel="noopener noreferrer" style="${u?'padding:8px 0;color:var(--mute);font-size:13px':st}">${u?'안 열리면 네이버에서 찾기':'🔎 홈페이지 네이버에서 찾기 ↗'}</a></div>`}
+  return `<div class="row site" style="gap:16px;flex-wrap:wrap">${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" style="${st}">🏠 골프장 홈페이지 ↗</a>`:''}<a href="${esc(n)}" target="_blank" rel="noopener noreferrer" style="${u?'padding:8px 0;color:var(--mute);font-size:13px':st}">${u?'안 열리면 네이버에서 찾기':'🔎 홈페이지 네이버에서 찾기 ↗'}</a><a href="cc/${encodeURIComponent(c.slug)}.html" target="_blank" rel="noopener" style="padding:8px 0;color:var(--mute);font-size:13px">홀 정보 전체 보기</a></div>`}
 function courseList(){if(draft.det)return detList();const q=draft.q.replace(/\s/g,'').toLowerCase();const L=[{key:'occ',name:'올림픽CC',sub:'경기 고양 · 9홀 · 코스 그림·음성 공략'}].concat((KIDX||[]).map(c=>({key:c.slug,name:c.name,sub:(c.sido||'')+' '+(c.sgg||'')+' · '+c.holes+'홀'})));
   const F=L.filter(c=>!q||(c.name+c.sub).replace(/\s/g,'').toLowerCase().includes(q)).slice(0,q?30:6);
   return F.map(c=>`<button class="it" data-c="${esc(c.key)}"><b>${esc(c.name)}</b><span class="mute" style="font-size:13px">${esc(c.sub)}</span></button>`).join('')+(KIDX?'':'<p class="mute">목록 불러오는 중…</p>')
@@ -982,6 +982,9 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='cq'){draft.q=t
 fetch('kr/courses.json').then(r=>r.json()).then(j=>{KALL=j.courses.filter(c=>c.lat&&!/^\(이름/.test(c.name)&&!/파크/.test(c.name));KSITE={};j.courses.forEach(c=>{KSITE[c.slug]=c});KIDX=j.courses.filter(c=>canPlay(c)&&!/^\(이름/.test(c.name)&&!/^olympic-country-club/.test(c.slug));if(!S&&$('#clist'))$('#clist').innerHTML=courseList()}).catch(()=>{});
 (function(){const m=location.hash.match(/r-(\d{6})/);
   if(m&&(!S||S.room!==m[1])){begin(m[1],false);return}
+  const cc=location.hash.match(/^#cc=([\w%.-]+)$/);  // 골프장 소개 페이지(cc/)에서 온 경우: 코스를 골라 둔 채 새 라운드 준비 (진행 중인 라운드는 그대로 둠)
+  if(cc&&!S){history.replaceState(null,'',location.pathname);render();const g=decodeURIComponent(cc[1]);if(/^olympic-country-club/.test(g)){draft.base=JSON.parse(JSON.stringify(OCC));draft.course=draft.base;render()}else fetch('kr/courses/'+encodeURIComponent(g)+'.json').then(r=>r.json()).then(d=>{d.slug=d.slug||g;draft.det=d;render();const q=$('#cq');if(q)q.scrollIntoView({block:'center'})}).catch(()=>toast('골프장 정보를 못 불러왔어요'));gpsWatch();return}
+  if(cc)setTimeout(()=>toast('진행 중인 라운드가 있어요. 메뉴에서 나간 뒤 새로 시작할 수 있어요'),600);
   if(S){location.hash='r-'+S.room;render();live();pull();flush();setTimeout(checkWho,2500)}else render();gpsWatch()})();
 
 </script>
