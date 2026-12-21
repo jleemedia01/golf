@@ -1,1 +1,9 @@
-{"id": "w643237642", "status": "claimed", "pc": "CLOUD-122114", "ts": 1797830940}
+{
+ "id": "w643237642",
+ "status": "ok",
+ "pc": "CLOUD-122114",
+ "ts": 1797831065,
+ "filled": 18,
+ "added": 0,
+ "note": "Hole19 레귤러 홀별 합계 6030 = GolfPass 레귤러 총거리 6030m. Hole19 는 다른 골프장에서도 m 값을 yds 로 표기(공식과 대조 확인)"
+}
