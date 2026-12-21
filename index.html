@@ -767,46 +767,142 @@ function reelHighlights(){const P=players(),hl=[];let bird=[],worst=null;
   P.forEach(p=>{let run=0,best=0;for(let i=0;i<NH();i++){const v=sc(p.id,i);if(v&&v<=hole(i).par){run++;best=Math.max(best,run)}else run=0}if(best>=3)hl.push(`🔥 ${p.n} ${best}홀 연속 파 이상`)});
   if(worst&&worst.d>=2)hl.push(`💥 오늘의 기부 홀: ${worst.p.n} ${worst.i+1}번 홀 ${worst.v}타`);
   return hl.slice(0,5)}
-async function makeReel(){
+// 템플릿: 같은 재료(얼굴·사진·점수)를 컨셉별 배경·자막·장식으로 다르게 찍는다
+const REELS=[['fun','🎉 예능','노란 자막이 통통 튀어나오는 예능 스타일'],['live','📺 스포츠 중계','LIVE 방송 그래픽, 하단 자막, 점수 전광판'],['film','🎬 시네마틱','검은 띠, 느린 줌, 잔잔하게 떠오르는 자막'],['retro','🕹️ 레트로 게임','도트 얼굴, 타자 치듯 나오는 자막, STAGE CLEAR'],['basic','⛳ 기본','초록 그라데이션, 깔끔하게']];
+function makeReel(){
   if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){toast('이 폰 브라우저에선 영상을 만들 수 없어요. 결과 카드를 써 주세요');return}
   const P=players();if(!P.length||!P.some(p=>tot(p.id).n)){toast('스코어를 넣은 뒤에 만들 수 있어요');return}
-  const mime=reelMime();if(!mime){toast('이 폰 브라우저에선 영상을 만들 수 없어요');return}
+  let last='fun';try{last=localStorage.getItem('gk-reel')||'fun'}catch(e){}
+  sheet(`<h2 style="margin-top:12px">🎬 쇼츠 영상 · 어떤 스타일로?</h2><div class="list">${REELS.map(([k,t,d])=>`<button class="it" data-rt="${k}"${k===last?' style="outline:2px solid var(--o,#e07a35);border-radius:12px"':''}><b>${t}</b><span class="mute" style="font-size:13px">${d}</span></button>`).join('')}</div><p class="mute" style="font-size:13px">세로 영상(1080×1920) · 15~25초 · 라운드 사진이 있으면 최대 6장 들어가요</p>`,
+  (t,close)=>{const k=t.dataset.rt;if(!k)return;try{localStorage.setItem('gk-reel',k)}catch(e){}close();buildReel(k)})}
+async function buildReel(tid){
+  const P=players();const mime=reelMime();if(!mime){toast('이 폰 브라우저에선 영상을 만들 수 없어요');return}
   const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
-  const box=sheet(`<h2 style="margin-top:12px">🎬 쇼츠 영상 만드는 중</h2><p class="mute" id="rlp">준비 중…</p><p class="mute" style="font-size:13px">다 만들 때까지 이 화면을 켜 두세요 (30초쯤 걸려요).</p><div style="display:flex;justify-content:center"><div id="rlv" style="width:220px;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#000"></div></div>`,()=>{});
+  const tname=(REELS.find(r=>r[0]===tid)||REELS[0])[1];
+  const box=sheet(`<h2 style="margin-top:12px">${tname} 쇼츠 만드는 중</h2><p class="mute" id="rlp">준비 중…</p><p class="mute" style="font-size:13px">다 만들 때까지 이 화면을 켜 두세요 (20~30초).</p><div style="display:flex;justify-content:center"><div id="rlv" style="width:220px;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#000"></div></div>`,()=>{});
   cv.style.cssText='width:100%;height:100%;display:block';box.querySelector('#rlv').appendChild(cv);
   const alive=()=>document.body.contains(box),prog=t=>{const el=box.querySelector('#rlp');if(el)el.textContent=t};
-  // 재료 모으기
+  // 재료
   const R=P.map(p=>({p,T:tot(p.id)})).sort((a,b)=>(a.T.n?a.T.d:999)-(b.T.n?b.T.d:999));
-  const av={};for(const p of P)av[p.id]=await loadImg(p.img||chSrc(p.c|0,R[0].p.id===p.id?'wow':'happy'));
+  const win=R[0],lose=R.length>1?R[R.length-1]:null;
+  const av={};for(const p of P)av[p.id]=await loadImg(p.img||chSrc(p.c|0,win.p.id===p.id?'wow':lose&&lose.p.id===p.id?'sad':'happy'));
   const media=MEDIA_OK&&S.mk?Object.values(S.media||{}).sort((a,b)=>a.h-b.h||a.t-b.t).slice(0,6):[];const pics=[];
   for(const m of media){if(!alive())return;prog(`사진 불러오는 중… ${pics.length+1}/${media.length}`);const b=await fetchBmp(mURL(m.k==='v'?(m.th||m.id):m.id));if(b)pics.push({m,b})}
   const hl=reelHighlights(),date=new Date(S.start||now()).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'});
-  const F=(s,w)=>`${w||800} ${s}px Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif`;
+  // 도구
+  const FONT='Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+  const F=(s,w)=>`${w||800} ${s}px ${FONT}`;
+  const cl=v=>Math.max(0,Math.min(1,v)),ease=t=>1-Math.pow(1-cl(t),3);
+  const back=t=>{t=cl(t);const c=1.70158;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+  const elastic=t=>{t=cl(t);return t===0||t===1?t:Math.pow(2,-10*t)*Math.sin((t*10-.75)*2.0944)+1};
   const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
-  const bg=()=>{const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#173f30');g.addColorStop(.55,'#2f7d5f');g.addColorStop(1,'#e07a35');x.fillStyle=g;x.fillRect(0,0,W,H)};
-  const ease=t=>1-Math.pow(1-Math.max(0,Math.min(1,t)),3);
-  const circ=(im,cx,cy,r)=>{if(!im)return;x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();x.drawImage(im,cx-r,cy-r,r*2,r*2);x.restore()};
-  const txt=(s,X,Y,size,w,col,al)=>{x.font=F(size,w);x.fillStyle=col||'#fff';x.textAlign=al||'center';x.fillText(s,X,Y)};
   const fit=(s,size,w,max)=>{x.font=F(size,w);while(size>24&&x.measureText(s).width>max){size-=2;x.font=F(size,w)}return size};
+  const txt=(s,X,Y,size,w,col,al)=>{x.font=F(size,w);x.fillStyle=col||'#fff';x.textAlign=al||'center';x.textBaseline='alphabetic';x.fillText(s,X,Y)};
+  // 도트(레트로)용: 작게 그렸다가 크게 늘려 픽셀이 보이게
+  const pc=document.createElement('canvas'),px=pc.getContext('2d');
+  const pixText=(s,X,Y,size,col,al)=>{const k=4,fs=Math.max(8,Math.round(size/k));px.font=`700 ${fs}px ${FONT}`;const w=Math.ceil(px.measureText(s).width)+4,h=Math.ceil(fs*1.4);pc.width=w;pc.height=h;
+    px.font=`700 ${fs}px ${FONT}`;px.textBaseline='middle';px.fillStyle='#000';px.fillText(s,3,h/2+1);px.fillStyle=col||'#fff';px.fillText(s,2,h/2);
+    x.imageSmoothingEnabled=false;const dx=al==='left'?X:al==='right'?X-w*k:X-w*k/2;x.drawImage(pc,dx,Y-h*k/2,w*k,h*k);x.imageSmoothingEnabled=true};
+  const pixImg=(im,X,Y,s)=>{if(!im)return;const n=28;pc.width=n;pc.height=n;px.imageSmoothingEnabled=true;px.drawImage(im,0,0,n,n);x.imageSmoothingEnabled=false;x.drawImage(pc,X,Y,s,s);x.imageSmoothingEnabled=true};
+  const circ=(im,cx,cy,r)=>{if(!im)return;x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();x.drawImage(im,cx-r,cy-r,r*2,r*2);x.restore()};
+  // 점수 한마디 (템플릿마다 말투가 다름)
+  const QK=(v,par)=>{const d=v-par;return v===1?'hio':d<=-2?'eagle':d===-1?'birdie':d===0?'par':d===1?'bogey':d===2?'double':'worse'};
+  const QUIP={fun:{hio:'홀인원?! 실화냐 😱',eagle:'이글!! 미쳤다 🦅',birdie:'버디 실화?! 🐦',par:'파! 무난무난 👍',bogey:'보기… 괜찮아 😅',double:'더블… 멘탈 챙겨 🫠',worse:'오늘의 기부 🎁'},
+    live:{hio:'홀인원! 믿을 수 없습니다',eagle:'이글 성공!',birdie:'버디 성공!',par:'파 세이브',bogey:'보기',double:'더블 보기',worse:'고전합니다'},
+    film:{hio:'홀인원',eagle:'이글',birdie:'버디',par:'파',bogey:'보기',double:'더블',worse:'그래도 괜찮아'},
+    retro:{hio:'JACKPOT!!',eagle:'2UP!!',birdie:'1UP!',par:'OK!',bogey:'MISS',double:'OUCH!',worse:'GAME OVER'},
+    basic:{hio:'홀인원',eagle:'이글',birdie:'버디',par:'파',bogey:'보기',double:'더블',worse:'양파'}}[tid];
+  // 장식 입자(예능): 이모지가 떨어진다
+  const EM=['🎉','⛳','✨','🏌️','😂','🔥','💛'],parts=Array.from({length:26},(_,i)=>({x:(i*397)%W,s:.18+((i*53)%40)/100,o:(i*911)%H,e:EM[i%EM.length],z:50+(i*7)%40}));
+  const confetti=ms=>{x.textAlign='center';parts.forEach(q=>{x.font=`${q.z}px ${FONT}`;const y=(q.o+ms*q.s)%(H+120)-60;x.save();x.translate(q.x,y);x.rotate(Math.sin(ms/400+q.x)*.4);x.fillText(q.e,0,0);x.restore()})};
+  // 템플릿 정의
+  const TH={
+    fun:{ink:'#1b1b1b',soft:'#6b4a00',card:'rgba(255,255,255,.96)',cardInk:'#1b1b1b',acc:'#ff3d7f',
+      bg:ms=>{x.fillStyle='#ffd84d';x.fillRect(0,0,W,H);x.save();x.translate(W/2,H*.42);x.rotate(ms/5000);x.fillStyle='#ffc61f';for(let i=0;i<16;i++){x.beginPath();x.moveTo(0,0);x.arc(0,0,2200,i*Math.PI/8,i*Math.PI/8+Math.PI/16);x.closePath();x.fill()}x.restore()},
+      over:()=>{}},
+    live:{ink:'#fff',soft:'rgba(255,255,255,.75)',card:'rgba(9,22,56,.92)',cardInk:'#fff',acc:'#e11d2e',
+      bg:ms=>{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#06122e');g.addColorStop(1,'#123a7a');x.fillStyle=g;x.fillRect(0,0,W,H);x.strokeStyle='rgba(255,255,255,.06)';x.lineWidth=2;for(let i=-H;i<W;i+=90){x.beginPath();x.moveTo(i+(ms/20)%90,0);x.lineTo(i+H+(ms/20)%90,H);x.stroke()}},
+      over:ms=>{// LIVE 배지·채널 로고·하단 전광판
+        if(Math.floor(ms/600)%2===0||ms<0){x.fillStyle='#e11d2e';rr(50,60,190,70,12);x.fill();txt('● LIVE',145,110,38,900)}else{x.fillStyle='rgba(225,29,46,.55)';rr(50,60,190,70,12);x.fill();txt('● LIVE',145,110,38,900)}
+        txt('골프콩 SPORTS',W-50,110,36,900,'rgba(255,255,255,.9)','right');
+        const tk=R.map(({p,T},k)=>`${k+1}위 ${p.n} ${T.n?T.s+'('+fmtD(T.d)+')':'-'}`).join('   ·   ')+'   ·   ';x.fillStyle='#e11d2e';x.fillRect(0,H-110,W,110);x.fillStyle='#fff';x.fillRect(0,H-110,230,110);txt('SCORE',115,H-40,44,900,'#e11d2e');
+        x.save();x.beginPath();x.rect(230,H-110,W-230,110);x.clip();x.font=F(40,800);const tw=x.measureText(tk).width;const off=(ms/6)%tw;x.fillStyle='#fff';x.textAlign='left';x.fillText(tk,230+20-off,H-40);x.fillText(tk,230+20-off+tw,H-40);x.restore()}},
+    film:{ink:'#f4efe6',soft:'rgba(244,239,230,.7)',card:'rgba(255,255,255,.07)',cardInk:'#f4efe6',acc:'#d9b26f',
+      bg:()=>{x.fillStyle='#0d0d0d';x.fillRect(0,0,W,H);const g=x.createRadialGradient(W/2,H/2,200,W/2,H/2,1200);g.addColorStop(0,'#2a2620');g.addColorStop(1,'#0d0d0d');x.fillStyle=g;x.fillRect(0,0,W,H)},
+      over:()=>{x.fillStyle='#000';x.fillRect(0,0,W,170);x.fillRect(0,H-170,W,170)}},
+    retro:{ink:'#fff',soft:'#b9a7ff',card:'#2b1b5a',cardInk:'#fff',acc:'#ffde00',
+      bg:ms=>{x.fillStyle='#1a1033';x.fillRect(0,0,W,H);for(let i=0;i<70;i++){const sx=(i*173)%W,sy=((i*331)+ms*(.05+(i%5)*.03))%H;x.fillStyle=i%7?'#6b5bd6':'#ffde00';x.fillRect(sx-(sx%8),sy-(sy%8),8,8)}},
+      over:()=>{x.fillStyle='rgba(0,0,0,.18)';for(let y=0;y<H;y+=8)x.fillRect(0,y,W,3)}},
+    basic:{ink:'#fff',soft:'rgba(255,255,255,.85)',card:'rgba(255,255,255,.92)',cardInk:'#17231c',acc:'#ffe9b8',
+      bg:()=>{const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#173f30');g.addColorStop(.55,'#2f7d5f');g.addColorStop(1,'#e07a35');x.fillStyle=g;x.fillRect(0,0,W,H)},over:()=>{}}
+  };const T=TH[tid]||TH.basic;
+  // 팝업 자막: ms = 이 장면 안의 시간, at = 나타나는 때
+  const cap=(s,cx,cy,size,ms,at,o={})=>{const p=(ms-at)/1000;if(p<0)return;size=fit(s,size,900,W-140);
+    if(tid==='fun'){const k=elastic(p/.55),r=(o.r??-.05)+Math.sin(p*5)*.015;x.save();x.translate(cx,cy);x.rotate(r);x.scale(k,k);x.font=F(size,900);x.textAlign='center';x.textBaseline='middle';
+      x.lineJoin='round';x.lineWidth=size*.22;x.strokeStyle='#1b1b1b';x.strokeText(s,0,0);x.fillStyle=o.col||'#fff04a';x.fillText(s,0,0);x.restore()}
+    else if(tid==='live'){const a=ease(p/.35);x.font=F(size,900);const w=x.measureText(s).width+70,h=size*1.55,X=cx-w/2+(1-a)*-W;x.fillStyle=o.col||'#e11d2e';x.fillRect(X,cy-h/2,w,h);x.fillStyle='#fff';x.fillRect(X,cy-h/2,12,h);
+      x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(s,X+w/2+6,cy+2)}
+    else if(tid==='film'){const a=ease(p/.9);x.save();x.globalAlpha*=a;x.font=F(size*.85,300);try{x.letterSpacing=Math.round(size*.12)+'px'}catch(e){}x.fillStyle=o.col||T.ink;x.textAlign='center';x.textBaseline='middle';x.fillText(s,cx,cy+(1-a)*24);try{x.letterSpacing='0px'}catch(e){}x.restore()}
+    else if(tid==='retro'){const chars=[...s],n=Math.min(chars.length,Math.floor(p*22));const shown=chars.slice(0,n).join('')+(n<chars.length||Math.floor(ms/300)%2?'█':'');pixText(shown,cx,cy,size,o.col||T.acc,'center')}
+    else{const k=back(p/.4);x.save();x.translate(cx,cy);x.scale(k,k);x.font=F(size,900);x.textAlign='center';x.textBaseline='middle';x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=18;x.fillStyle=o.col||'#fff';x.fillText(s,0,0);x.restore()}
+    x.textBaseline='alphabetic'};
+  // 얼굴: 템플릿마다 테두리·등장 방식이 다름
+  const face=(p,cx,cy,r,ms,at)=>{const q=(ms-at)/1000;if(q<0)return;const im=av[p.id];
+    if(tid==='retro'){const k=cl(q/.2);x.fillStyle='#000';x.fillRect(cx-r-8,cy-r-8,2*r+16,2*r+16);x.globalAlpha*=k;pixImg(im,cx-r,cy-r+Math.round(Math.abs(Math.sin(ms/180+cx))*-14/8)*8,2*r);x.globalAlpha=1;return}
+    const k=tid==='fun'?elastic(q/.6):tid==='film'?1:back(q/.45),a=tid==='film'?ease(q/1):1;x.save();x.globalAlpha*=a;x.translate(cx,cy);x.scale(k,k);
+    if(tid==='fun'){x.fillStyle='#fff';x.beginPath();x.arc(0,0,r+14,0,7);x.fill();x.lineWidth=8;x.strokeStyle='#1b1b1b';x.stroke()}
+    else if(tid==='live'){x.fillStyle='#e11d2e';x.beginPath();x.arc(0,0,r+10,0,7);x.fill()}
+    else if(tid==='film'){x.strokeStyle='#d9b26f';x.lineWidth=3;x.beginPath();x.arc(0,0,r+10,0,7);x.stroke()}
+    else{x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.arc(0,0,r+8,0,7);x.fill()}
+    if(tid==='film'){try{x.filter='grayscale(.35) contrast(1.05)'}catch(e){}}circ(im,0,0,r);try{x.filter='none'}catch(e){}x.restore()};
+  // 문구
+  const L={fun:{t1:'오늘의 골프 예능',c1:'누가 기부천사가 될까?! 🤣',hl:'오늘의 명장면',rk:'두구두구… 최종 순위',w:`오늘의 MVP 👑 ${win.p.n}!`,l:lose?`기부천사 🎁 ${lose.p.n}`:'',end:'다음 판도 같이 쳐요 ⛳'},
+    live:{t1:'골프콩 중계석',c1:'경기, 지금 시작합니다',hl:'오늘의 하이라이트',rk:'최종 결과',w:`${win.p.n} 우승!`,l:'',end:'시청해 주셔서 감사합니다'},
+    film:{t1:'— 어느 날의 라운드 —',c1:'함께 걸은 18홀',hl:'기억하고 싶은 순간',rk:'그리고, 결과',w:`오늘의 주인공 · ${win.p.n}`,l:'',end:'우리는 또 필드에서 만난다'},
+    retro:{t1:'PRESS START',c1:'STAGE START!',hl:'BONUS STAGE',rk:'RANKING',w:`HIGH SCORE: ${win.p.n}`,l:'',end:'STAGE CLEAR!'},
+    basic:{t1:'오늘의 라운드',c1:'',hl:'오늘의 하이라이트',rk:'🏆 최종 순위',w:`👑 ${win.p.n}`,l:'',end:'동반자랑 같이 웃으면서 치는 스코어카드'}}[tid];
+  const big=(s,cx,cy,size,col,ms,at)=>{if(tid==='retro'){if(ms>=at)pixText(s,cx,cy,size,col||T.ink,'center');return}const a=ease((ms-at)/500);x.save();x.globalAlpha*=a;
+    if(tid==='film'){x.font=F(size*.9,300);try{x.letterSpacing=Math.round(size*.08)+'px'}catch(e){}x.fillStyle=col||T.ink;x.textAlign='center';x.fillText(s,cx,cy);try{x.letterSpacing='0px'}catch(e){}}
+    else txt(s,cx,cy,fit(s,size,900,W-120),900,col||T.ink);x.restore()};
   const scenes=[];
-  scenes.push({d:2800,f:t=>{bg();x.globalAlpha=ease(t*2.5);txt('⛳ 골프콩',W/2,300,64,900);const cs=fit(S.course.name,84,900,W-120);txt(S.course.name,W/2,470,cs,900);
-    txt(date+` · ${NH()}홀`,W/2,560,40,600,'rgba(255,255,255,.85)');
-    const n=P.length,r=n>3?110:130,gap=(W-120)/n;P.forEach((p,k)=>{const cx=60+gap*(k+.5),cy=880+(1-ease(t*2-k*.15))*120;x.globalAlpha=ease(t*2.2-k*.15);circ(av[p.id],cx,cy,r);txt(p.n,cx,cy+r+70,44,800)});
-    x.globalAlpha=ease(t*1.6-.5);txt('오늘의 라운드',W/2,1400,56,900,'#ffe9b8');x.globalAlpha=1}});
-  pics.forEach(({m,b})=>scenes.push({d:2600,f:t=>{x.fillStyle='#000';x.fillRect(0,0,W,H);const s=Math.max(W/b.width,H/b.height)*(1.04+.08*t),w=b.width*s,h=b.height*s;
-    x.globalAlpha=ease(t*4);x.drawImage(b,(W-w)/2,(H-h)/2,w,h);x.globalAlpha=1;
-    const g=x.createLinearGradient(0,H*.55,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.82)');x.fillStyle=g;x.fillRect(0,H*.55,W,H*.45);
-    const par=hole(m.h)?hole(m.h).par:0;txt(`${m.h+1}번 홀 · 파${par}`,80,H-430,64,900,'#fff','left');if(m.who)txt('📷 '+m.who,80,H-360,38,700,'rgba(255,255,255,.85)','left');
-    let y=H-270;P.forEach(p=>{const v=sc(p.id,m.h);if(!v)return;txt(`${p.n}  ${v}타 ${lblOf(v,par)||''}`,80,y,42,800,v<par?'#ffd36b':'#fff','left');y+=58})}}));
-  if(hl.length)scenes.push({d:3400,f:t=>{bg();txt('오늘의 하이라이트',W/2,420,72,900,'#ffe9b8');
-    hl.forEach((s,k)=>{const a=ease(t*3-k*.35);x.globalAlpha=a;const y=620+k*190;x.fillStyle='rgba(255,255,255,.14)';rr(70,y-80,W-140,140,36);x.fill();txt(s,W/2,y+12,fit(s,48,800,W-200),800)});x.globalAlpha=1}});
-  scenes.push({d:4400,f:t=>{bg();txt('🏆 최종 순위',W/2,330,76,900,'#ffe9b8');const n=R.length,rh=Math.min(260,1100/n);
-    R.forEach(({p,T},k)=>{const order=n-1-k,a=ease(t*2.4-order*.32);if(a<=0)return;x.globalAlpha=a;const y=470+k*rh,first=k===0&&T.n;
-      x.fillStyle=first?'rgba(255,244,220,.97)':'rgba(255,255,255,.92)';rr(60,y,W-120,rh-30,40);x.fill();const cy=y+(rh-30)/2,r=(rh-30)/2-22;circ(av[p.id],110+r,cy,r);
-      txt((first?'👑 ':(k+1)+'. ')+p.n,150+r*2,cy+18,fit(p.n,first?60:50,900,420),900,'#17231c','left');
-      txt(T.n?String(T.s):'–',W-250,cy+26,first?84:66,900,'#17231c','right');txt(T.n?fmtD(T.d):'',W-100,cy+20,46,900,T.d<0?'#2f6fd6':T.d>0?'#d94b4b':'#1f5a43','right')});x.globalAlpha=1}});
-  scenes.push({d:2200,f:t=>{bg();x.globalAlpha=ease(t*3);txt('⛳ 골프콩',W/2,H/2-60,110,900);txt('동반자랑 같이 웃으면서 치는 스코어카드',W/2,H/2+40,40,700,'rgba(255,255,255,.9)');
-    txt('golfkong.jleemedia.co.kr',W/2,H/2+120,36,600,'rgba(255,255,255,.8)');x.globalAlpha=1}});
+  // 1. 시작
+  scenes.push({d:3400,f:m=>{T.bg(m);if(tid==='fun')confetti(m);
+    if(tid==='retro'){if(Math.floor(m/400)%2===0)pixText(L.t1,W/2,330,72,T.acc,'center');pixText('STAGE: '+S.course.name,W/2,470,48,'#fff','center');pixText(date,W/2,560,32,T.soft,'center')}
+    else{cap(L.t1,W/2,330,tid==='film'?50:64,m,100,{col:tid==='fun'?'#ff3d7f':undefined,r:-.04});big(S.course.name,W/2,500,tid==='film'?78:88,T.ink,m,450);big(`${date} · ${NH()}홀`,W/2,580,38,T.soft,m,700)}
+    const n=P.length,r=n>3?112:134,gap=(W-120)/n;P.forEach((p,k)=>{const cx=60+gap*(k+.5),cy=900;face(p,cx,cy,r,m,800+k*180);
+      if(m>800+k*180+250){if(tid==='retro')pixText('P'+(k+1)+' '+p.n,cx,cy+r+70,34,'#fff','center');else txt(p.n,cx,cy+r+75,44,900,tid==='fun'?'#1b1b1b':T.ink)}});
+    if(L.c1)cap(L.c1,W/2,1330,tid==='film'?46:66,m,1700,{r:.04})}});
+  // 2. 사진(홀 순서) + 선수별 점수 자막이 하나씩 튀어나옴
+  pics.forEach(({m:md,b})=>scenes.push({d:3000,f:m=>{x.fillStyle='#000';x.fillRect(0,0,W,H);const z=tid==='film'?1.02+.06*m/3000:1.04+.1*m/3000;const s=Math.max(W/b.width,H/b.height)*z,w=b.width*s,h=b.height*s;
+    x.globalAlpha=ease(m/250);if(tid==='retro'){x.imageSmoothingEnabled=false;pc.width=Math.round(W/8);pc.height=Math.round(H/8);px.drawImage(b,(pc.width-w/8)/2,(pc.height-h/8)/2,w/8,h/8);x.drawImage(pc,0,0,W,H);x.imageSmoothingEnabled=true}else{if(tid==='film'){try{x.filter='saturate(.75) contrast(1.05)'}catch(e){}}x.drawImage(b,(W-w)/2,(H-h)/2,w,h);try{x.filter='none'}catch(e){}}x.globalAlpha=1;
+    const g=x.createLinearGradient(0,H*.5,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.8)');x.fillStyle=g;x.fillRect(0,H*.5,W,H*.5);
+    const par=hole(md.h)?hole(md.h).par:0;cap(`${md.h+1}번 홀 · 파${par}`,W/2,tid==='film'?300:330,tid==='film'?52:70,m,150,{r:-.03});
+    if(md.who&&tid!=='retro')txt('📷 '+md.who,W/2,tid==='film'?380:420,34,700,'rgba(255,255,255,.85)');
+    const rows=P.filter(p=>sc(p.id,md.h));rows.forEach((p,k)=>{const v=sc(p.id,md.h),y=H-(tid==='live'?520:440)+k*(rows.length>3?95:110)-(rows.length-1)*(rows.length>3?95:110)+200;
+      cap(`${p.n} ${v}타 · ${QUIP[QK(v,par)]}`,W/2,y,52,m,600+k*380,{col:v<par?(tid==='live'?'#1f7a3d':tid==='fun'?'#5ff28a':'#ffd36b'):undefined,r:k%2?.03:-.03})})}}));
+  // 3. 하이라이트
+  if(hl.length)scenes.push({d:3200+hl.length*250,f:m=>{T.bg(m);if(tid==='fun')confetti(m);cap(L.hl,W/2,tid==='film'?380:400,tid==='film'?54:76,m,100,{col:tid==='fun'?'#ff3d7f':undefined});
+    hl.forEach((s,k)=>{const y=620+k*190,at=550+k*420;if(m<at)return;if(tid!=='retro'&&tid!=='film'){const a=back((m-at)/400);x.save();x.translate(W/2,y);x.scale(a,a);x.fillStyle=tid==='fun'?'#fff':tid==='live'?'rgba(9,22,56,.9)':'rgba(255,255,255,.16)';rr(-(W-140)/2,-80,W-140,140,tid==='live'?6:36);x.fill();
+      if(tid==='fun'){x.lineWidth=6;x.strokeStyle='#1b1b1b';x.stroke()}if(tid==='live'){x.fillStyle='#e11d2e';x.fillRect(-(W-140)/2,-80,14,140)}x.restore();x.save();x.translate(W/2,y);x.scale(a,a);txt(s,0,16,fit(s,48,800,W-220),800,tid==='fun'?'#1b1b1b':'#fff');x.restore()}
+      else cap(s,W/2,y,46,m,at)})}});
+  // 4. 최종 순위 (꼴찌부터 차례로) → 1등 자막 팡
+  const nR=R.length,rkD=1200+nR*450;
+  scenes.push({d:rkD+2600,f:m=>{T.bg(m);if(tid==='fun'&&m>rkD)confetti(m);cap(L.rk,W/2,330,tid==='film'?54:72,m,50,{col:tid==='fun'?'#ff3d7f':undefined});const rh=Math.min(250,1000/nR);
+    R.forEach(({p,T:t2},k)=>{const at=500+(nR-1-k)*450;if(m<at)return;const a=tid==='film'?ease((m-at)/700):back((m-at)/400),y=470+k*rh,first=k===0&&t2.n,hh=rh-30;
+      x.save();x.globalAlpha*=tid==='film'?a:1;x.translate(tid==='live'?(1-ease((m-at)/350))*-W:0,0);
+      if(tid==='retro'){x.fillStyle=first?'#ffde00':'#2b1b5a';x.fillRect(60,y,W-120,hh);x.fillStyle='#000';x.fillRect(60,y+hh-8,W-120,8);const ink=first?'#1a1033':'#fff';pixImg(av[p.id],90,y+14,hh-28);pixText(`${k+1}. ${p.n}`,110+hh,y+hh/2,44,ink,'left');pixText(t2.n?`${t2.s} ${fmtD(t2.d)}`:'-',W-90,y+hh/2,44,ink,'right')}
+      else{const sx=tid==='fun'||tid==='basic'?a:1;x.translate(W/2,y+hh/2);x.scale(sx,sx);x.translate(-W/2,-(y+hh/2));
+        x.fillStyle=first?(tid==='fun'?'#ff3d7f':tid==='live'?'#e11d2e':tid==='film'?'rgba(217,178,111,.22)':'rgba(255,244,220,.97)'):T.card;rr(60,y,W-120,hh,tid==='live'?6:tid==='film'?2:40);x.fill();if(tid==='fun'){x.lineWidth=6;x.strokeStyle='#1b1b1b';x.stroke()}
+        const ink=first&&(tid==='fun'||tid==='live')?'#fff':T.cardInk,cy=y+hh/2,r=hh/2-22;circ(av[p.id],110+r,cy,r);
+        txt((first?'👑 ':(k+1)+'. ')+p.n,150+r*2,cy+18,fit(p.n,first?58:48,900,400),tid==='film'?500:900,ink,'left');
+        txt(t2.n?String(t2.s):'–',W-250,cy+26,first?80:64,900,ink,'right');txt(t2.n?fmtD(t2.d):'',W-100,cy+20,44,900,first&&(tid==='fun'||tid==='live')?'#fff':t2.d<0?'#2f6fd6':t2.d>0?'#d94b4b':(tid==='film'||tid==='live'?'#9fd0b5':'#1f5a43'),'right')}
+      x.restore()});
+    cap(L.w,W/2,1590,tid==='film'?50:74,m,rkD,{r:-.04,col:tid==='fun'?'#fff04a':undefined});if(L.l)cap(L.l,W/2,1720,52,m,rkD+700,{r:.05,col:'#9ff'})}});
+  // 5. 끝
+  scenes.push({d:2400,f:m=>{T.bg(m);if(tid==='fun')confetti(m);if(tid==='retro'){pixText(L.end,W/2,H/2-200,84,T.acc,'center');pixText('⛳ 골프콩',W/2,H/2,64,'#fff','center');pixText('golfkong.jleemedia.co.kr',W/2,H/2+120,30,T.soft,'center');if(Math.floor(m/400)%2)pixText('INSERT COIN',W/2,H/2+260,40,'#fff','center');return}
+    cap(L.end,W/2,H/2-210,tid==='film'?46:60,m,100,{r:-.03});big('⛳ 골프콩',W/2,H/2,110,tid==='fun'?'#1b1b1b':T.ink,m,400);big('golfkong.jleemedia.co.kr',W/2,H/2+110,36,tid==='fun'?'#6b4a00':T.soft,m,700)}});
+  // 장면마다 템플릿 장식(LIVE 배지·검은 띠·주사선)을 위에 덮는다
+  scenes.forEach(sc0=>{const f=sc0.f;sc0.f=t=>{const ms=t*sc0.d;x.save();f(ms);x.restore();x.globalAlpha=1;T.over(ms)}});
   // 녹화
   const total=scenes.reduce((s,c)=>s+c.d,0);let stream,rec;
   try{stream=cv.captureStream(30);rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6e6})}catch(e){toast('영상 녹화를 시작하지 못했어요');box.remove();render();return}
