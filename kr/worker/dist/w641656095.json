@@ -1,1 +1,7 @@
-{"id": "w641656095", "status": "claimed", "pc": "JLEE", "ts": 1797830791}
+{
+ "id": "w641656095",
+ "status": "skip",
+ "pc": "JLEE",
+ "ts": 1797830958,
+ "note": "GolfPass 화이트(yd, 5815)와 골프존 화이트(m, 영월+동강 4891)가 홀마다 크게 다름. 파도 골프존과 다름: 저장 1~9(동강) 9번 파5인데 골프존 파4, 저장 10~18(영월) 8번 파4인데 골프존 파5. 공식 코스 페이지에는 거리 표 없고 첨부 문서는 내려받기 차단. https://www.golfpass.com/courses/39543-donggang-cistar-country-club/scorecard-and-layout https://www.golfzon.com/course/detail/100001054 https://www.cistar.co.kr/view/viewLink.do?page=homepage/KOR/resorts/golf_course_info"
+}
