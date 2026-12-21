@@ -518,7 +518,7 @@ function inviteSheet(first){const url=inviteURL();
     <button class="btn o" data-a="ishare">💬 카톡으로 초대 링크 보내기</button>
     <div class="hl"><div class="mute" style="font-size:13px;margin-bottom:6px">들어온 폰</div>${hereList()}</div>
     <p class="mute" style="font-size:13px;margin:10px 0 0">동반자는 따로 라운드를 만들지 말고 이 QR·링크로 들어오세요. 한 폰으로만 기록해도 돼요.</p></div>
-   ${S.demo?'':`<div class="card"><b>🧢 캐디 초대</b><p class="mute" style="font-size:14px;margin:6px 0 10px;line-height:1.5">캐디 폰의 골프콩 캐디 QR을 카메라로 찍거나, 아래에 캐디 코드 7자리를 넣으세요. 캐디는 점수는 못 바꾸고 이 방 앨범에 사진·영상만 올려요.</p>
+   ${S.demo?'':`<div class="card"><b>🧢 캐디 초대</b><p class="mute" style="font-size:14px;margin:6px 0 10px;line-height:1.5"><b>캐디도 손님과 같은 초대 QR을 찍고 "저는 캐디예요"를 누르면 들어와요.</b> 캐디 폰에 골프콩 캐디 QR이 있으면 그걸 찍거나 아래에 캐디 코드 7자리를 넣어도 돼요. 캐디는 점수는 못 바꾸고 이 방 앨범에 사진·영상만 올려요.</p>
     ${S.cd&&!S.cd.out?`<div class="row" style="align-items:center;gap:8px;margin-bottom:10px"><span style="flex:1">🧢 캐디 <b>${esc(S.cd.n)}</b> 들어와 있음</span><button class="btn l s" style="width:110px;height:44px" data-a="cdout">내보내기</button></div>`:''}
     <div class="row" style="gap:8px"><input class="t" id="cdc" inputmode="numeric" maxlength="8" placeholder="캐디 코드 7자리" aria-label="캐디 코드"><button class="btn s" style="width:90px;height:50px" data-a="cdjoin">들이기</button></div></div>`}
    ${first?`<button class="btn l" data-x>1번 홀 시작하기 ›</button>`:''}`,
@@ -527,9 +527,22 @@ function whoSheet(){const P=players();if(!P.length)return;
   sheet(`<h2 style="margin-top:12px">⛳ ${esc(S.course?S.course.name:'라운드')}에 들어왔어요</h2>
    <div class="card"><p style="margin:0 0 10px;font-size:16px"><b>누구세요?</b> 내 이름을 누르면 끝이에요.</p>
    ${P.map(p=>`<button class="it2" data-who="${esc(p.n)}">${avatar(p,'happy','av sm')}<b>${esc(p.n)}</b>${(S.here||{})[p.n]?'<span class="mute" style="font-size:12px">다른 폰에서 접속 중</span>':''}</button>`).join('')}
-   <div class="row" style="margin-top:10px"><input class="t" id="wnew" placeholder="명단에 없으면 이름 입력"><button class="btn s" style="width:80px;height:50px" data-a="wadd">추가</button></div></div>`,
+   <div class="row" style="margin-top:10px"><input class="t" id="wnew" placeholder="명단에 없으면 이름 입력"><button class="btn s" style="width:80px;height:50px" data-a="wadd">추가</button></div>
+   <button class="btn l" data-a="wcd" style="margin-top:12px">🧢 저는 캐디예요 · 사진·영상만 올릴게요</button></div>`,
   (t,close,box)=>{if(t.dataset.who){setMyNm(t.dataset.who);close();toast(`${t.dataset.who}님, 반가워요! 점수는 누구 것이든 넣을 수 있어요`)}
+    if(t.dataset.a==='wcd'){caddieSelf(close);return}
     if(t.dataset.a==='wadd'){const n=box.querySelector('#wnew').value.trim();if(!n)return;const k=players().length;emit({t:'p',id:pid(),n,o:k,c:DEFCH(k),vo:'hyelee'});setMyNm(n);close()}})}
+// 캐디가 손님과 같은 초대 QR로 들어옴: 이 폰을 캐디로 등록해 방 앨범에만 붙이고 캐디 화면(caddie.html)으로 넘어간다. 점수는 못 건드림.
+async function caddieSelf(close){if(!S||S.demo)return;if(!S.mk||!MEDIA_OK){toast('초대 QR(또는 링크)로 다시 들어와 주세요');return}
+  let me=null;try{me=JSON.parse(localStorage.getItem('gk-caddie')||'null')}catch(e){}
+  const n=me?me.n:(prompt('캐디님 이름 (손님들에게 보여요)','')||'').trim();if(!n)return;
+  try{if(!me){const r=await fetch(API+'/api/caddie/new',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n})});const j=await r.json();if(!j.ok)throw 0;me={id:j.id,sk:j.sk,n:j.n};localStorage.setItem('gk-caddie',JSON.stringify(me))}
+    const host=(players()[0]||{}).n||'';
+    const r=await fetch(`${API}/api/caddie/${me.id}/join`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room:S.room,mk:S.mk,course:S.course?S.course.name:'',who:host})});const j=await r.json();if(!j.ok)throw 0;
+    await fetch(`${API}/api/room/${S.room}/ops?k=${S.mk}`,{method:'POST',body:JSON.stringify([{t:'cd',id:me.id,n:me.n,r:S.room,by:'cd'+me.id,ts:Date.now()}])}).catch(()=>{});
+    // 이 폰에는 손님 점수 화면을 남기지 않는다
+    try{localStorage.removeItem(KEY);localStorage.removeItem(OUT)}catch(e){}S=null;if(close)close();location.href='caddie.html'}
+  catch(e){toast('캐디로 들어가지 못했어요. 신호를 확인하고 다시 눌러 주세요')}}
 function checkWho(){if(!S||!S.course||!players().length||document.querySelector('.sheet'))return;if(!players().some(p=>p.n===myNm()))whoSheet()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S&&myNm()&&now()-lastHere>10*60e3){emit({t:'here',n:myNm()});lastHere=now()}});
 
