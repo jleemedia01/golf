@@ -1,1 +1,9 @@
-{"id": "w524541809", "status": "claimed", "pc": "JLEE", "ts": 1797829500}
+{
+ "id": "w524541809",
+ "status": "ok",
+ "pc": "JLEE",
+ "ts": 1797829685,
+ "filled": 18,
+ "added": 0,
+ "note": "Golfify 화이트 18홀(합 5581, 파 일치), GolfPass 화이트 5564m와 0.3% 차. Golfify 단위 표기는 없고 총거리로 m 판단"
+}
