@@ -1,7 +1,1 @@
-{
- "id": "w1056137199",
- "status": "skip",
- "pc": "CLOUD-122114",
- "ts": 1797832004,
- "note": "공식 https://www.sngolfresort.co.kr/About/Course.aspx 표는 한 티뿐(3080m, 블랙과 같음). 화이트는 GolfPass 한 곳뿐(354 264 159 496 516 339 342 148 312yd, 합 2930yd)이고 확인할 화이트 총거리 없음"
-}
+{"id": "w1056137199", "status": "claimed", "pc": "JLEE", "ts": 1797832211}
