@@ -1,1 +1,7 @@
-{"id": "w693438891", "status": "claimed", "pc": "JLEE", "ts": 1797831940}
+{
+ "id": "w693438891",
+ "status": "skip",
+ "pc": "JLEE",
+ "ts": 1797832174,
+ "note": "회사PC 12/21: 공식 dongseoulcc.kr/course/course01 은 BACK/FRONT 티만 있고 화이트 표기 없음(4번 파3가 255/250m 등 파와 어긋남), course02 공략에도 거리 없음. 검색에서 다른 홀별 자료 못 찾음"
+}
