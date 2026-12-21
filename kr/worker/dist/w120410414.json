@@ -1,1 +1,7 @@
-{"id": "w120410414", "status": "claimed", "pc": "CLOUD-122114", "ts": 1797832007}
+{
+ "id": "w120410414",
+ "status": "skip",
+ "pc": "CLOUD-122114",
+ "ts": 1797832529,
+ "note": "화이트 자료 없음(Hole19 블랙 2754 만, tokti 총 3012yd). 공식 https://www.thehill.co.kr/Course/CourseIntro.aspx 는 자동 접근 차단이라 못 읽음"
+}
