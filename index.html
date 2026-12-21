@@ -416,7 +416,7 @@ function onRemote(o){scheduleR(o.id,o.h,false);if(C.follow&&o.h>S.cur&&holeDone(
 
 // ---------- 사진·영상 공유 (골프콩 서버: Cloudflare Worker + KV) ----------
 const API=(()=>{try{return localStorage.getItem('gk-api')}catch(e){}})()||'https://golfkong-api.jleemedia01.workers.dev';
-let MEDIA_OK=false;fetch(API+'/',{cache:'no-store'}).then(r=>r.ok&&r.json()).then(j=>{if(j&&j.name==='golfkong-api'){MEDIA_OK=true;if(j.rooms&&!SRV){SRV=true;if(S){live();pull(!S.seq);flush()}}if(S){mediaSync();render()}}}).catch(()=>{});
+let MEDIA_OK=false;fetch(API+'/',{cache:'no-store'}).then(r=>r.ok&&r.json()).then(j=>{if(j&&j.name==='golfkong-api'){MEDIA_OK=true;window.LOGIN_OK=!!j.login;if(j.login&&!S)render();if(j.rooms&&!SRV){SRV=true;if(S){live();pull(!S.seq);flush()}}if(S){mediaSync();render()}}}).catch(()=>{});
 const mkRand=()=>{const a='abcdefghijkmnpqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(10));return [...b].map(x=>a[x%32]).join('')};
 function newMK(){S.mk=S.mk||mkRand();S.mkTs=S.mkTs||now();return S.mk}
 function setMK(mk,ts){if(!/^[a-z0-9]{8,16}$/.test(mk||'')||!S)return;if(!S.mk||(ts&&ts<(S.mkTs||9e15))){const ch=S.mk!==mk;S.mk=mk;S.mkTs=ts||S.mkTs;if(ch&&MEDIA_OK)setTimeout(mediaSync,500)}}
@@ -678,7 +678,23 @@ function archive(){if(!S||S.demo||!S.course||!S.course.holes)return;const P=play
   const{net}=settle(),pars=S.course.holes.map(h=>h.par);
   const r={id:S.room,key:S.course.key,date:new Date(S.start||(S.start=now())).toISOString().slice(0,10),course:S.course.name,pars,
     players:P.map(p=>{const T=tot(p.id);return{n:p.n,c:p.c|0,s:T.s,d:T.d,k:T.n,sc:pars.map((_,i)=>sc(p.id,i)),m:Math.round(net[p.id]||0)}})};
-  const k=HIST.findIndex(x=>x.id===r.id);if(k>=0)HIST[k]=r;else HIST.unshift(r);HIST=HIST.slice(0,200);localStorage.setItem(HKEY3,JSON.stringify(HIST))}
+  const k=HIST.findIndex(x=>x.id===r.id);if(k>=0)HIST[k]=r;else HIST.unshift(r);HIST=HIST.slice(0,200);localStorage.setItem(HKEY3,JSON.stringify(HIST));cloudPush()}
+// ---------- 카카오 로그인(선택): 우리 기록을 계정에 보관 · 다른 폰에서도 ----------
+let KS=(()=>{try{return localStorage.getItem('gk-ks')||''}catch(e){return''}})(),KNICK=(()=>{try{return localStorage.getItem('gk-kn')||''}catch(e){return''}})(),KT=null;
+(()=>{const m=/[#&](kl|kerr)=([^&]+)/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname);
+  if(m[1]==='kl'){KS=decodeURIComponent(m[2]);try{localStorage.setItem('gk-ks',KS)}catch(e){}setTimeout(()=>cloudSync(true),300)}else setTimeout(()=>toast('카카오 로그인을 하지 못했어요'),500)})();
+function kLoginURL(){return API+'/api/kakao/login?ret='+encodeURIComponent(location.origin+location.pathname)}
+async function cloudSync(first){if(!KS)return;try{const r=await fetch(API+'/api/me',{headers:{Authorization:'Bearer '+KS}});if(r.status===401){KS='';localStorage.removeItem('gk-ks');render();return}const j=await r.json();
+  KNICK=j.nick||KNICK||'';try{localStorage.setItem('gk-kn',KNICK)}catch(e){}const ids=new Set(HIST.map(x=>x.id));let add=0;(j.hist||[]).forEach(x=>{if(x&&x.id&&!ids.has(x.id)){HIST.push(x);add++}});
+  HIST.sort((a,b)=>(b.date||'').localeCompare(a.date||''));HIST=HIST.slice(0,300);localStorage.setItem(HKEY3,JSON.stringify(HIST));await cloudPut();
+  if(first)toast(`💛 ${KNICK||'카카오'}님, 로그인했어요${add?` · 기록 ${add}개를 불러왔어요`:' · 이제 기록이 계정에 보관돼요'}`);render()}catch(e){}}
+async function cloudPut(){if(!KS)return;try{await fetch(API+'/api/me/hist',{method:'PUT',headers:{Authorization:'Bearer '+KS,'Content-Type':'application/json'},body:JSON.stringify(HIST)})}catch(e){}}
+function cloudPush(){if(!KS)return;clearTimeout(KT);KT=setTimeout(cloudPut,4000)}
+async function kLogout(del){if(!KS)return;if(del&&!confirm('서버에 보관한 기록을 지우고 로그아웃할까요? 이 폰의 기록은 남아요.'))return;try{await fetch(API+(del?'/api/me':'/api/me/logout'),{method:del?'DELETE':'POST',headers:{Authorization:'Bearer '+KS}})}catch(e){}
+  KS='';KNICK='';localStorage.removeItem('gk-ks');localStorage.removeItem('gk-kn');toast(del?'보관한 기록을 지웠어요':'로그아웃했어요');render()}
+function kCard(){if(!window.LOGIN_OK&&!KS)return'';return KS?`<div class="card" style="display:flex;align-items:center;gap:10px"><span style="font-size:24px">💛</span><span style="flex:1"><b>${esc(KNICK||'카카오')}님 기록 보관 중</b><br><span class="mute" style="font-size:13px">다른 폰에서 로그인해도 우리 기록이 그대로 보여요</span></span><button class="mute" data-a="klogout" style="font-size:13px">로그아웃</button></div>`
+  :`<a class="btn" href="${kLoginURL()}" style="background:#fee500;color:#191919;text-decoration:none;margin-bottom:12px">💬 카카오로 로그인 · 기록 평생 보관 (선택)</a>`}
+if(KS)setTimeout(()=>cloudSync(false),2500);
 function histRow(r){const w=r.players.filter(p=>p.k).sort((a,b)=>a.d-b.d)[0];return `<button class="hrow" data-hr="${esc(r.id)}"><span><b>${esc(r.course)}</b><br><small>${r.date} · ${r.players.map(p=>esc(p.n)).join(', ')}</small></span><span style="text-align:right;font-size:14px">${w?`👑 ${esc(w.n)}<br><small>${w.s}타 ${fmtD(w.d)}</small>`:''}</span></button>`}
 function season(){const M={};const yr=new Date().getFullYear()+'';HIST.filter(r=>r.date.startsWith(yr)).forEach(r=>{const done=r.players.filter(p=>p.k>=Math.min(9,r.pars.length));if(!done.length)return;const best=Math.min(...done.map(p=>p.d*r.pars.length/p.k));
     done.forEach(p=>{const m=M[p.n]=M[p.n]||{n:p.n,c:p.c,r:0,sum:0,best:null,win:0,bird:0,money:0};const d18=p.d*18/p.k;m.r++;m.sum+=d18;if(m.best===null||p.d<m.best.d)m.best={s:p.s,d:p.d,k:p.k};if(done.length>1&&Math.abs(p.d*r.pars.length/p.k-best)<1e-9)m.win++;
@@ -686,7 +702,7 @@ function season(){const M={};const yr=new Date().getFullYear()+'';HIST.filter(r=
 function seasonTable(){const L=season();if(!L.length)return'';const yr=new Date().getFullYear();
   return `<div class="tbl"><table><tr><th style="text-align:left">${yr}년</th><th>라운드</th><th>평균<br><small>18홀</small></th><th>베스트</th><th>1등</th><th>버디</th>${L.some(m=>m.money)?'<th>내기</th>':''}</tr>
   ${L.map((m,k)=>`<tr><td class="n">${k===0?'👑':''}${esc(m.n)}</td><td>${m.r}</td><td class="tot">${fmtD(Math.round(m.sum/m.r))}</td><td>${m.best?m.best.s+(m.best.k<18?`<small>/${m.best.k}홀</small>`:''):''}</td><td>${m.win}</td><td>${m.bird}</td>${L.some(x=>x.money)?`<td class="${m.money>0?'u':m.money<0?'o2':''}">${m.money?won(m.money):''}</td>`:''}</tr>`).join('')}</table></div>`}
-function histView(){return `<div class="card"><h2>📒 우리끼리 기록</h2>${seasonTable()||'<p class="mute">라운드를 마치면 여기에 쌓여요.</p>'}</div>${window.FUN?FUN.album():''}
+function histView(){return `${kCard()}<div class="card"><h2>📒 우리끼리 기록</h2>${seasonTable()||'<p class="mute">라운드를 마치면 여기에 쌓여요.</p>'}</div>${window.FUN?FUN.album():''}
   <div class="card"><h2>지난 라운드</h2>${HIST.length?HIST.map(histRow).join(''):'<p class="mute">아직 없어요.</p>'}</div>`}
 function showRound(id){const r=HIST.find(x=>x.id===id);if(!r)return;const n=r.pars.length,halves=n>9?[[0,9],[9,n]]:[[0,n]];
   sheet(`<h2 style="margin-top:12px">${esc(r.course)} <small class="mute">${r.date}</small></h2><div class="card podium">${r.players.slice().sort((a,b)=>(a.k?a.d:999)-(b.k?b.d:999)).map((p,k)=>`<div class="pr${k===0?' first':''}"><span class="rk">${k===0?'👑':k+1}</span><b>${esc(p.n)}</b><span class="ts">${p.s||'–'}</span><span class="td ${p.d<0?'u':p.d>0?'ov':''}">${p.k?fmtD(p.d):''}</span>${p.m?`<span class="${p.m>0?'plus':'minus'}" style="width:80px;text-align:right;font-size:14px">${p.m>0?'+':''}${won(p.m)}</span>`:''}</div>`).join('')}</div>`+
@@ -1087,6 +1103,7 @@ function startView(){const d=draft;
    <button class="mute" data-a="addname" style="padding:6px 0">+ 선수 추가</button>
    <div style="margin-top:12px"><button class="btn o" data-a="start">라운드 시작</button></div></div>
   
+  ${kCard()}
   ${HIST.length?`<div class="card"><h2>📒 우리끼리 기록</h2>${seasonTable()}<div style="margin-top:10px">${HIST.slice(0,5).map(histRow).join('')}</div>${HIST.length>5?`<button class="mute" data-a="allhist" style="padding:8px 0">지난 라운드 모두 보기 (${HIST.length})</button>`:''}</div>`:''}<div id="alb">${HIST.length&&window.FUN?FUN.album():''}</div>
   <p class="mute" style="text-align:center;font-size:13px"><a href="about.html" style="color:inherit">골프콩 소개·사용법</a> · <a href="old.html" style="color:inherit">예전 버전 열기</a></p></div>`}
 // 홈페이지 링크: 주소를 아는 곳은 바로 열고, 네이버 검색은 언제나 같이 둔다(주소가 없거나 안 열릴 때)
@@ -1193,6 +1210,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   if(a==='h18'){draft.course=draft.free?freeCourse(draft.free,18):twice(draft.base);render();return}
   if(a==='rechoose'){draft.free=null;draft.course=null;draft.det=null;render();return}
   if(a==='demo'){demoRound();return}
+  if(a==='klogout'){if(confirm('로그아웃할까요? 이 폰의 기록은 남아요.'))kLogout(false);return}
   if(a==='addname'){draft.names.push('');render();return}
   if(a==='start'){if(S&&S.course&&!confirm(`진행 중인 ${S.course.name} 라운드를 두고 새 라운드를 시작할까요? 지금 라운드 기록은 '우리 기록'에 남아요.`))return;if(!draft.course){toast('골프장을 먼저 고르세요');return}if(!draft.names.some(n=>n.trim())){toast('선수 이름을 넣어 주세요');return}begin(newRoom(),true);return}
   if(a==='join'){const c=(draft.code||'').replace(/\D/g,'');if(c.length!==6){toast('6자리 방 코드를 넣어 주세요');return}begin(c,false);return}

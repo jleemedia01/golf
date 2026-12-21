@@ -36,5 +36,10 @@ jobs:
           printf '\n[[kv_namespaces]]\nbinding = "MEDIA"\nid = "%s"\n' "$id" >> wrangler.toml
       - name: 배포
         run: npx -y wrangler@3 deploy
+      - name: 카카오 로그인 시크릿
+        env:
+          KAKAO_SECRET: ${{ secrets.KAKAO_CLIENT_SECRET }}
+        run: |
+          if [ -n "$KAKAO_SECRET" ]; then printf '%s' "$KAKAO_SECRET" | npx -y wrangler@3 secret put KAKAO_SECRET; else echo "::warning::KAKAO_CLIENT_SECRET 이 없어 카카오 로그인은 꺼져 있어요"; fi
       - name: 확인
         run: sleep 5 && curl -fsS https://golfkong-api.jleemedia01.workers.dev/ && echo

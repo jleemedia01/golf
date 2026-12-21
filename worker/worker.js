@@ -61,7 +61,7 @@ function cors(req, env) {
   return {
     'Access-Control-Allow-Origin': ok ? o : 'https://jleemedia01.github.io',
     'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type,X-Meta,Range',
+    'Access-Control-Allow-Headers': 'Content-Type,X-Meta,Range,Authorization',
     'Access-Control-Expose-Headers': 'Content-Range,Accept-Ranges,Content-Length',
     'Access-Control-Max-Age': '86400', 'Vary': 'Origin'
   };
@@ -76,7 +76,10 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
     const u = new URL(req.url), p = u.pathname.split('/').filter(Boolean);
     try {
-      if (p[0] !== 'api') return J(h, { ok: true, name: 'golfkong-api', rooms: true });
+      if (p[0] !== 'api') return J(h, { ok: true, name: 'golfkong-api', rooms: true, login: !!(env.KAKAO_REST && env.KAKAO_SECRET) });
+      // 카카오 로그인 (선택): 기록을 계정에 보관. 방 참가에는 필요 없음
+      if (p[1] === 'kakao') return kakao(req, env, u, p, h);
+      if (p[1] === 'me') return me(req, env, p, h);
       // 실시간 방: /api/room/<6자리>/ops (GET ?since=, POST)  ·  /api/room/<6자리>/ws (WebSocket)
       if (p[1] === 'room') {
         if (!/^\d{6}$/.test(p[2] || '')) return J(h, { error: 'bad room' }, 400);
@@ -165,3 +168,60 @@ export default {
     }
   }
 };
+
+// ---------- 카카오 로그인 ----------
+const CB = 'https://golfkong-api.jleemedia01.workers.dev/api/kakao/cb';
+const okRet = (env, r) => { try { const x = new URL(r); return (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).includes(x.origin) ? x.origin + x.pathname : null } catch (e) { return null } };
+async function kakao(req, env, u, p, h) {
+  if (!env.KAKAO_REST || !env.KAKAO_SECRET) return J(h, { error: 'login not ready' }, 503);
+  if (p[2] === 'login') {
+    const ret = okRet(env, u.searchParams.get('ret') || '') || 'https://golfkong.jleemedia.co.kr/';
+    const st = rid(); await env.MEDIA.put('st:' + st, ret, { expirationTtl: 600 });
+    const q = new URLSearchParams({ client_id: env.KAKAO_REST, redirect_uri: CB, response_type: 'code', state: st });
+    return Response.redirect('https://kauth.kakao.com/oauth/authorize?' + q, 302);
+  }
+  if (p[2] === 'cb') {
+    const st = u.searchParams.get('state') || '', ret = (st && await env.MEDIA.get('st:' + st)) || 'https://golfkong.jleemedia.co.kr/';
+    const back = (k, v) => Response.redirect(ret + '#' + k + '=' + encodeURIComponent(v), 302);
+    const code = u.searchParams.get('code');
+    if (!code) return back('kerr', u.searchParams.get('error') || 'cancel');
+    const tr = await fetch('https://kauth.kakao.com/oauth/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8' },
+      body: new URLSearchParams({ grant_type: 'authorization_code', client_id: env.KAKAO_REST, client_secret: env.KAKAO_SECRET, redirect_uri: CB, code }) });
+    const tk = await tr.json().catch(() => ({}));
+    if (!tk.access_token) return back('kerr', 'token');
+    const ur = await fetch('https://kapi.kakao.com/v2/user/me', { headers: { Authorization: 'Bearer ' + tk.access_token } });
+    const us = await ur.json().catch(() => ({}));
+    if (!us.id) return back('kerr', 'user');
+    const nick = clip((us.kakao_account && us.kakao_account.profile && us.kakao_account.profile.nickname) || (us.properties && us.properties.nickname) || '', 24);
+    const sess = rid() + rid();
+    await env.MEDIA.put('s:' + sess, JSON.stringify({ uid: String(us.id), nick, t: Date.now() }), { expirationTtl: 60 * 60 * 24 * 365 });
+    return back('kl', sess);
+  }
+  return J(h, { error: 'not found' }, 404);
+}
+async function who(req, env) {
+  const a = req.headers.get('Authorization') || '', t = a.startsWith('Bearer ') ? a.slice(7) : '';
+  if (!/^[a-z0-9]{20}$/.test(t)) return null;
+  const s = await env.MEDIA.get('s:' + t, { type: 'json' });
+  return s ? { ...s, tok: t } : null;
+}
+async function me(req, env, p, h) {
+  const w = await who(req, env);
+  if (!w) return J(h, { error: 'login' }, 401);
+  if (!p[2] && req.method === 'GET') {
+    const hist = await env.MEDIA.get('h:' + w.uid, { type: 'json' });
+    return J(h, { nick: w.nick, hist: hist || [] });
+  }
+  if (p[2] === 'hist' && req.method === 'PUT') {
+    const txt = await req.text();
+    if (txt.length > 900000) return J(h, { error: 'too big' }, 413);
+    let arr; try { arr = JSON.parse(txt) } catch (e) { return J(h, { error: 'bad' }, 400) }
+    if (!Array.isArray(arr)) return J(h, { error: 'bad' }, 400);
+    await env.MEDIA.put('h:' + w.uid, JSON.stringify(arr.slice(0, 300)));
+    return J(h, { ok: true, n: arr.length });
+  }
+  if (p[2] === 'logout' && req.method === 'POST') { await env.MEDIA.delete('s:' + w.tok); return J(h, { ok: true }) }
+  // 기록 삭제(탈퇴): 서버에 보관한 기록과 로그인을 지운다
+  if (!p[2] && req.method === 'DELETE') { await Promise.all([env.MEDIA.delete('h:' + w.uid), env.MEDIA.delete('s:' + w.tok)]); return J(h, { ok: true }) }
+  return J(h, { error: 'not found' }, 404);
+}

@@ -3,6 +3,7 @@ main = "worker.js"
 compatibility_date = "2026-11-01"
 
 [vars]
+KAKAO_REST = "250792fa39572dc80dcb91e1a5818c69"
 # 앱 주소 (GitHub Pages). 여러 개면 쉼표로
 ALLOWED_ORIGINS = "https://jleemedia01.github.io,https://golfkong.jleemedia.co.kr,http://golfkong.jleemedia.co.kr,http://localhost:8765"
 # 파일 하나 최대 크기(바이트) — KV 한도 25MiB 안쪽
