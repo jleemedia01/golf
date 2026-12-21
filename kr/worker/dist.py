@@ -10,7 +10,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = True
 import w
 
-# 커밋마다 [skip ci]: 워커가 자주 올려도 앱 배포가 취소되지 않게. 데이터 반영은 kr-build.yml 이 20분마다 모아서 한다
+# 올리기(push)마다 앱 배포가 처음부터 다시 시작되므로, 결과는 커밋만 해 두고 맡은 묶음이 다 끝났을 때(또는 다음 claim 때) 한 번에 올린다.
+# [skip ci]: 데이터 만들기는 kr-build.yml 이 20분마다 모아서 한다
 D = os.path.join(w.W, 'dist')           # <id>.json 한 개에 맡음·결과를 같이 적는다
 STALE_H = 3                             # 맡고 이 시간 넘게 결과가 없으면 다시 배정
 os.makedirs(D, exist_ok=True)
@@ -38,10 +39,25 @@ def queue(pc='CLOUD'):  # 아직 할 골프장 (홈페이지 주소가 있는 �
     q = [i for i, (_, d) in M.items() if i in T and any(need(i, d, tot)) and not done(rj(sp(i)) or {})]
     return M, T, sorted(q, key=lambda i: 0 if T[i].get('website') or M[i][1].get('website') else 1)
 
+def pushall():
+    for a in range(6):
+        if w.git('push', '-q', 'origin', 'HEAD:main', check=False).returncode == 0: return True
+        if w.git('pull', '--rebase', '-q', 'origin', 'main', check=False).returncode: w.git('rebase', '--abort', check=False)
+        time.sleep(1 + a)
+    return False
+def keep(pc, msg, paths):  # 결과 저장: 이 PC가 맡은 곳이 더 남아 있으면 커밋만, 마지막이면 모아서 올림
+    w.git('add', *paths)
+    if w.git('diff', '--cached', '--quiet', check=False).returncode: w.git('commit', '-q', '-m', msg)
+    if any(s.get('status') == 'claimed' and s.get('pc') == pc for s in (rj(sp(f[:-5])) or {} for f in os.listdir(D) if f.endswith('.json'))): return True
+    if pushall(): return True
+    print('(지금은 못 올렸어요. 이 컴퓨터에 저장해 뒀고 다음 claim 때 다시 올려요)'); return True
+
 def reset(): w.git('reset', '-q', '--hard', 'origin/main', check=False)
 
 def claim(pc, n=5):
     n = int(n); prev = {}
+    w.sync()
+    if w.git('log', '--oneline', 'origin/main..HEAD').stdout.strip() and not pushall(): print('ERROR  앞서 저장한 결과를 못 올렸어요. 잠시 뒤 다시 하세요.'); return
     for a in range(6):
         w.sync(); M, T, q = queue(pc); tot = total(); now = time.time(); mine = []
         for i in q:
@@ -96,14 +112,14 @@ def submit(pc, i, path):
         for e in errs: print('오류', e)
         print('FAIL  원본을 다시 확인하고, 확신이 없으면 skip'); return
     wj(mp, d); wj(sp(i), {'id': i, 'status': 'ok' if cnt else 'part', 'pc': pc, 'ts': round(time.time()), 'filled': cnt, 'added': added, 'note': n.get('note', '')}, indent=1)
-    if w.push(f'[skip ci] kr dist {pc}: {d["name"]} 거리', [mp, sp(i)]): print('DONE', d['name'], '거리', cnt, '홀 · 새 코스', added, '홀')
+    if keep(pc, f'[skip ci] kr dist {pc}: {d["name"]} 거리', [mp, sp(i)]): print('DONE', d['name'], '거리', cnt, '홀 · 새 코스', added, '홀')
     else: reset(); print('PUSH-FAIL  다시 submit 하세요')
 
 def skip(pc, i, note):
     w.sync()
     if i not in manual(): print('ERROR 홀 정보 파일이 없는 ID', i); return
     wj(sp(i), {'id': i, 'status': 'skip', 'pc': pc, 'ts': round(time.time()), 'note': note}, indent=1)
-    if w.push(f'[skip ci] kr dist {pc}: {i} 거리 확인 못 함', [sp(i)]): print('DONE')
+    if keep(pc, f'[skip ci] kr dist {pc}: {i} 거리 확인 못 함', [sp(i)]): print('DONE')
     else: reset(); print('PUSH-FAIL  다시 skip 하세요')
 
 def site(pc, i, url):  # 공식 홈페이지 주소만 기록 (앱의 홈페이지 링크)
@@ -111,7 +127,7 @@ def site(pc, i, url):  # 공식 홈페이지 주소만 기록 (앱의 홈페이�
     w.sync(); M = manual()
     if i not in M: print('ERROR 홀 정보 파일이 없는 ID', i); return
     mp, d = M[i]; d['website'] = url; wj(mp, d)
-    if w.push(f'[skip ci] kr dist {pc}: {d["name"]} 홈페이지', [mp]): print('DONE')
+    if keep(pc, f'[skip ci] kr dist {pc}: {d["name"]} 홈페이지', [mp]): print('DONE')
     else: reset(); print('PUSH-FAIL  다시 하세요')
 
 def left(pc): w.sync(); print(len(queue(pc)[2]))
