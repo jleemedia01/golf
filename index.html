@@ -346,8 +346,8 @@ function useCourse(c){if(!c||!c.key)return;if(S.course&&S.course.key===c.key&&S.
 // ---------- 실시간 공유 (ntfy) ----------
 function apply(o,live){if(!o||!S||(o.r&&o.r!==S.room))return;
   if(o.t==='b'){(o.a||[]).forEach(x=>{if(x&&typeof x==='object'){x.r=x.r||o.r;x.by=x.by||o.by;apply(x,live)}});return}
-  if(o.t==='course'&&(!S.courseTs||o.ts>S.courseTs)){S.courseTs=o.ts;useCourse(o.c);if(o.mk)setMK(o.mk,o.ts)}
-  else if(o.t==='mk')setMK(o.mk,o.ts)
+  if(o.t==='course'&&(!S.courseTs||o.ts>S.courseTs)){S.courseTs=o.ts;useCourse(o.c)}
+  else if(o.t==='mk');  // 예전 방식(방 기록으로 앨범 열쇠 공유)은 더 이상 받지 않음 — 앨범은 QR·초대 링크로 들어온 폰만
   else if(o.t==='here')hereApply(o)
   else if(o.t==='pin')pinApply(o)
   else if(o.t==='lad')ladApply(o,live)
@@ -363,7 +363,7 @@ function apply(o,live){if(!o||!S||(o.r&&o.r!==S.room))return;
   else if(o.t==='hello'&&live&&o.by!==ME)setTimeout(sendSnap,500+Math.random()*2500)
   
   else if(o.t==='g'){S.gr=S.gr||{};const c=S.gr[o.h];if(!c||o.ts>=c.ts){S.gr[o.h]={p:o.p,ts:o.ts};keepGreen(o.h,o.p)}}
-  if(o.t==='snap'&&o.d){const d=o.d;if(window.FUN)FUN.unsnap(d);if(d.mk)setMK(d.mk,d.mkTs||0);for(const h in d.pin||{})pinApply({h,p:d.pin[h].p,ts:d.pin[h].ts});for(const h in d.pars||{}){S.pars=S.pars||{};const v=d.pars[h];if(!S.pars[h]||v[1]>S.pars[h][1])S.pars[h]=v}for(const n in d.here||{})hereApply({n,ts:d.here[n]});for(const h in d.gr||{}){S.gr=S.gr||{};const v=d.gr[h];if(!S.gr[h]||v.ts>S.gr[h].ts){S.gr[h]=v;keepGreen(+h,v.p)}}}}
+  if(o.t==='snap'&&o.d){const d=o.d;if(window.FUN)FUN.unsnap(d);for(const h in d.pin||{})pinApply({h,p:d.pin[h].p,ts:d.pin[h].ts});for(const h in d.pars||{}){S.pars=S.pars||{};const v=d.pars[h];if(!S.pars[h]||v[1]>S.pars[h][1])S.pars[h]=v}for(const n in d.here||{})hereApply({n,ts:d.here[n]});for(const h in d.gr||{}){S.gr=S.gr||{};const v=d.gr[h];if(!S.gr[h]||v.ts>S.gr[h].ts){S.gr[h]=v;keepGreen(+h,v.p)}}}}
 function emit(o){o.r=S.room;o.by=ME;o.ts=o.ts||now();apply(o,false);outbox.push(o);save();flush()}
 async function flush(){if(S&&S.demo){outbox=outbox.filter(o=>o.r!==S.room);return}if(sending||!outbox.length||!S)return;sending=true;setStatus();
   // 같은 선수·같은 홀 점수는 마지막 것만, 여러 개는 한 메시지로 묶어서 보냄 (ntfy 한도 절약)
@@ -378,7 +378,7 @@ async function flush(){if(S&&S.demo){outbox=outbox.filter(o=>o.r!==S.room);retur
   sending=false;setStatus('ok')}
 let lastSnap=0;
 function sendSnap(){if(!S||now()-lastSnap<5000)return;lastSnap=now();const pl={};for(const id in S.players){const{img,...r}=S.players[id];pl[id]=r}
-  const o={t:'snap',d:{course:S.course&&{key:S.course.key,name:S.course.name},courseTs:S.courseTs,players:pl,sc:S.sc,mk:S.mk,mkTs:S.mkTs,here:S.here,pars:S.pars,pin:S.pin,...(window.FUN?FUN.snap():{})},r:S.room,by:ME,ts:now()};
+  const o={t:'snap',d:{course:S.course&&{key:S.course.key,name:S.course.name},courseTs:S.courseTs,players:pl,sc:S.sc,here:S.here,pars:S.pars,pin:S.pin,...(window.FUN?FUN.snap():{})},r:S.room,by:ME,ts:now()};
   if(JSON.stringify(o).length<3900){outbox.push(o)}
   for(const id in S.players){const p=S.players[id];if(p.img&&!p.del)outbox.push({t:'p',id,n:p.n,o:p.o,c:p.c,vo:p.vo,img:p.img,r:S.room,by:ME,ts:p.ts})}
   save();flush()}
@@ -395,7 +395,7 @@ async function pull(all){if(!S||S.demo)return;
     for(const l of txt.split('\n')){if(!l)continue;try{const m=JSON.parse(l);if(m.event!=='message')continue;apply(JSON.parse(m.message),!all&&!!S.lastId);S.lastId=m.id;n++}catch(e){}}
     if(n){save();render()}if(!outbox.length)setStatus('ok')}catch(e){setStatus(outbox.length?'wait':'off')}}
 // 서버에 이 방 기록이 아직 없으면(예전 ntfy 방) 지금 가진 걸 올려 둠
-function seedServer(){if(!S||!S.course)return;const ops=[{t:'course',c:{key:S.course.key,name:S.course.name},mk:S.mk,ts:S.courseTs||now()}];
+function seedServer(){if(!S||!S.course)return;const ops=[{t:'course',c:{key:S.course.key,name:S.course.name},ts:S.courseTs||now()}];
   for(const id in S.players){const p=S.players[id];ops.push({t:'p',id,n:p.n,o:p.o,c:p.c|0,vo:p.vo||'hyelee',al:p.al||'',mp:p.mp||'',img:p.img||null,del:!!p.del,ts:p.ts||now()})}
   for(const id in S.sc||{})for(const h in S.sc[id]){const v=S.sc[id][h];ops.push({t:'s',id,h:+h,v:v[0],ts:v[1]})}
   for(const n in S.here||{})ops.push({t:'here',n,ts:S.here[n]});
@@ -426,7 +426,9 @@ let MEDIA_OK=false;fetch(API+'/',{cache:'no-store'}).then(r=>r.ok&&r.json()).the
 const mkRand=()=>{const a='abcdefghijkmnpqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(10));return [...b].map(x=>a[x%32]).join('')};
 function newMK(){S.mk=S.mk||mkRand();S.mkTs=S.mkTs||now();return S.mk}
 function setMK(mk,ts){if(!/^[a-z0-9]{8,16}$/.test(mk||'')||!S)return;if(!S.mk||(ts&&ts<(S.mkTs||9e15))){const ch=S.mk!==mk;S.mk=mk;S.mkTs=ts||S.mkTs;if(ch&&MEDIA_OK)setTimeout(mediaSync,500)}}
-function ensureMK(){if(!S.mk){emit({t:'mk',mk:mkRand()})}return S.mk}
+function ensureMK(){return S.mk}  // 앨범 열쇠는 방을 만든 폰이 갖고, QR·초대 링크로만 건너감
+function joinMK(mk){if(!S||!/^[a-z0-9]{8,16}$/.test(mk||''))return;if(S.mk!==mk){S.mk=mk;S.mkTs=now();save();if(MEDIA_OK)setTimeout(mediaSync,500)}}
+const NOMK='방 앨범은 초대 QR이나 초대 링크로 들어온 폰만 쓸 수 있어요. 방을 만든 폰의 QR을 찍어 주세요';
 const RKEY=()=>S.room+'-'+S.mk;
 const mURL=id=>`${API}/api/r/${RKEY()}/f/${id}`;
 function mediaApply(o,live){S.media=S.media||{};if(o.del){delete S.media[o.id];if(live)render();return}
@@ -435,14 +437,14 @@ function mediaApply(o,live){S.media=S.media||{};if(o.del){delete S.media[o.id];i
 async function mediaSync(){if(!S||!S.mk||!MEDIA_OK)return;try{const r=await fetch(`${API}/api/r/${RKEY()}/media`);if(!r.ok)return;const j=await r.json();S.media=S.media||{};let n=0;
   for(const it of j.items||[])if(!S.media[it.id]){S.media[it.id]=it;n++}if(n){save();render()}}catch(e){}}
 let UPQ=[],upBusy=false;
-function mediaStrip(i){const L=Object.values(S.media||{}).filter(m=>m.h===i).sort((a,b)=>a.t-b.t);const up=UPQ.filter(u=>u.h===i&&!u.done);
+function mediaStrip(i){if(!S.mk)return'';const L=Object.values(S.media||{}).filter(m=>m.h===i).sort((a,b)=>a.t-b.t);const up=UPQ.filter(u=>u.h===i&&!u.done);
   if(!L.length&&!up.length)return'';
   return `<div class="mstrip">${L.map(m=>`<button data-mv="${m.id}" class="mth"><img loading="lazy" src="${mURL(m.k==='v'?(m.th||m.id):m.id)}" alt="${esc(m.who||'')} ${m.k==='v'?'영상':'사진'}">${m.k==='v'?'<span class="ply">▶</span>':''}</button>`).join('')}${up.map(u=>`<div class="mth up"><span>${u.err?'다시 시도':Math.round(u.pct*100)+'%'}</span></div>`).join('')}</div>`}
 function pickMedia(){const nm=(()=>{try{return localStorage.getItem('gk-myname')}catch(e){}})();const P=players();
   if(P.length>1&&!P.some(p=>p.n===nm)){sheet(`<h2 style="margin-top:12px">누구 폰인가요?</h2><div class="card"><p class="mute" style="margin:0 0 8px">사진에 올린 사람 이름이 붙어요. 한 번만 고르면 돼요.</p>${P.map(p=>`<button class="it2" data-me="${esc(p.n)}">${avatar(p,'happy','av sm')}<b>${esc(p.n)}</b></button>`).join('')}</div>`,
     (t,close)=>{if(t.dataset.me){try{localStorage.setItem('gk-myname',t.dataset.me)}catch(e){}close();pickFiles()}});return}
   pickFiles()}
-function pickFiles(){ensureMK();const inp=document.createElement('input');inp.type='file';inp.accept='image/*,video/*';inp.multiple=true;
+function pickFiles(){if(!S.mk){toast(NOMK);return}const inp=document.createElement('input');inp.type='file';inp.accept='image/*,video/*';inp.multiple=true;
   inp.onchange=()=>{const fs=[...inp.files];if(!fs.length)return;fs.forEach(f=>UPQ.push({f,h:S.cur,pct:0}));toast(`${fs.length}개 올리는 중…`);render();runUploads()};inp.click()}
 function mLoadImg(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{res(im);setTimeout(()=>URL.revokeObjectURL(u),1000)};im.onerror=rej;im.src=u})}
 async function shrink(src,max,q){const w=src.videoWidth||src.naturalWidth||src.width,h=src.videoHeight||src.naturalHeight||src.height,k=Math.min(1,max/Math.max(w,h));
@@ -492,14 +494,14 @@ function myNm(){if(S&&S.demo)return '나';try{return localStorage.getItem('gk-my
 function setMyNm(n){try{localStorage.setItem('gk-myname',n)}catch(e){}if(S){emit({t:'here',n});lastHere=now()}}
 let lastHere=0;
 function hereApply(o){S.here=S.here||{};if(o.n&&(!S.here[o.n]||o.ts>S.here[o.n]))S.here[o.n]=o.ts}
-function inviteURL(){return location.origin+location.pathname+'#r-'+S.room}
+function inviteURL(){return location.origin+location.pathname+'#r-'+S.room+(S.mk?'-'+S.mk:'')}
 function qrSVG(text){try{const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){return''}}
 function hereList(){const P=players(),H=S.here||{},me=myNm();return P.map(p=>{const on=p.n===me||H[p.n];return `<span class="hchip ${on?'on':''}">${on?'📱':'⏳'} ${esc(p.n)}${p.n===me?' (나)':''}</span>`}).join('')}
 // ---------- 캐디 입장: 캐디 폰의 QR(캐디 코드 7자리)을 찍거나 코드를 넣으면, 캐디는 이 방 앨범에 사진·영상만 올림 (점수는 못 바꿈) ----------
 async function caddieJoin(code){code=String(code||'').replace(/\D/g,'');if(!/^\d{7}$/.test(code)){toast('캐디 코드 7자리를 넣어 주세요');return false}
   if(!S||S.demo){toast('라운드를 시작한 뒤 캐디를 들일 수 있어요');return false}if(!MEDIA_OK){toast('서버에 연결되면 다시 눌러 주세요');return false}
   try{const c=await fetch(`${API}/api/caddie/${code}`);if(!c.ok){toast('없는 캐디 코드예요. 다시 확인해 주세요');return false}const cj=await c.json();
-    if(!confirm(`캐디 ${cj.n}님을 이 방에 들일까요?\n캐디는 점수는 못 바꾸고 사진·영상만 올려요.`))return false;ensureMK();
+    if(!S.mk){toast(NOMK);return false}if(!confirm(`캐디 ${cj.n}님을 이 방에 들일까요?\n캐디는 점수는 못 바꾸고 사진·영상만 올려요.`))return false;
     const r=await fetch(`${API}/api/caddie/${code}/join`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room:S.room,mk:S.mk,course:S.course?S.course.name:'',who:myName()})});
     const j=await r.json();if(!j.ok)throw 0;emit({t:'cd',id:code,n:j.n});toast(`🧢 캐디 ${j.n}님이 들어왔어요 · ${j.hours}시간 뒤 저절로 나가요`);render();return true}
   catch(e){toast('캐디를 들이지 못했어요. 신호를 확인해 주세요');return false}}
@@ -1161,7 +1163,7 @@ function demoRound(){if(S&&S.course&&!S.demo&&!confirm('진행 중인 라운드�
 const newRoom=()=>String(Math.floor(100000+Math.random()*900000));
 const pid=()=>'p'+Math.random().toString(36).slice(2,8);
 function begin(room,fresh,demo){if(!demo){const st=stashGet();if(st&&st.S){if(!fresh&&st.S.room===room&&unstash())return}}HOME=false;S={seq:0,demo:!!demo,room,course:null,courseTs:0,players:{},sc:{},cur:0,lastId:null,start:now()};DONE.clear();REFD.clear();outbox=outbox.filter(o=>o.r===room);save();location.hash='r-'+room;live();
-  if(fresh){S.course=draft.course;emit({t:'course',c:{key:draft.course.key,name:draft.course.name},mk:newMK()});
+  if(fresh){S.course=draft.course;newMK();emit({t:'course',c:{key:draft.course.key,name:draft.course.name}});
     draft.names.map((n,i)=>[n.trim(),draft.ch[i]??DEFCH(i)]).filter(x=>x[0]).forEach(([n,c],k)=>emit({t:'p',id:pid(),n,o:k,c,vo:k%2?'heesu':'hyelee'}));
     const host=draft.names.map(n=>n.trim()).filter(Boolean)[0];if(host&&!demo)setMyNm(host);render();if(!demo)setTimeout(()=>inviteSheet(true),300);return}
   else pull(true).then(()=>{emit({t:'hello'});render();setTimeout(checkWho,1200);setTimeout(checkWho,5000)});render()}
@@ -1169,7 +1171,7 @@ function pOp(id,ch){const p=S.players[id];emit(Object.assign({t:'p',id,n:p.n,o:p
 let advT=null;
 function setScore(id,v){const i=S.cur;v=Math.max(0,Math.min(15,v));if(!v&&!sc(id,i))return;emit({t:'s',id,h:i,v});albumSnap();if(v)scheduleR(id,i,true);render();autoNext(i)}
 function autoNext(i){clearTimeout(advT);if(!C.auto||!holeDone(i)||i>=NH()-1)return;advT=setTimeout(()=>{if(S&&S.cur===i&&holeDone(i)&&!document.querySelector('.sheet')){S.cur=i+1;save();render();scrollTo(0,0);toast(`${i+1}번 홀 저장 · ${i+2}번 홀로`)}},2600)}
-function share(){const url=location.origin+location.pathname+'#r-'+S.room;const text=`⛳ 골프콩 ${S.course.name} 스코어 같이 봐요 (방 ${S.room})`;
+function share(){const url=inviteURL();const text=`⛳ 골프콩 ${S.course.name} 스코어 같이 봐요 (방 ${S.room})`;
   if(navigator.share)navigator.share({title:'골프콩',text,url}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(url);toast('초대 링크를 복사했어요')}}
 let tT=null;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>el.classList.remove('on'),2200)}
 function sheet(html,onClick,onChange){const box=document.createElement('div');box.className='sheet';box.innerHTML=`<div><div class="wrap"><button class="x" data-x>닫기</button>${html}</div></div>`;document.body.appendChild(box);
@@ -1278,10 +1280,12 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('tip')&&S){S.tipOpen=e.target.open;save()}},true);
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='cq'){draft.q=t.value;$('#clist').innerHTML=courseList()}if(t.dataset.nm!==undefined)draft.names[+t.dataset.nm]=t.value;if(t.id==='jc')draft.code=t.value});
 fetch('kr/courses.json').then(r=>r.json()).then(j=>{KALL=j.courses.filter(c=>c.lat&&!/^\(이름/.test(c.name)&&!/파크/.test(c.name));KSITE={};j.courses.forEach(c=>{KSITE[c.slug]=c});KIDX=j.courses.filter(c=>canPlay(c)&&!/^\(이름/.test(c.name)&&!/^olympic-country-club/.test(c.slug));if(!S&&$('#clist'))$('#clist').innerHTML=courseList();if($('#alb')&&HIST.length&&window.FUN)$('#alb').innerHTML=FUN.album()}).catch(()=>{});
-(function(){const cdm=location.hash.match(/^#cd-(\d{7})$/);
+(function(){const mkm=location.hash.match(/r-(\d{6})-([a-z0-9]{8,16})/);  // 초대 QR·링크에 붙은 앨범 열쇠
+  const cdm=location.hash.match(/^#cd-(\d{7})$/);
   if(cdm){history.replaceState(null,'',location.pathname);if(S&&!S.demo)setTimeout(()=>caddieJoin(cdm[1]),1500);else setTimeout(()=>toast(S?'체험 모드에서는 캐디를 들일 수 없어요':'라운드 중인 골프콩에서 👥 초대 → 캐디 초대에 코드 '+cdm[1]+'를 넣어 주세요'),800)}
   const m=location.hash.match(/r-(\d{6})/);
-  if(m&&(!S||S.room!==m[1])){begin(m[1],false);return}
+  if(m&&(!S||S.room!==m[1])){begin(m[1],false);if(mkm&&mkm[1]===m[1])joinMK(mkm[2]);return}
+  if(m&&S&&mkm&&mkm[1]===S.room)joinMK(mkm[2]);
   const cc=location.hash.match(/^#cc=([\w%.-]+)$/);  // 골프장 소개 페이지(cc/)에서 온 경우: 코스를 골라 둔 채 새 라운드 준비 (진행 중인 라운드는 그대로 둠)
   if(cc&&!S){history.replaceState(null,'',location.pathname);render();const g=decodeURIComponent(cc[1]);if(/^olympic-country-club/.test(g)){draft.base=JSON.parse(JSON.stringify(OCC));draft.course=draft.base;render()}else fetch('kr/courses/'+encodeURIComponent(g)+'.json').then(r=>r.json()).then(d=>{d.slug=d.slug||g;draft.det=d;render();const q=$('#cq');if(q)q.scrollIntoView({block:'center'})}).catch(()=>toast('골프장 정보를 못 불러왔어요'));gpsWatch();return}
   if(cc)setTimeout(()=>toast('진행 중인 라운드가 있어요. 메뉴에서 나간 뒤 새로 시작할 수 있어요'),600);
