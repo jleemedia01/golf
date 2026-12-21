@@ -1,9 +1,9 @@
 {
  "id": "w359363977",
  "status": "review",
- "pc": "CLOUD-122013",
- "note": "2차: 9홀 이름(Dragon/South) 불일치, 나머지 18홀 없음",
- "at": "2026-12-20T13:30:16",
- "round": 2,
- "ts": 1797741016
+ "pc": "JLEE",
+ "note": "27홀 South/East/West. 공식 kingsrockcc.com 은 자바스크립트 화면이라 코스 페이지를 못 엶(/course/south 404). hole19 9홀은 어느 코스인지 불명, golfpass South 는 단일 출처(핸디캡 1,3,5.. 순번). East/West 자료 없음",
+ "at": "2026-12-21T11:37:53",
+ "round": 3,
+ "ts": 1797820674
 }
