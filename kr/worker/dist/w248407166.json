@@ -1,1 +1,7 @@
-{"id": "w248407166", "status": "claimed", "pc": "CLOUD-122115", "ts": 1797833510}
+{
+ "id": "w248407166",
+ "status": "skip",
+ "pc": "CLOUD-122115",
+ "ts": 1797834167,
+ "note": "GolfPass·18Birdies 는 Blue/Pink/Red/Yellow/Turquoise 티(yd)만 있고 화이트·레귤러가 없음. Hole19 블루(5669)와도 총거리가 안 맞음. 공식 castlex-seoul.com 자동 접속 불가. golfingrecord 는 제주 캐슬렉스라 제외"
+}
