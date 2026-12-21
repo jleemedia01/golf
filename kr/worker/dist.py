@@ -94,7 +94,7 @@ def submit(pc, i, path):
     if errs:
         for e in errs: print('오류', e)
         print('FAIL  원본을 다시 확인하고, 확신이 없으면 skip'); return
-    wj(mp, d); wj(sp(i), {'id': i, 'status': 'ok', 'pc': pc, 'ts': round(time.time()), 'filled': cnt, 'added': added, 'note': n.get('note', '')}, indent=1)
+    wj(mp, d); wj(sp(i), {'id': i, 'status': 'ok' if cnt else 'part', 'pc': pc, 'ts': round(time.time()), 'filled': cnt, 'added': added, 'note': n.get('note', '')}, indent=1)
     if w.push(f'kr dist {pc}: {d["name"]} 거리', [mp, sp(i)]): print('DONE', d['name'], '거리', cnt, '홀 · 새 코스', added, '홀')
     else: reset(); print('PUSH-FAIL  다시 submit 하세요')
 
