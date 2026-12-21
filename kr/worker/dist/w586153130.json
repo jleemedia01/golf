@@ -1,1 +1,9 @@
-{"id": "w586153130", "status": "claimed", "pc": "JLEE", "ts": 1797829986}
+{
+ "id": "w586153130",
+ "status": "ok",
+ "pc": "JLEE",
+ "ts": 1797830255,
+ "filled": 18,
+ "added": 0,
+ "note": "GolfingRecord 화이트(m), GolfPass 화이트(yd 환산)와 홀마다 10m 안. 공식 홈페이지는 백티 수치만"
+}
