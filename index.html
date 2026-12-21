@@ -220,6 +220,8 @@ bo.onclick=()=>{const o=document.createElement('canvas');let u='';for(const [px,
 const OCC={key:'occ',name:'올림픽CC',ll:[37.720937,126.892179],holes:[{"par":4,"m":379,"hc":4,"t":"오른쪽으로 꺾인 도그레그","plan":["좌우 OB 주의","장타자는 우측 조명탑 방향으로 티샷","짧은 아이언으로 온그린","첫 홀이니 힘 빼고 가볍게"]},{"par":4,"m":351,"hc":6,"t":"왼쪽으로 꺾인 도그레그","plan":["왼쪽 OB, 티샷은 바위 방향","아이언으로 바위를 넘겨 온그린","티샷 하나가 홀을 결정"]},{"par":3,"m":186,"hc":5,"t":"거리가 있는 오르막 파3","plan":["그린이 커서 아이언 선택은 신중하게","핀을 넘기면 심한 내리막, 약간 짧게 공략","티샷이 짧으면 벙커 주의"]},{"par":4,"m":375,"hc":8,"t":"버디를 노려 볼 만한 곳","plan":["티샷은 오른쪽 방향","짧은 아이언으로 투온","그린이 작고 뒤가 OB, 정확한 어프로치"]},{"par":5,"m":544,"hc":3,"t":"빼어난 자연경관","plan":["투온은 불가, 쓰리온이 목표","페어웨이는 넓지만 양쪽 OB","그린 라인을 잘 읽기"]},{"par":4,"m":416,"hc":2,"t":"내리막 훅이 나는 롱 파4","plan":["내리막에 훅 주의, 헤드업 금지","세컨은 미들~롱 아이언","평범해 보이는 그린, 얕보지 않기"]},{"par":4,"m":369,"hc":9,"t":"허리가 잘록한 마릴린 먼로 홀","plan":["드라이버 대신 롱아이언 레이업","페어웨이 지키기","세컨샷으로 핀 공략"]},{"par":5,"m":525,"hc":1,"t":"핸디캡 1번 롱홀","plan":["티샷은 오른쪽","왼쪽으로 휘는 페어웨이를 우드나 롱아이언으로","해저드 조심, 100야드 안쪽 어프로치"]},{"par":3,"m":190,"hc":7,"t":"원그린, 니어리스트 홀","plan":["핀이 왼쪽이면 그린 중앙","우측 앞 벙커 피하기","큰 그린, 핀 위치 따라 클럽 선택"]}]};
 const OCC_G=[null,null,null,null,null,null,null,null,null];
 const CHN=['곰','토끼','고양이','개구리','펭귄','판다'];
+// 실사 얼굴이 먼저, 동물은 뒤에. 새 선수 기본은 남성1·여성1·남성2·여성2…
+const CHORD=()=>[6,7,8,9,14,10,11,12,13,15,0,1,2,3,4,5],DEFCH=k=>[6,10,7,11,8,12,9,13,14,15][k%10];
 const PHC=['m1*','m2*','m3*','m4*','w1*','w2*','w3*','w4*','m5*','w5*'],PHN=['남성1','남성2','남성3','남성4','여성1','여성2','여성3','여성4','남성5','여성5'];
 const chSrc=(c,mood)=>{if(c>=6&&c<6+PHC.length){const k=PHC[c-6];return 'img/char/'+(k.endsWith('*')?k.slice(0,-1)+'_'+(mood||'happy'):k)+'.webp'}return CIMG[c+'_'+(mood||'happy')]};
 const cadImg=mood=>{const c=C.caddy||5;return c===5?'img/caddy/k_'+(mood||'happy')+'.webp':'img/caddy/c'+c+'_'+(mood||'happy')+'.webp'};
@@ -863,7 +865,7 @@ let HOME=false,KALL=null,NEAR=null;
 // 로고 시안 1~5 (메뉴에서 바꾸기, 주소에 ?logo=3 으로 미리보기)
 const LOGO=()=>{const q=+(new URLSearchParams(location.search).get('logo')||0);return q>=1&&q<=5?q:(C.logo||1)};
 const logoImg=(cls)=>`<img class="${cls}" src="img/logo/l${LOGO()}.webp" alt="골프콩">`;
-let draft={course:null,base:null,names:['','','',''],q:'',det:null,code:''};
+let draft={course:null,base:null,names:['','','',''],ch:[],q:'',det:null,code:''};
 function startView(){const d=draft;
   return `<header class="hero"><div class="wrap"><div class="logo2">${logoImg('hl'+(LOGO()===5?' wide':''))}${LOGO()===5?'':'<span>골프콩</span>'}</div><p>동반자랑 같이 웃으면서 치는 스코어카드</p></div></header><div class="wrap">
   ${S&&S.course?`<div class="card resume"><div class="mute" style="font-size:13px">진행 중인 라운드</div><b style="font-size:18px">${esc(S.course.name)} · ${S.cur+1}번 홀</b><div class="mute" style="font-size:13px;margin:2px 0 10px">${players().map(p=>esc(p.n)).join(', ')}</div><button class="btn o" data-a="resume">이어서 기록하기 ›</button></div>`:''}
@@ -873,7 +875,7 @@ function startView(){const d=draft;
    <label class="f">골프장</label>${d.course?`<div class="row"><span class="chip">${esc(d.course.name)} · ${d.course.holes.length}홀</span><button class="mute" data-a="rechoose" style="margin-left:auto">바꾸기</button></div>${siteLinks(d.course.key)}${d.base&&d.base.holes.length===9?`<div class="tabs" style="margin-top:8px"><button data-a="h9" class="${d.course.holes.length===9?'on':''}">9홀</button><button data-a="h18" class="${d.course.holes.length===18?'on':''}">18홀 (두 바퀴)</button></div>`:''}`:
    `<button class="btn near" data-a="near">📍 지금 있는 골프장 찾기</button>${NEAR?`<div class="list">${NEAR.length?NEAR.map(c=>`<button class="it" ${/^olympic-country-club/.test(c.slug)?'data-c="occ"':canPlay(c)?`data-c="${esc(c.slug)}"`:`data-fn="${esc(c.name)}"`}><b>${esc(c.name)}</b><span class="mute" style="font-size:13px">${c.d<1000?Math.round(c.d)+'m':(c.d/1000).toFixed(1)+'km'}${canPlay(c)||/^olympic-country-club/.test(c.slug)?' · 홀 정보 있음':''}</span></button>`).join(''):'<p class="mute">근처 3km 안에 아는 골프장이 없어요. 아래에서 검색하거나 이름만 쓰고 시작하세요.</p>'}</div>`:''}
    <input class="t" id="cq" placeholder="골프장 이름이나 지역 검색" value="${esc(d.q)}" aria-label="골프장 검색"><div class="list" id="clist">${courseList()}</div>`}
-   <label class="f">선수 (내 이름부터) · 캐릭터와 목소리는 시작 후 얼굴을 눌러 바꿔요</label>${d.names.map((n,k)=>`<div class="row" style="margin-bottom:8px"><img class="av sm" src="${CIMG[(k%6)+'_happy']}" alt=""><input class="t" data-nm="${k}" placeholder="선수 ${k+1}" value="${esc(n)}" aria-label="선수 ${k+1} 이름"></div>`).join('')}
+   <label class="f">선수 (내 이름부터) · 얼굴을 누르면 캐릭터를 골라요</label>${d.names.map((n,k)=>`<div class="row" style="margin-bottom:8px"><button class="avb" data-sch="${k}" aria-label="선수 ${k+1} 캐릭터 고르기" style="position:relative;padding:0;background:none;border:0"><img class="av sm" src="${chSrc(d.ch[k]??DEFCH(k),'happy')}" alt=""><span style="position:absolute;right:-4px;bottom:-4px;background:#fff;border-radius:50%;font-size:11px;line-height:1;padding:3px;box-shadow:0 1px 3px rgba(0,0,0,.25)">✏️</span></button><input class="t" data-nm="${k}" placeholder="선수 ${k+1}" value="${esc(n)}" aria-label="선수 ${k+1} 이름"></div>`).join('')}
    <button class="mute" data-a="addname" style="padding:6px 0">+ 선수 추가</button>
    <div style="margin-top:12px"><button class="btn o" data-a="start">라운드 시작</button></div></div>
   
@@ -897,7 +899,7 @@ const newRoom=()=>String(Math.floor(100000+Math.random()*900000));
 const pid=()=>'p'+Math.random().toString(36).slice(2,8);
 function begin(room,fresh){HOME=false;S={seq:0,room,course:null,courseTs:0,players:{},sc:{},cur:0,lastId:null,start:now()};DONE.clear();REFD.clear();outbox=outbox.filter(o=>o.r===room);save();location.hash='r-'+room;live();
   if(fresh){S.course=draft.course;emit({t:'course',c:{key:draft.course.key,name:draft.course.name},mk:newMK()});
-    draft.names.map(n=>n.trim()).filter(Boolean).forEach((n,k)=>emit({t:'p',id:pid(),n,o:k,c:k%6,vo:k%2?'heesu':'hyelee'}));
+    draft.names.map((n,i)=>[n.trim(),draft.ch[i]??DEFCH(i)]).filter(x=>x[0]).forEach(([n,c],k)=>emit({t:'p',id:pid(),n,o:k,c,vo:k%2?'heesu':'hyelee'}));
     const host=draft.names.map(n=>n.trim()).filter(Boolean)[0];if(host)setMyNm(host);render();setTimeout(()=>inviteSheet(true),300);return}
   else pull(true).then(()=>{emit({t:'hello'});render();setTimeout(checkWho,1200);setTimeout(checkWho,5000)});render()}
 function pOp(id,ch){const p=S.players[id];emit(Object.assign({t:'p',id,n:p.n,o:p.o,c:p.c|0,vo:p.vo||'hyelee',al:p.al||'',mp:p.mp||'',hd:p.hd|0,img:p.img||null,del:!!p.del},ch))}
@@ -916,7 +918,7 @@ function editPlayer(id){const p=S.players[id];
    <div class="card"><label class="f" style="margin-top:0">이름</label><input class="t" id="en" value="${esc(p.n)}" aria-label="이름">
    <label class="f">부르는 이름 <span class="mute" style="font-size:12px">말로 입력할 때 (쉼표로 여러 개: 박프로, 박사장)</span></label><input class="t" id="eal" value="${esc(p.al||'')}" placeholder="박프로" aria-label="부르는 이름">
    <label class="f">핸디캡 <span class="mute" style="font-size:12px">0~54 · 넣으면 스코어카드에 '핸디 적용 순위'가 나와요</span></label><input class="t" id="ehd" inputmode="numeric" value="${p.hd||''}" placeholder="예: 18" aria-label="핸디캡">
-   <label class="f">캐릭터</label><div class="cgrid">${CHN.concat(PHN).map((k,c)=>`<button data-ch="${c}" class="${!p.img&&(p.c|0)===c?'on':''}"><img src="${chSrc(c,'happy')}" alt="${k}"><span>${k}</span></button>`).join('')}
+   <label class="f">캐릭터</label><div class="cgrid">${CHORD().map(c=>{const k=CHN.concat(PHN)[c];return `<button data-ch="${c}" class="${!p.img&&(p.c|0)===c?'on':''}"><img src="${chSrc(c,'happy')}" alt="${k}"><span>${k}</span></button>`}).join('')}
      <button data-a="photo" class="${p.img?'on':''}">${p.img?`<img src="${p.img}" alt="내 사진">`:'<span class="ph">📷</span>'}<span>내 사진</span></button></div>
    <label class="f">리액션 목소리</label><div class="tabs" style="margin-top:0">${VOS.map(([k,t])=>`<button data-vo="${k}" class="${(p.vo||'hyelee')===k?'on':''}">${t}</button>`).join('')}</div>
    <label class="f">멘트 스타일</label><div class="tabs mps" style="margin-top:0">${MPS.map(([k,t])=>`<button data-mp="${k}" class="${(p.mp||'std')===k?'on':''}">${t}</button>`).join('')}</div>
@@ -957,6 +959,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   if(D.go!==undefined){S.cur=+D.go;view='hole';save();render();return}
   if(D.h!==undefined){S.cur=+D.h;save();render();return}
   if(D.ed){editPlayer(D.ed);return}
+  if(D.sch!==undefined){const k=+D.sch,cur=draft.ch[k]??DEFCH(k);sheet(`<h2 style="margin-top:12px">${esc(draft.names[k]||('선수 '+(k+1)))} 캐릭터</h2><div class="card"><div class="cgrid">${CHORD().map(c=>{const nm=CHN.concat(PHN)[c];return `<button data-ch="${c}" class="${cur===c?'on':''}"><img src="${chSrc(c,'happy')}" alt="${nm}"><span>${nm}</span></button>`}).join('')}</div><p class="mute" style="font-size:13px;margin:10px 0 0">목소리·멘트 스타일·내 사진은 시작 후 얼굴을 눌러 바꿔요</p></div>`,(t,close)=>{if(t.dataset.ch!==undefined){draft.ch[k]=+t.dataset.ch;close();render()}});return}
   if(D.p){const v=sc(D.p,S.cur);setScore(D.p,v?v+1:hole(S.cur).par+1);return}
   if(D.m){const v=sc(D.m,S.cur);setScore(D.m,v?v-1:hole(S.cur).par-1);return}
   if(D.z){if(!sc(D.z,S.cur))setScore(D.z,hole(S.cur).par);return}
