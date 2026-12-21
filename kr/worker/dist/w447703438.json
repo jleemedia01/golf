@@ -1,1 +1,7 @@
-{"id": "w447703438", "status": "claimed", "pc": "CLOUD-122115", "ts": 1797835476}
+{
+ "id": "w447703438",
+ "status": "skip",
+ "pc": "CLOUD-122115",
+ "ts": 1797835537,
+ "note": "공식 https://www.orangedunesyj.com/introduce 는 스크립트로 그려져 내용이 안 보임(회사 PC 에서 확인 필요). 블로그 nomadlee·doonamu 는 총거리(6623m)만, GolfPass 39295·KGA 는 송도"
+}
