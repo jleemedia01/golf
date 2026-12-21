@@ -650,6 +650,16 @@ function termVal(t,par){t=t.replace(/\s/g,'');if(!t)return 0;
 // "나 파야" / "저 보기요": 이 폰 주인(누구세요에서 고른 사람)으로 기록
 const SELF=/^(나는|나도|난|나|저는|저도|전|저|내가|제가|내|제|본인|나야)$/;
 function meP(){const n=myNm();return players().find(p=>p.n===n)||null}
+// 비슷하게 들린 이름 찾기: "홈 프로"→홍푸로, "김프로"→김프러. 자모로 쪼개 비교하고, 첫 글자(성)는 첫소리가 같아야 함
+const JM=c=>{const k=(c||'').charCodeAt(0)-0xAC00;return k<0||k>11171?null:[Math.floor(k/588),Math.floor(k%588/28),k%28]};
+const CG=[[0,1,15],[3,4,16],[7,8,17],[12,13,14],[9,10],[11,18]],VG=[[4,8,13,18],[1,5,3,7],[0,2],[6,12,17],[16,19,20],[9,10,11,14,15]];
+const grp=(G,a,b)=>G.some(g=>g.includes(a)&&g.includes(b));
+function sylSim(a,b){if(a===b)return 1;const x=JM(a),y=JM(b);if(!x||!y)return 0;return (x[0]===y[0]?.6:grp(CG,x[0],y[0])?.4:0)+(x[1]===y[1]?.3:grp(VG,x[1],y[1])?.22:0)+(x[2]===y[2]?.1:.05)}
+function fuzzyHits(T,P,taken){const cands=[];
+  P.forEach(p=>{if(taken.some(h=>h.p.id===p.id))return;const keys=String(p.al||'').split(/[,·\/]+/).map(k=>k.replace(/\s/g,'')).filter(k=>k.length>=2).concat([p.n.replace(/\s/g,'')]);
+    keys.forEach(k=>{const L=k.length;for(let at=0;at+L<=T.length;at++){const w=T.slice(at,at+L);const f=sylSim(k[0],w[0]);if(f<.6)continue;let s=0;for(let j=0;j<L;j++)s+=sylSim(k[j],w[j]);s/=L;if(s>=.78)cands.push({p,at,len:L,s})}})});
+  cands.sort((a,b)=>b.s-a.s);const out=[];const busy=taken.map(h=>[h.at,h.at+h.len]);
+  for(const c of cands){if(out.some(h=>h.p.id===c.p.id))continue;if(busy.some(([a,b])=>c.at<b&&a<c.at+c.len))continue;out.push(c);busy.push([c.at,c.at+c.len])}return out}
 function parseVoice(txt){const i=S.cur,par=hole(i).par,P=players(),out={};txt=txt.replace(/[.,!?~]/g,' ');
   const sp=t=>t.replace(/\s/g,'');
   const selfAt=[];{let pos=0;txt.trim().split(/\s+/).forEach(w=>{if(SELF.test(w))selfAt.push({at:pos,len:w.length});pos+=w.length})}
@@ -657,10 +667,13 @@ function parseVoice(txt){const i=S.cur,par=hole(i).par,P=players(),out={};txt=tx
   const T=sp(txt);txt=T;
   const TT='(프로|사장님|사장|대표님|대표|부장님|부장|이사님|이사|감독님|감독|회장님|회장|장로님|장로|집사님|집사|목사님|목사|선배|형님|형|씨|님)';
   const hits=[];
-  P.forEach(p=>{const keys=String(p.al||'').split(/[,·\/]+/).map(sp).filter(Boolean).concat([sp(p.n)]);if(p.n.length===3)keys.push(p.n.slice(1));
+  P.forEach(p=>{const keys=String(p.al||'').split(/[,·\/]+/).map(sp).filter(Boolean).concat([sp(p.n)]);if(p.n.length===3){const g=p.n.slice(1);if(!new RegExp('^'+TT+'$').test(g)&&!P.some(q=>q!==p&&(q.n+','+(q.al||'')).replace(/\s/g,'').includes(g)))keys.push(g)}
     let best=null;for(const k of keys){const at=T.indexOf(k);if(at>=0&&(!best||k.length>best.len)){best={p,at,len:k.length}}}
     if(!best)for(const ch of (p.n.length===3?[p.n[0],p.n[1]]:[p.n[0]])){if(P.filter(q=>q.n.includes(ch)).length!==1)continue;const m=new RegExp(ch+TT).exec(T);if(m){best={p,at:m.index,len:m[0].length};break}}
     if(best)hits.push(best)});
+  // 겹치는 이름은 긴 쪽만 (예: "김프로" 안의 "프로")
+  hits.sort((a,b)=>b.len-a.len);for(let k=hits.length-1;k>=0;k--){const h=hits[k];if(hits.some((o,j)=>j<k&&h.at<o.at+o.len&&o.at<h.at+h.len))hits.splice(k,1)}
+  hits.push(...fuzzyHits(T,P,hits));
   if(selfAt.length){const me=meP();if(me){selfAt.forEach(s0=>{if(!hits.some(h=>h.p.id===me.id))hits.push({p:me,at:s0.at,len:s0.len})})}else out.__needMe=1}
   hits.sort((a,b)=>a.at-b.at);hits.forEach((h,k)=>{const end=k+1<hits.length?hits[k+1].at:txt.length;const v=termVal(txt.slice(h.at+h.len,end),par);if(v)out[h.p.id]=v});
   if(/(모두|전부|다|모두다)\s*파/.test(txt)||/(나머지|남은\s*사람)\s*(다|모두)?\s*파/.test(txt))P.forEach(p=>{if(!out[p.id]&&!sc(p.id,i))out[p.id]=par});
