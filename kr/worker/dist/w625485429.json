@@ -1,1 +1,7 @@
-{"id": "w625485429", "status": "claimed", "pc": "CLOUD-122114", "ts": 1797830373}
+{
+ "id": "w625485429",
+ "status": "skip",
+ "pc": "CLOUD-122114",
+ "ts": 1797830522,
+ "note": "화이트 거리 자료 없음. 공식 홀별 페이지 http://applevalley.co.kr/_mobile/subContents/course/hole5.asp (hole1~9)가 있으나 클라우드에서 안 열림 — 회사 PC에서 확인 필요"
+}
