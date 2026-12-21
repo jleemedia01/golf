@@ -345,6 +345,7 @@ function apply(o,live){if(!o||!S||(o.r&&o.r!==S.room))return;
   else if(o.t==='mk')setMK(o.mk,o.ts)
   else if(o.t==='here')hereApply(o)
   else if(o.t==='pin')pinApply(o)
+  else if(o.t==='lad')ladApply(o,live)
   else if(o.t==='par'){S.pars=S.pars||{};const c=S.pars[o.h];if(!c||o.ts>=c[1])S.pars[o.h]=[o.v,o.ts]}
   else if(o.t==='md'){mediaApply(o,live)}
   else if(window.FUN&&FUN.apply(o,live));
@@ -981,6 +982,54 @@ async function buildReel(tid){
    ${canShare?`<button class="btn o" data-a="rshare">📤 공유하기 (유튜브·인스타·카톡)</button><div style="height:8px"></div>`:''}<a class="btn ${canShare?'l':'o'}" href="${u}" download="${nm}" style="text-decoration:none">영상 저장</a>`,
   async (t)=>{if(t.dataset.a==='rshare'){try{await navigator.share({files:[file],title:'골프콩 라운드',text:`⛳ ${S.course.name} 라운드`})}catch(e){if(!e||e.name!=='AbortError')toast('공유하지 못했어요. 영상 저장을 눌러 주세요')}}})}
 
+// ---------- 그늘집 사다리타기 (모든 폰이 같은 사다리를 본다) ----------
+const LADP=[['한 명 쏘기',n=>['쏜다 💸'].concat(Array(n-1).fill('통과 😎'))],['커피·간식',n=>['커피 ☕','간식 🍢'].concat(Array(Math.max(0,n-2)).fill('통과 😎')).slice(0,n)],['1등·꼴등 정하기',n=>Array.from({length:n},(_,k)=>k===0?'다 쏜다 💸':k===n-1?'공짜 🎉':`${k+1}번째로 고르기`)]];
+let LADSEEN={};
+function rnd32(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function ladderSetup(){const P=players();if(P.length<2){toast('선수가 2명 이상일 때 할 수 있어요');return}
+  let items=LADP[0][1](P.length);
+  const draw=box=>{box.querySelector('#ladit').innerHTML=items.map((v,k)=>`<input class="t" data-li="${k}" value="${esc(v)}" aria-label="결과 ${k+1}" style="margin-bottom:6px">`).join('')};
+  const box=sheet(`<h2 style="margin-top:12px">☕ 그늘집 사다리타기</h2><div class="card"><p class="mute" style="margin:0 0 8px">누가 쏠지 사다리로 정해요. 시작하면 동반자 폰에도 같은 사다리가 떠요.</p>
+    <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:10px">${LADP.map(([t],k)=>`<button class="chip" data-lp="${k}">${t}</button>`).join('')}</div>
+    <label class="f" style="margin-top:0">결과 (${P.length}칸 · 섞여서 숨겨져요)</label><div id="ladit"></div>
+    <div style="height:8px"></div><button class="btn o" data-a="lgo">🪜 사다리 시작</button></div>`,
+   (t,close,bx)=>{if(t.dataset.lp!==undefined){items=LADP[+t.dataset.lp][1](P.length);draw(bx);return}
+     if(t.dataset.a==='lgo'){items=[...bx.querySelectorAll('[data-li]')].map(e=>e.value.trim()||'꽝');close();
+       const o={t:'lad',id:Math.random().toString(36).slice(2,9),seed:Math.floor(Math.random()*1e9),pl:P.map(p=>p.id),items};LADSEEN[o.id]=1;emit(o);ladderPlay(o)}});
+  draw(box)}
+function ladApply(o,live){S.lad=o;if(LADSEEN[o.id])return;LADSEEN[o.id]=1;if(live&&now()-(o.ts||0)<180000)setTimeout(()=>ladderPlay(o),300)}
+function ladderPlay(o){const P=(o.pl||[]).filter(id=>S.players[id]).map(id=>Object.assign({},S.players[id],{id}));const n=P.length;if(n<2)return;
+  const rnd=rnd32(o.seed),items=o.items.slice(0,n);for(let i=items.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[items[i],items[j]]=[items[j],items[i]]}
+  const ROWS=12,rungs=[];for(let r=0;r<ROWS;r++){const row=[];for(let c=0;c<n-1;c++){if(row[c-1])continue;if(rnd()<.45)row[c]=1}rungs.push(row)}
+  for(let c=0;c<n-1;c++)if(!rungs.some(r=>r[c])){for(let t=0;t<40;t++){const r=1+Math.floor(rnd()*(ROWS-2));if(!rungs[r][c-1]&&!rungs[r][c+1]){rungs[r][c]=1;break}}}
+  const path=s=>{let c=s;const pts=[[c,-1]];for(let r=0;r<ROWS;r++){pts.push([c,r]);if(rungs[r][c]){c++;pts.push([c,r])}else if(c>0&&rungs[r][c-1]){c--;pts.push([c,r])}}pts.push([c,ROWS]);return{pts,end:c}};
+  const res=P.map((p,k)=>({p,...path(k)}));
+  const COL=['#e07a35','#2f6fd6','#d94b4b','#1f8a5b','#8a4fd6','#d6a21f','#1fa6b8','#c2418f'];
+  const box=sheet(`<h2 style="margin-top:12px">☕ 그늘집 사다리</h2><div class="card" style="padding:10px"><canvas id="ladc" style="width:100%;display:block"></canvas></div><div class="card" id="ladr" style="display:none"></div>`,()=>{});
+  const cv=box.querySelector('#ladc'),dpr=Math.min(2,devicePixelRatio||1),Wc=Math.min(520,box.querySelector('.card').clientWidth-20||330),Hc=Math.round(Wc*1.35);cv.width=Wc*dpr;cv.height=Hc*dpr;cv.style.height=Hc+'px';const x=cv.getContext('2d');x.scale(dpr,dpr);
+  const top=100,bot=Hc-64,gx=Wc/n,X=c=>gx*(c+.5),Y=r=>r<0?top:r>=ROWS?bot:top+(bot-top)*(r+.5)/ROWS;
+  const ims={};P.forEach(p=>{const im=new Image();im.src=p.img||chSrc(p.c|0,'happy');ims[p.id]=im});
+  const font=(s,w)=>`${w||800} ${s}px Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif`;
+  let cur=0,t0=performance.now(),shown=[],done=false;const SEG=1700;
+  const lerpPts=(pts,f)=>{const L=[];let tot=0;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],d=Math.hypot(X(b[0])-X(a[0]),Y(b[1])-Y(a[1]));L.push(d);tot+=d}let want=tot*f,out=[[X(pts[0][0]),Y(pts[0][1])]];for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(want>=L[i-1]){out.push([X(b[0]),Y(b[1])]);want-=L[i-1]}else{const k=L[i-1]?want/L[i-1]:0;out.push([X(a[0])+(X(b[0])-X(a[0]))*k,Y(a[1])+(Y(b[1])-Y(a[1]))*k]);break}}return out};
+  const frame=()=>{if(!document.body.contains(box))return;const el=performance.now()-t0;x.clearRect(0,0,Wc,Hc);
+    x.lineCap='round';x.strokeStyle='#cfc8b6';x.lineWidth=5;for(let c=0;c<n;c++){x.beginPath();x.moveTo(X(c),top);x.lineTo(X(c),bot);x.stroke()}
+    rungs.forEach((row,r)=>row.forEach((v,c)=>{if(v){x.beginPath();x.moveTo(X(c),Y(r));x.lineTo(X(c+1),Y(r));x.stroke()}}));
+    res.forEach((q,k)=>{const f=k<cur?1:k===cur?Math.min(1,el/SEG):0;if(!f)return;const pts=lerpPts(q.pts,f);x.strokeStyle=COL[k%COL.length];x.lineWidth=7;x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke();
+      if(f<1){const [a,b]=pts[pts.length-1];x.fillStyle=COL[k%COL.length];x.beginPath();x.arc(a,b,10,0,7);x.fill()}});
+    P.forEach((p,k)=>{const im=ims[p.id],r=Math.min(26,gx/2-6);x.save();x.beginPath();x.arc(X(k),top-50,r,0,7);x.closePath();x.fillStyle='#fff';x.fill();x.clip();if(im.complete&&im.naturalWidth)x.drawImage(im,X(k)-r,top-50-r,2*r,2*r);x.restore();
+      x.strokeStyle=COL[k%COL.length];x.lineWidth=k===cur&&!done?5:3;x.beginPath();x.arc(X(k),top-50,r,0,7);x.stroke();x.font=font(Math.min(15,gx/4.2),800);x.fillStyle='#17231c';x.textAlign='center';x.fillText(p.n,X(k),top-50+r+18)});
+    for(let c=0;c<n;c++){const who=res.find(q=>q.end===c),open=who&&shown.includes(who.p.id),w=gx-8,h=46,y=bot+10;x.fillStyle=open?(/쏜다|다 쏜다|💸/.test(items[c])?'#ffe1d0':'#eaf5ee'):'#f1ede2';x.beginPath();x.roundRect?x.roundRect(X(c)-w/2,y,w,h,10):x.rect(X(c)-w/2,y,w,h);x.fill();
+      x.fillStyle='#17231c';x.textAlign='center';x.font=font(Math.min(15,gx/5),800);x.fillText(open?items[c]:'?',X(c),y+29,w-6)}
+    if(!done&&el>=SEG){shown.push(res[cur].p.id);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}cur++;t0=performance.now();if(cur>=n){done=true;finish()}}
+    requestAnimationFrame(frame)};
+  const finish=()=>{const el=box.querySelector('#ladr');const rows=res.map(q=>({p:q.p,it:items[q.end]}));const pay=rows.filter(r=>/쏜다|💸|커피|간식/.test(r.it));
+    el.style.display='';el.innerHTML=`${pay.length?`<p style="font-size:20px;font-weight:900;margin:0 0 8px;text-align:center">${pay.map(r=>`${esc(r.p.n)} → ${esc(r.it)}`).join('<br>')}</p>`:''}${rows.map(r=>`<div class="row" style="justify-content:space-between;padding:4px 0"><span style="display:flex;align-items:center;gap:10px">${avatar(r.p,/쏜다|💸/.test(r.it)?'sad':'happy','av sm')} <b>${esc(r.p.n)}</b></span><b>${esc(r.it)}</b></div>`).join('')}
+      <div style="height:8px"></div><button class="btn l s" data-a="lagain">한 번 더</button>`;
+    el.querySelector('[data-a="lagain"]').onclick=()=>{box.remove();ladderSetup()};
+    if(pay.length)toast(pay.map(r=>`${r.p.n} ${r.it}`).join(' · '))};
+  requestAnimationFrame(frame)}
+
 // ---------- 화면 ----------
 function render(){const A=$('#app');if(!S||HOME){A.innerHTML=startView();return}
   if(!S.course){A.innerHTML=`<header><div class="wrap"><h1>⛳ 골프콩</h1><span class="sync" id="sync"></span></div></header><div class="wrap"><div class="card" style="text-align:center"><h2>방 ${S.room} 불러오는 중…</h2><p class="mute">동반자가 만든 라운드를 받아오고 있어요.</p><button class="btn l" data-a="leave2">처음 화면으로</button></div></div>`;setStatus();return}
@@ -1096,6 +1145,7 @@ function menu(){const P=players();
    <div class="card"><b>선수</b> <span class="mute" style="font-size:13px">얼굴을 누르면 캐릭터·목소리를 바꿔요</span>${P.map(p=>`<button class="it2" data-ed="${p.id}">${avatar(p,'happy','av sm')}<b>${esc(p.n)}</b><span class="mute">${(VOS.find(v=>v[0]===(p.vo||'hyelee'))||[])[1]||''} ›</span></button>`).join('')}
     <div class="row" style="margin-top:8px"><input class="t" id="np" placeholder="선수 추가" aria-label="새 선수 이름"><button class="btn s" style="width:80px;height:50px" data-a="padd">추가</button></div></div>
    <div class="card">${[['sound','이 폰에서 리액션·레프리 소리 켜기'],['remote','다른 폰이 넣은 점수도 소리 내기'],['ref','레프리 (홀 위너·배판 안내)'],['follow','다른 폰이 다음 홀을 넣으면 따라가기'],['auto','모두 입력하면 자동으로 다음 홀'],['fun','🎲 홀 미션·이모지 던지기'],['gps','그린까지 거리 (GPS)'],['caddie','🧑‍✈️ 음성 캐디 — 홀마다 파·거리 안내, 그린 도착·다음 티 자동']].map(([k,t])=>`<label class="tg"><input type="checkbox" data-cf="${k}" ${C[k]?'checked':''}><span>${t}</span></label>`).join('')}</div>
+   <div class="card"><button class="btn o" data-a="ladder">☕ 그늘집 사다리타기</button><div style="height:8px"></div><a class="btn l" href="about.html" style="text-decoration:none">📖 골프콩 소개·사용법</a></div>
    <div class="card"><b>로고 시안</b><div class="cgrid" style="margin-top:8px;grid-template-columns:repeat(5,1fr)">${[1,2,3,4,5].map(k=>`<button data-logo="${k}" class="${LOGO()===k?'on':''}"><img src="img/logo/l${k}.webp" alt="시안 ${k}" style="object-fit:contain;border-radius:0"><span>시안 ${k}</span></button>`).join('')}</div></div>
    <div class="card"><b>캐디 레프리</b> <span class="mute" style="font-size:13px">위너·배판 안내할 때 나오는 캐디</span><div class="cgrid" style="margin-top:8px">${[5,1,2,3,4].map(k=>`<button data-cad="${k}" class="${(C.caddy||5)===k?'on':''}"><img src="${k===5?'img/caddy/k_happy.webp':'img/caddy/c'+k+'_happy.webp'}" alt="캐디 ${k}"><span>${k===5?'표정 캐디':'캐디 '+k}</span></button>`).join('')}</div></div>
    ${S.course&&siteLinks(S.course.key)?`<div class="card"><b>${esc(S.course.name)}</b>${siteLinks(S.course.key)}</div>`:''}
@@ -1106,6 +1156,7 @@ function menu(){const P=players();
     if(t.dataset.lookv){LOOK.toggle(t.dataset.lookv);close();return}
     if(t.dataset.a==='padd'){const n=document.querySelector('#np').value.trim();if(n){const k=players().length;emit({t:'p',id:pid(),n,o:k,c:DEFCH(k),vo:'hyelee'});close();menu()}}
     if(t.dataset.a==='share')share();
+    if(t.dataset.a==='ladder'){close();ladderSetup();return}
     if(t.dataset.a==='leave'&&confirm('이 폰에서 라운드를 나갈까요? 기록은 다른 폰에 그대로 남아요.')){if(es)es.close();S=null;localStorage.removeItem(KEY);outbox=[];save();history.replaceState(null,'',location.pathname);close()}
     
     if(t.dataset.logo){C.logo=+t.dataset.logo;save();if(location.search.includes('logo='))history.replaceState(null,'',location.pathname+location.hash);close();menu();return}
