@@ -1,1 +1,9 @@
-{"id": "w1188529885", "status": "claimed", "pc": "JLEE", "ts": 1797825264}
+{
+ "id": "w1188529885",
+ "status": "ok",
+ "pc": "JLEE",
+ "ts": 1797825488,
+ "filled": 18,
+ "added": 0,
+ "note": "블로그 미터 거리와 GolfPass 화이트(yd) 환산이 10m 안으로 일치. 레이는 GolfPass 한 곳뿐이라 제외"
+}
