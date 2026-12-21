@@ -1,1 +1,9 @@
-{"id": "r6955198", "status": "claimed", "pc": "JLEE", "ts": 1797825031}
+{
+ "id": "r6955198",
+ "status": "ok",
+ "pc": "JLEE",
+ "ts": 1797825223,
+ "filled": 18,
+ "added": 0,
+ "note": "공식 홀 안내 REGULAR 티(m). 1~9 강나루, 10~18 산마루, 파 전부 일치"
+}
