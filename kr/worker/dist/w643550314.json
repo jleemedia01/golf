@@ -1,7 +1,1 @@
-{
- "id": "w643550314",
- "status": "skip",
- "pc": "CLOUD-122114",
- "ts": 1797831044,
- "note": "세 번째 9홀: aigolflab 은 천왕봉 4 4 3 4 4 5 3 4 5, 지왕봉 5 4 4 3 4 5 3 4 4, 인왕봉 5 4 3 4 5 3 4 4 4 로 적음 — 저장된 인왕봉 파가 거기서는 천왕봉이라 이름이 엇갈림(GolfPass 이름이 틀렸을 수 있음). 공식 http://www.mudeungsancc.com/html/course.asp , https://mudeungsancc.com/html/v2_course02_2.asp 는 클라우드에서 안 열림 — 회사 PC에서 이름부터 확인 필요"
-}
+{"id": "w643550314", "status": "claimed", "pc": "JLEE", "ts": 1797831106}
