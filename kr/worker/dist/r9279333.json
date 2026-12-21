@@ -1,1 +1,7 @@
-{"id": "r9279333", "status": "claimed", "pc": "CLOUD-122114", "ts": 1797831900}
+{
+ "id": "r9279333",
+ "status": "skip",
+ "pc": "CLOUD-122114",
+ "ts": 1797832005,
+ "note": "GolfPass 홀별 표에 화이트 행이 없고(블랙·블루·레드) 티 이름이 티 표와 어긋남. 북 코스는 aigolflab 파(4 3 4 5 3 4 4 4 5)가 동 코스와 똑같아 복사로 의심. 공식 pinxgc.thepinx.co.kr 코스 페이지를 회사 PC에서 확인 필요"
+}
