@@ -1,1 +1,7 @@
-{"id": "w377809092", "status": "claimed", "pc": "JLEE", "ts": 1797835454}
+{
+ "id": "w377809092",
+ "status": "skip",
+ "pc": "JLEE",
+ "ts": 1797835847,
+ "note": "필드·밸리 화이트 거리 미확인. 공식 https://www.century21cc.co.kr/course_field 는 백 티(yd)만. golfify·GolfPass 홀별 화이트(필드 3017~3022yd, 밸리 3064yd)는 KGA 레이팅표 기준 총거리(필드 약 3157, 밸리 약 3204yd)와 4% 차이라 제외"
+}
