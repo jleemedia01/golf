@@ -1,1 +1,7 @@
-{"id": "r10359018", "status": "claimed", "pc": "JLEE", "ts": 1797832211}
+{
+ "id": "r10359018",
+ "status": "skip",
+ "pc": "JLEE",
+ "ts": 1797832413,
+ "note": "par 불일치로 거리 미입력: 1번홀 저장 3/블로그 4(190m), 6번홀 저장 4/블로그 5(380m), 합 저장 32 vs 블로그 34. 화이트 m 거리 190 270 200 100 135 380 120(다른 글 130) 410 100. 저장 파 확인 필요. https://blog.naver.com/leews0126/223435827128 https://blog.naver.com/hibarbie17/222682729259 https://blog.naver.com/smari6367/222290770296 . jinsangolf.com 은 접속 불가(DNS)"
+}
