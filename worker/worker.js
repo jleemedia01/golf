@@ -352,22 +352,28 @@ async function scan(req, env, h) {
   const names = (Array.isArray(b.names) ? b.names : []).map(x => clip(String(x), 16)).slice(0, 8);
   const pars = (Array.isArray(b.pars) ? b.pars : []).map(x => +x || 0).slice(0, 36);
   const prompt = `이 사진은 한국 골프 스코어 화면이다(골프장 캐디 태블릿 스마트스코어 화면, 종이 스코어카드, 또는 스크린골프 결과 화면).
-각 선수의 홀별 타수를 읽어라.
-- 이 방 선수 이름: ${names.join(', ') || '(모름)'} — 사진의 이름과 같은 사람이면 이 이름을 그대로 써라. 닉네임·성만 다를 수 있다.
-- 이 코스의 홀별 파: ${pars.join(',') || '(모름)'}.
-- 화면이 파 기준 상대값(0, 1, -1, +2, ●, ○ 등)으로 보이면 파를 더해 실제 타수로 바꿔라. 이미 타수면 그대로.
-- 전반(OUT)·후반(IN)·합계(TOTAL) 칸은 빼고 홀 칸만. 안 보이거나 빈 홀은 0.
-- 홀 순서는 1번 홀부터. 후반이 10번부터 시작하면 이어서 적어라.
-반드시 JSON만 출력: {"players":[{"name":"이름","scores":[홀1,홀2,...]}],"note":"읽기 어려웠던 점(없으면 빈 문자열)"}`;
+표를 칸 그대로 옮겨 적어라. 계산하거나 바꾸지 마라.
+- "pars": PAR(파) 줄이 보이면 그 홀별 숫자. 안 보이면 [].
+- 선수마다 "cells": 홀 칸에 적힌 글자 그대로(예 "0", "+1", "-1", "5", "●"). 빈칸은 "".
+- 전반(OUT)·후반(IN)·합계(TOTAL) 칸은 빼고 홀 칸만, 1번 홀부터 순서대로. 후반 표가 따로 있으면 이어서.
+- 이 방 선수 이름: ${names.join(', ') || '(모름)'} — 사진의 이름이 이 중 한 사람이면 그 이름을 써라.
+반드시 JSON만 출력: {"pars":[...],"players":[{"name":"이름","cells":["0","+1",...]}],"note":"읽기 어려웠던 점(없으면 빈 문자열)"}`;
   const model = env.SCAN_MODEL || '@cf/mistralai/mistral-small-3.1-24b-instruct';
   let out;
   try {
-    out = await env.AI.run(model, { messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: img } }] }], max_tokens: 1500, temperature: 0 });
+    out = await env.AI.run(model, { messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: img } }] }], max_tokens: 1800, temperature: 0 });
   } catch (e) { return J(h, { error: 'ai', detail: String(e).slice(0, 200) }, 502) }
   const txt = typeof out === 'string' ? out : (out.response && typeof out.response === 'object' ? JSON.stringify(out.response) : (out.response || (out.choices && out.choices[0] && out.choices[0].message && out.choices[0].message.content) || ''));
   const m = String(txt).match(/\{[\s\S]*\}/);
   let j = null; try { j = JSON.parse(m ? m[0] : txt) } catch (e) {}
   if (!j || !Array.isArray(j.players)) return J(h, { error: 'read', raw: String(txt).slice(0, 400) }, 422);
-  const players = j.players.slice(0, 8).map(p => ({ name: clip(String(p.name || ''), 16), scores: (Array.isArray(p.scores) ? p.scores : []).slice(0, 36).map(v => { v = Math.round(+v || 0); return v >= 1 && v <= 15 ? v : 0 }) })).filter(p => p.scores.some(v => v));
+  // 계산은 여기서: 상대값(0, +1, -1 …)이면 파를 더해 타수로
+  const ipar = (Array.isArray(j.pars) ? j.pars : []).map(x => parseInt(x, 10) || 0);
+  const parOf = i => (ipar.length >= 9 && ipar[i] >= 3 && ipar[i] <= 6) ? ipar[i] : (pars[i] || 4);
+  const rows = j.players.slice(0, 8).map(p => ({ name: clip(String(p.name || ''), 16), cells: (Array.isArray(p.cells) ? p.cells : Array.isArray(p.scores) ? p.scores : []).slice(0, 36).map(c => String(c == null ? '' : c).trim()) }));
+  const all = rows.flatMap(r => r.cells).filter(c => c !== ''), nums = all.map(c => c.replace(/[^0-9+\-]/g, '')).filter(c => /^[+-]?\d+$/.test(c));
+  const rel = all.some(c => /^[+-]\d/.test(c)) || (nums.length > 4 && nums.filter(c => +c === 0).length >= 1 && nums.every(c => +c <= 4));
+  const val = (c, i) => { if (/^[●○◯]$/.test(c)) return parOf(i) + (c === '●' ? 0 : 0); const t = c.replace(/[^0-9+\-]/g, ''); if (!/^[+-]?\d+$/.test(t)) return 0; const v = rel ? parOf(i) + parseInt(t, 10) : parseInt(t, 10); return v >= 1 && v <= 15 ? v : 0 };
+  const players = rows.map(r => ({ name: r.name, scores: r.cells.map(val) })).filter(p => p.scores.some(v => v));
   return J(h, { ok: true, players, note: clip(String(j.note || ''), 120) });
 }
