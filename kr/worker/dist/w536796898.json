@@ -1,1 +1,7 @@
-{"id": "w536796898", "status": "claimed", "pc": "JLEE", "ts": 1797829723}
+{
+ "id": "w536796898",
+ "status": "skip",
+ "pc": "JLEE",
+ "ts": 1797829951,
+ "note": "공식 홀 그림(o2resort.com/GLF/mountainCourse.jsp·skyCourse.jsp·hillCourse.jsp)에 27홀 R/T 거리가 있으나 단위 표기 없음. 시설표(ccGuide.jsp) yds 합계 3018/4265/3237은 R/T 합 3027/3145/2693, C/T 합 3285/3375/3065와 일관되게 맞지 않음. golfify.io·hole19는 C/T 값을 옮긴 것(hole19는 yds 표기)이라 단위 확정 못 함"
+}
