@@ -1,1 +1,7 @@
-{"id": "w447703438", "status": "claimed", "pc": "JLEE", "ts": 1797836282}
+{
+ "id": "w447703438",
+ "status": "skip",
+ "pc": "JLEE",
+ "ts": 1797836407,
+ "note": "공식 https://www.orangedunesyj.com/course-guide 그림(img/course-guide.17d2035b.png)에 East/West 홀별 화이트 m 있음(East 2912, West 2816). East 파는 저장값 일치, West는 불일치: 공식 4,4,3,4,4,3,5,4,5 / 저장 4,4,3,4,3,5,4,5,4 (14~18번 홀 다름). 파 수정 후 거리 입력 필요. East 화이트 334,313,139,485,141,319,445,343,393 / West 300,316,115,322,337,171,476,339,440"
+}
