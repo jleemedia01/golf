@@ -1,1 +1,7 @@
-{"id": "w690618087", "status": "claimed", "pc": "CLOUD-122114", "ts": 1797831176}
+{
+ "id": "w690618087",
+ "status": "skip",
+ "pc": "CLOUD-122114",
+ "ts": 1797831312,
+ "note": "출처 충돌: golfingrecord 의 White(6642)는 Hole19 블랙(6658)과 같은 m 값이고, GolfPass 화이트는 6389yd(5842m)로 다름. 화이트 확인할 두 번째 자료 없음. 공식 http://www.zensfield.com/pagesite/course/one/hole01.asp 는 클라우드에서 안 열림 — 회사 PC에서 확인 필요"
+}
