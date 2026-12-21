@@ -1,9 +1,9 @@
 {
  "id": "w551202442",
  "status": "review",
- "pc": "CLOUD-122010",
- "note": "123골프클럽(고양 덕양구) 실제 골프장이나 Hole19 스코어카드는 6홀(파23), 설명은 12홀로 서로 다름 — 9/18홀 형식 아님. https://www.hole19golf.com/courses/123-golf-club , https://www.ktriptips.com/eng/leisure/4220709",
- "at": "2026-12-20T10:19:36",
- "round": 2,
- "ts": 1797729576
+ "pc": "JLEE",
+ "note": "공식 홈페이지(https://123golfclub.co.kr/sub/sub0302.php)에서 6홀(파3,5,4,4,3,4)로 확인. 6홀은 입력 불가",
+ "at": "2026-12-21T11:15:04",
+ "round": 3,
+ "ts": 1797819304
 }
