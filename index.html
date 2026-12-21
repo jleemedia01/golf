@@ -504,7 +504,7 @@ function checkWho(){if(!S||!S.course||!players().length||document.querySelector(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S&&myNm()&&now()-lastHere>10*60e3){emit({t:'here',n:myNm()});lastHere=now()}});
 
 // ---------- 거리 지도: 카카오 위성지도 + 폰 GPS (내 위치 → 핀, 지도에서 찍은 곳까지) ----------
-const KKEY='8fe2250e7d78e760a9eef7acc551748f';let KM=null;
+const KKEY='acab30ebaf08b0a9ab3557e5e3c23a21';let KM=null;
 function kakaoReady(){return KM||(KM=new Promise((res,rej)=>{const s=document.createElement('script');s.src=`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${KKEY}&autoload=false`;
   s.onload=()=>{try{kakao.maps.load(()=>res(kakao))}catch(e){KM=null;rej(e)}};s.onerror=()=>{KM=null;rej('load')};document.head.appendChild(s)}))}
 // 카카오 지도가 안 열릴 때(키·도메인 설정 문제 등) 키 없이 쓰는 위성지도(Leaflet + Esri World Imagery)로 대신 연다. 카카오 지도 API 모양 그대로 흉내.
