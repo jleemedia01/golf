@@ -45,7 +45,8 @@ const fURL=id=>`${API}/api/r/${RK}/f/${id}`;
 const fmt=d=>d===0?'E':(d>0?'+'+d:''+d);
 let D=null,M=[];
 function cls(v,p){if(!v)return'';const d=v-p;return d<=-2?'e':d===-1?'b':d===1?'o1':d>=2?'o2':''}
-function av(p,mood){return p.img?`<img class="av" src="${p.img}" alt="">`:`<img class="av" src="img/char/${(p.c|0)%6}_${mood}.webp" alt="">`}
+const PHC=['m1','m2','m3','m4','w1','w2','w3','w4'];
+function av(p,mood){const c=p.c|0;return p.img?`<img class="av" src="${p.img}" alt="">`:c>=6&&c<14?`<img class="av" src="img/char/${PHC[c-6]}.webp" alt="">`:`<img class="av" src="img/char/${c%6}_${mood}.webp" alt="">`}
 function render(){const A=document.getElementById('app');if(!RK){A.innerHTML='<div class="wrap"><div class="card">앨범 주소가 올바르지 않아요.</div></div>';return}
   if(!D){A.innerHTML='<div class="hero"><div class="wrap"><div class="k">⛳ 골프콩 라운드 앨범</div><h1>앨범을 찾지 못했어요</h1><div class="d">라운드에서 앨범 공유를 다시 눌러 주세요.</div></div></div>';return}
   const P=D.players.map(p=>{let s=0,par=0,c=0;p.sc.forEach((v,i)=>{if(v){s+=v;par+=D.pars[i];c++}});return{...p,s,d:s-par,cnt:c}}).sort((a,b)=>(a.cnt?a.d:999)-(b.cnt?b.d:999));
