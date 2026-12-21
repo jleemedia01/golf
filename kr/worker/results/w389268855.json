@@ -1,9 +1,10 @@
 {
  "id": "w389268855",
- "status": "review",
- "pc": "CLOUD-122010-now",
- "note": "54홀(Apple/Orange/Tomato 등). Hole19 Apple-Orange, GolfPass Apple/Tomato, golfingrecord 단일 18홀 카드가 서로 맞지 않아 코스 매칭 불가",
- "at": "2026-12-20T10:47:06",
- "round": 2,
- "ts": 1797731227
+ "status": "ok",
+ "pc": "JLEE",
+ "note": "공식 코스소개 표. Apple은 표에 빈칸이 있고 합계가 안 맞아 거리 0. Tomato·Apple 핸디캡은 미정/중복이라 0",
+ "at": "2026-12-21T11:22:58",
+ "round": 3,
+ "ts": 1797819779,
+ "holes": 27
 }
