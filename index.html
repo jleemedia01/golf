@@ -466,12 +466,15 @@ async function runUploads(){if(upBusy)return;upBusy=true;
   upBusy=false;UPQ=UPQ.filter(u=>!u.done);render()}
 function viewMedia(id){const L=Object.values(S.media||{}).sort((a,b)=>a.h-b.h||a.t-b.t);let k=L.findIndex(m=>m.id===id);if(k<0)return;
   const box=document.createElement('div');box.className='mview';document.body.appendChild(box);
-  const show=()=>{const m=L[k];box.innerHTML=`<div class="mtop"><span>${m.h+1}번 홀 · ${esc(m.who||'')}</span>${m.by===ME?'<button data-mx="del">지우기</button>':''}<button data-mx="close">닫기 ✕</button></div>
+  const show=()=>{const m=L[k];box.innerHTML=`<div class="mtop"><span>${m.h+1}번 홀 · ${esc(m.who||'')}</span><button data-mx="dl">저장</button>${m.by===ME?'<button data-mx="del">지우기</button>':''}<button data-mx="close">닫기 ✕</button></div>
     <div class="mbody">${m.k==='v'?`<video src="${mURL(m.id)}" controls playsinline autoplay poster="${m.th?mURL(m.th):''}"></video>`:`<img src="${mURL(m.id)}" alt="">`}</div>
     <div class="mnav"><button data-mx="prev" ${k?'':'disabled'}>‹ 이전</button><span>${k+1} / ${L.length}</span><button data-mx="next" ${k<L.length-1?'':'disabled'}>다음 ›</button></div>`};
   show();box.addEventListener('click',async e=>{const b=e.target.closest('[data-mx]');if(!b)return;const a=b.dataset.mx;
-    if(a==='close'){box.remove();return}if(a==='prev'&&k>0){k--;show()}if(a==='next'&&k<L.length-1){k++;show()}
+    if(a==='close'){box.remove();return}if(a==='dl'){mediaSave([L[k]]);return}if(a==='prev'&&k>0){k--;show()}if(a==='next'&&k<L.length-1){k++;show()}
     if(a==='del'&&confirm('이 사진·영상을 지울까요? 모두의 화면에서 사라져요.')){const m=L[k];try{await fetch(`${mURL(m.id)}?by=${ME}`,{method:'DELETE'})}catch(_){}emit({t:'md',id:m.id,del:1});box.remove();render()}})}
+// 방 앨범 사진·영상 내려받기 (사진 앱 저장 / 파일·ZIP) — save.js
+function mediaSave(list){if(!window.GKSave){toast('잠시 후 다시 눌러 주세요');return}const L=list||Object.values(S.media||{});if(!L.length){toast('아직 올린 사진·영상이 없어요');return}
+  GKSave.open(L,mURL,list&&list.length===1?(list[0].k==='v'?'영상 저장':'사진 저장'):`${S.course?S.course.name+' ':''}방 앨범 저장`)}
 function albumData(){const P=players();return{v:1,room:S.room,course:S.course.name,date:(d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(new Date(S.start||now())),pars:S.course.holes.map(h=>h.par),
   players:P.map(p=>({n:p.n,c:p.c|0,img:p.img||null,sc:S.course.holes.map((_,i)=>sc(p.id,i))})),t:now()}}
 let snapT=null;
@@ -1085,7 +1088,7 @@ function cardView(){const P=players(),n=NH(),halves=n>9?[[0,9],[9,n]]:[[0,n]];
   +halves.map(([a,b])=>`<div class="card tbl"><table><tr><th></th>${S.course.holes.slice(a,b).map((x,k)=>`<th>${a+k+1}${isBae(a+k)?'<small>🔥</small>':''}</th>`).join('')}<th>계</th></tr>
   <tr><th>파</th>${S.course.holes.slice(a,b).map(x=>`<th>${x.par}</th>`).join('')}<th>${S.course.holes.slice(a,b).reduce((s,x)=>s+x.par,0)}</th></tr>
   ${P.map(p=>{let s=0;const cells=[];for(let i=a;i<b;i++){const v=sc(p.id,i),d=v-hole(i).par;s+=v;cells.push(`<td data-go="${i}"><span class="${v?'k '+KC[kind(v,hole(i).par)]:''}">${v||'·'}</span></td>`)}
-    return `<tr><td class="n">${esc(p.n)}</td>${cells.join('')}<td class="tot">${s||''}</td></tr>`}).join('')}</table></div>`).join('')+netCard()+(window.FUN?FUN.cardBtn()+'<div style="height:8px"></div>':'')+`<button class="btn o" data-a="sharecard" style="margin:4px 0 8px">📸 결과 카드 만들어 단톡방에 공유</button><button class="btn l" data-a="reel" style="margin:0 0 8px">🎬 쇼츠 영상 만들기 (세로 영상)</button>${MEDIA_OK&&S.mk?`<button class="btn l" data-a="album" style="margin:0 0 16px">🖼️ 라운드 앨범 (사진·영상·스코어) 공유</button>`:''}`}
+    return `<tr><td class="n">${esc(p.n)}</td>${cells.join('')}<td class="tot">${s||''}</td></tr>`}).join('')}</table></div>`).join('')+netCard()+(window.FUN?FUN.cardBtn()+'<div style="height:8px"></div>':'')+`<button class="btn o" data-a="sharecard" style="margin:4px 0 8px">📸 결과 카드 만들어 단톡방에 공유</button><button class="btn l" data-a="reel" style="margin:0 0 8px">🎬 쇼츠 영상 만들기 (세로 영상)</button>${MEDIA_OK&&S.mk&&Object.keys(S.media||{}).length?`<button class="btn l" data-a="msave" style="margin:0 0 8px">📥 방 앨범 사진·영상 모두 저장 (${Object.keys(S.media||{}).length}개)</button>`:''}${MEDIA_OK&&S.mk?`<button class="btn l" data-a="album" style="margin:0 0 16px">🖼️ 라운드 앨범 (사진·영상·스코어) 공유</button>`:''}`}
 
 // ---------- 시작 ----------
 let HOME=false,KALL=null,NEAR=null;
@@ -1248,6 +1251,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   if(a==='unstash'){if(!unstash())toast('돌아갈 라운드를 찾지 못했어요');return}
   if(a==='invite'){inviteSheet(false);return}
   if(a==='album'){shareAlbum();return}
+  if(a==='msave'){mediaSave();return}
   if(a==='gpson'){C.gps=true;save();gpsWatch();render();return}
   if(a==='setg'){if(!ME_POS){toast('위치를 아직 못 잡았어요');return}if(ME_POS.acc>30){toast(`GPS 오차가 커요(±${Math.round(ME_POS.acc)}m). 잠시 뒤 다시 눌러 주세요`);return}// 위치정보법: 내 GPS 좌표는 서버로 보내지 않고 이 폰에만 저장한다 (동반자와 나누려면 거리 지도에서 핀을 직접 찍는다)
     apply({t:'g',h:S.cur,p:[+ME_POS.p[0].toFixed(6),+ME_POS.p[1].toFixed(6)],ts:now()},false);save();toast('이 홀 그린 위치를 이 폰에 저장했어요');render();return}
@@ -1268,6 +1272,7 @@ fetch('kr/courses.json').then(r=>r.json()).then(j=>{KALL=j.courses.filter(c=>c.l
   if(S){location.hash='r-'+S.room;render();live();pull();flush();setTimeout(checkWho,2500)}else render();gpsWatch()})();
 
 </script>
+<script src="save.js?v=1"></script>
 <script src="look.js?v=1"></script>
 <script src="fun.js?v=1"></script>
 <script>

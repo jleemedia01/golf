@@ -62,7 +62,7 @@ function cors(req, env) {
     'Access-Control-Allow-Origin': ok ? o : 'https://jleemedia01.github.io',
     'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type,X-Meta,Range,Authorization',
-    'Access-Control-Expose-Headers': 'Content-Range,Accept-Ranges,Content-Length',
+    'Access-Control-Expose-Headers': 'Content-Range,Accept-Ranges,Content-Length,Content-Disposition',
     'Access-Control-Max-Age': '86400', 'Vary': 'Origin'
   };
 }
@@ -76,7 +76,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
     const u = new URL(req.url), p = u.pathname.split('/').filter(Boolean);
     try {
-      if (p[0] !== 'api') return J(h, { ok: true, name: 'golfkong-api', rooms: true, tts: !!env.TYPECAST_API_KEY, login: !!(env.KAKAO_REST && env.KAKAO_SECRET) });
+      if (p[0] !== 'api') return J(h, { ok: true, name: 'golfkong-api', rooms: true, keep: Math.max(2, Math.min(3650, +env.KEEP_DAYS || 60)), tts: !!env.TYPECAST_API_KEY, login: !!(env.KAKAO_REST && env.KAKAO_SECRET) });
       // 카카오 로그인 (선택): 기록을 계정에 보관. 방 참가에는 필요 없음
       if (p[1] === 'kakao') return kakao(req, env, u, p, h);
       if (p[1] === 'me') return me(req, env, p, h);
@@ -109,11 +109,13 @@ export default {
         const body = await req.arrayBuffer();
         if (!body.byteLength || body.byteLength > max) return J(h, { error: 'too big', max }, 413);
         const id = ID.test(meta.id || '') ? meta.id : rid();
+        // 보관 기간: 올린 날부터 KEEP_DAYS일 뒤 자동 삭제 (그 전에 각자 내려받기)
+        const ttl = Math.max(2, Math.min(3650, +env.KEEP_DAYS || 60)) * 86400;
         const m = { id, k: ct.startsWith('video') ? 'v' : 'p', ct, sz: body.byteLength, h: Math.max(0, Math.min(99, meta.h | 0)),
-          by: clip(meta.by, 24), who: clip(meta.who, 24), w: meta.w | 0, hh: meta.hh | 0, d: +meta.d || 0, th: clip(meta.th, 24), t: Date.now() };
-        await env.MEDIA.put(`f:${rk}:${id}`, body, { metadata: { ct, size: body.byteLength } });
+          by: clip(meta.by, 24), who: clip(meta.who, 24), w: meta.w | 0, hh: meta.hh | 0, d: +meta.d || 0, th: clip(meta.th, 24), t: Date.now(), x: Date.now() + ttl * 1000 };
+        await env.MEDIA.put(`f:${rk}:${id}`, body, { metadata: { ct, size: body.byteLength }, expirationTtl: ttl });
         if (meta.thumb) return J(h, { ok: true, item: { id, thumb: 1 } });  // 동영상 미리보기 그림: 목록에는 안 넣음
-        await env.MEDIA.put(`m:${rk}:${id}`, '', { metadata: m });
+        await env.MEDIA.put(`m:${rk}:${id}`, '', { metadata: m, expirationTtl: ttl });
         return J(h, { ok: true, item: m });
       }
       // 목록: GET /api/r/<rk>/media
@@ -132,6 +134,11 @@ export default {
         if (!r.value) return J(h, { error: 'not found' }, 404);
         const buf = r.value, size = buf.byteLength, ct = (r.metadata || {}).ct || 'application/octet-stream';
         const base = { ...h, 'Content-Type': ct, 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=31536000, immutable' };
+        // ?dl=1 이면 브라우저가 바로 파일로 저장 (앨범의 '저장' 버튼이 실패할 때 쓰는 길)
+        if (u.searchParams.has('dl')) {
+          const ex = ct.includes('quicktime') ? 'mov' : ct.includes('webm') ? 'webm' : ct.startsWith('video') ? 'mp4' : ct.includes('png') ? 'png' : 'jpg';
+          base['Content-Disposition'] = `attachment; filename="golfkong-${p[4]}.${ex}"`;
+        }
         const range = req.headers.get('Range');
         const m = range && /bytes=(\d*)-(\d*)/.exec(range);
         if (m) {

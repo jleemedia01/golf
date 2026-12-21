@@ -10,6 +10,8 @@ ALLOWED_ORIGINS = "https://jleemedia01.github.io,https://golfkong.jleemedia.co.k
 MAX_BYTES = "24000000"
 # 라운드(방) 하나에 올릴 수 있는 사진·영상 수
 MAX_ITEMS = "400"
+# 방 앨범 사진·영상 보관 기간(일). 지나면 자동 삭제 — 그 전에 각자 내려받기
+KEEP_DAYS = "60"
 # 배포할 때 아래에 KV(MEDIA) 연결이 자동으로 붙습니다 (.github/workflows/deploy-worker.yml)
 
 # 실시간 방 (Durable Object, SQLite 저장 — 무료 요금제 가능)

@@ -37,6 +37,7 @@ th{color:var(--mute);font-size:11px}td.n{text-align:left;font-weight:800;positio
 .mnav{justify-content:space-between;padding:10px 14px calc(14px + env(safe-area-inset-bottom))}
 </style></head><body>
 <div id="app"><div class="hero"><div class="wrap"><div class="k">⛳ 골프콩 라운드 앨범</div><h1>불러오는 중…</h1></div></div></div>
+<script src="save.js?v=1"></script>
 <script>
 const API=(()=>{try{return localStorage.getItem('gk-api')}catch(e){}})()||'https://golfkong-api.jleemedia01.workers.dev';
 const RK=(location.hash.match(/(\d{6}-[a-z0-9]{8,16})/)||[])[1];
@@ -58,14 +59,18 @@ function render(){const A=document.getElementById('app');if(!RK){A.innerHTML='<d
   <div class="card">${P.map((p,k)=>`<div class="pr${k===0&&p.cnt?' first':''}"><span class="rk">${k===0&&p.cnt?'👑':k+1}</span>${av(p,k===0&&p.cnt?'wow':k===P.length-1&&p.cnt?'sad':'happy')}<b>${esc(p.n)}</b><span class="ts">${p.cnt?p.s:'–'}</span><span class="td ${p.d<0?'u':p.d>0?'ov':''}">${p.cnt?fmt(p.d):''}</span></div>`).join('')}</div>
   ${halves.map(([a,b])=>`<div class="card tbl"><table><tr><th></th>${D.pars.slice(a,b).map((x,k)=>`<th>${a+k+1}</th>`).join('')}<th>계</th></tr><tr><th>파</th>${D.pars.slice(a,b).map(x=>`<th>${x}</th>`).join('')}<th>${D.pars.slice(a,b).reduce((s,x)=>s+x,0)}</th></tr>
    ${D.players.map(p=>{let t=0;const c=[];for(let i=a;i<b;i++){const v=p.sc[i]||0;t+=v;c.push(`<td><span class="k ${cls(v,D.pars[i])}">${v||'·'}</span></td>`)}return `<tr><td class="n">${esc(p.n)}</td>${c.join('')}<td class="t">${t||''}</td></tr>`}).join('')}</table></div>`).join('')}
-  ${M.length?`<div class="card"><h2>📸 사진·영상</h2>${Object.keys(byH).sort((a,b)=>a-b).map(h=>`<div class="hole"><h3>${+h+1}번 홀 · 파${D.pars[h]||''}</h3><div class="grid">${byH[h].map(m=>`<button data-m="${m.id}"><img loading="lazy" src="${fURL(m.k==='v'?(m.th||m.id):m.id)}" alt="">${m.k==='v'?'<span class="ply">▶</span>':''}${m.who?`<span class="who">${esc(m.who)}</span>`:''}</button>`).join('')}</div></div>`).join('')}</div>`:''}
+  ${M.length?`<div class="card"><h2>📸 사진·영상 ${M.length}개</h2><button class="btn" id="sv" style="margin:0 0 6px">📥 모두 저장 (릴스 재료로)</button>${keepNote()}${Object.keys(byH).sort((a,b)=>a-b).map(h=>`<div class="hole"><h3>${+h+1}번 홀 · 파${D.pars[h]||''}</h3><div class="grid">${byH[h].map(m=>`<button data-m="${m.id}"><img loading="lazy" src="${fURL(m.k==='v'?(m.th||m.id):m.id)}" alt="">${m.k==='v'?'<span class="ply">▶</span>':''}${m.who?`<span class="who">${esc(m.who)}</span>`:''}</button>`).join('')}</div></div>`).join('')}</div>`:''}
   <div style="margin:16px 0 8px"><button class="btn" id="sh">이 앨범 공유하기</button></div>
   <div style="margin:0 0 30px"><a class="btn l" href="./">⛳ 골프콩으로 우리도 라운드 기록하기</a></div>
   <p class="mute" style="text-align:center;font-size:12px;margin-bottom:30px">골프콩 · 동반자랑 같이 웃으면서 치는 스코어카드</p></div>`;
+  const sv=document.getElementById('sv');if(sv)sv.onclick=()=>window.GKSave&&GKSave.open(M,fURL,`${D.course} 방 앨범 저장`);
   document.getElementById('sh').onclick=()=>{const url=location.href,text=`⛳ ${D.course} 라운드 앨범`;if(navigator.share)navigator.share({title:'골프콩 라운드 앨범',text,url}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(url);alert('링크를 복사했어요')}}}
+// 보관 기간 안내: 가장 먼저 지워질 항목 기준
+function keepNote(){const xs=M.map(m=>m.x).filter(Boolean);if(!xs.length)return'<p class="mute" style="font-size:13px;margin:0 0 4px">사진·영상을 눌러 하나씩 저장할 수도 있어요.</p>';
+  const d=Math.max(0,Math.ceil((Math.min(...xs)-Date.now())/864e5));return `<p class="mute" style="font-size:13px;margin:0 0 4px">올린 날부터 일정 기간 뒤 자동으로 지워져요. 가장 먼저 지워지는 건 <b>${d}일 뒤</b>예요. 릴스에 쓸 건 미리 저장해 두세요.</p>`}
 function view(id){const L=M.slice().sort((a,b)=>a.h-b.h||a.t-b.t);let k=L.findIndex(m=>m.id===id);if(k<0)return;const box=document.createElement('div');box.className='mview';document.body.appendChild(box);
-  const show=()=>{const m=L[k];box.innerHTML=`<div class="mtop"><span>${m.h+1}번 홀 · ${esc(m.who||'')}</span><button data-x="c">닫기 ✕</button></div><div class="mbody">${m.k==='v'?`<video src="${fURL(m.id)}" controls playsinline autoplay poster="${m.th?fURL(m.th):''}"></video>`:`<img src="${fURL(m.id)}" alt="">`}</div><div class="mnav"><button data-x="p" ${k?'':'disabled'}>‹ 이전</button><span>${k+1} / ${L.length}</span><button data-x="n" ${k<L.length-1?'':'disabled'}>다음 ›</button></div>`};
-  show();box.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;const a=b.dataset.x;if(a==='c')box.remove();if(a==='p'&&k>0){k--;show()}if(a==='n'&&k<L.length-1){k++;show()}}}
+  const show=()=>{const m=L[k];box.innerHTML=`<div class="mtop"><span>${m.h+1}번 홀 · ${esc(m.who||'')}</span><button data-x="s">저장</button><button data-x="c">닫기 ✕</button></div><div class="mbody">${m.k==='v'?`<video src="${fURL(m.id)}" controls playsinline autoplay poster="${m.th?fURL(m.th):''}"></video>`:`<img src="${fURL(m.id)}" alt="">`}</div><div class="mnav"><button data-x="p" ${k?'':'disabled'}>‹ 이전</button><span>${k+1} / ${L.length}</span><button data-x="n" ${k<L.length-1?'':'disabled'}>다음 ›</button></div>`};
+  show();box.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;const a=b.dataset.x;if(a==='c')box.remove();if(a==='s'&&window.GKSave)GKSave.open([L[k]],fURL,L[k].k==='v'?'영상 저장':'사진 저장');if(a==='p'&&k>0){k--;show()}if(a==='n'&&k<L.length-1){k++;show()}}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)view(b.dataset.m)});
 async function load(){if(!RK){render();return}
   try{const [s,m]=await Promise.all([fetch(`${API}/api/r/${RK}/snap`),fetch(`${API}/api/r/${RK}/media`)]);D=s.ok?await s.json():null;M=m.ok?(await m.json()).items||[]:[]}catch(e){}
