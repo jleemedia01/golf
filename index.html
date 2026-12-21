@@ -235,10 +235,12 @@ const KEY='gk3-state',OUT='gk3-out',CFG='gk3-cfg';
 const ME=(()=>{let m=localStorage.getItem('gk2-me');if(!m){m=Math.random().toString(36).slice(2,10);localStorage.setItem('gk2-me',m)}return m})();
 const TOP=r=>'https://ntfy.sh/gk2-'+r;
 let S=null,view='hole',es=null,pollT=null,outbox=[],sending=false,status='ok',KIDX=null;
-let C={sound:true,remote:false,follow:true,ref:true,auto:true,gps:false,caddie:false,fun:true,look:'photo'};
+let C={sound:true,remote:false,follow:true,ref:true,auto:true,gps:false,caddie:true,fun:true,look:'photo'};
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 try{outbox=JSON.parse(localStorage.getItem(OUT))||[]}catch(e){}
 try{Object.assign(C,JSON.parse(localStorage.getItem(CFG))||{})}catch(e){}
+// 음성 캐디는 기본으로 켠다 (예전에 저장된 설정도 한 번 켜 줌)
+if(!(C.cv>=1)){C.caddie=true;C.cv=1;try{localStorage.setItem(CFG,JSON.stringify(C))}catch(e){}}
 const save=()=>{try{archive()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(OUT,JSON.stringify(outbox));localStorage.setItem(CFG,JSON.stringify(C))}catch(e){}};
 const now=()=>Date.now();
 
@@ -746,18 +748,18 @@ function caddieText(i){const h=hole(i),t=[`${i+1}번 홀, 파${h.par}`];
   const g=greenOf(i);if(C.gps&&ME_POS&&g){const d=gDist(ME_POS.p,g);if(d<1500)t.push(`지금 그린 가운데까지 ${Math.round(d)}미터`)}
   const pl=(h.plan||[])[0];if(pl)t.push(pl.replace(/[.。]$/,''));
   return t.join('. ')+'.'}
-function caddieSay(i,force){if(!S||!S.course||i<0||i>=NH())return;const txt=caddieText(i);
-  toast('🧑‍✈️ '+txt.split('. ').slice(0,3).join(' · '));
-  if(!C.sound){if(force)toast('🔇 소리가 꺼져 있어요. 메뉴에서 소리를 켜 주세요');return}
-  if(force)hush();speak([],txt,'hyelee')}
+function caddieSay(i,force){if(!S||!S.course||i<0||i>=NH())return;const txt=caddieText(i),h=hole(i);
+  if(force)hush();caddieBanner(`캐디 · ${i+1}번 홀`,`파${h.par}${h.m?' · '+h.m+'m':''}`,txt.split('. ').slice(1,3).join(' · ')||'좋은 샷 기대할게요!',C.sound?txt:null,'happy');
+  if(!C.sound&&force)toast('🔇 소리가 꺼져 있어요. 메뉴에서 소리를 켜 주세요')}
+// 캐디 안내를 캐디 얼굴이 나오는 배너로 (레프리 배너와 같은 자리)
+function caddieBanner(who,title,msg,say,mood){pushR({who,title,msg,bg:'linear-gradient(135deg,#1f5a43,#2f7d5f)',av:`<img class="rav" src="${cadImg(mood||'happy')}" alt="캐디">`,say:say?[[],say,'hyelee']:null,ms:say?Math.min(9000,2600+say.length*70):3400})}
 function caddieAuto(){if(!C.caddie||!S||!S.course||CAD.h===S.cur)return;CAD.h=S.cur;caddieSay(S.cur)}
 function caddieGps(){if(!C.caddie||!S||!S.course||!ME_POS||ME_POS.acc>30)return;const i=S.cur,me=ME_POS.p;
   const g=greenOf(i);
-  if(g&&!CAD.g[i]&&gDist(me,g)<22){CAD.g[i]=1;const left=players().some(p=>!sc(p.id,i));toast('⛳ 그린에 올라왔어요');
-    if(C.sound)speak([],'그린에 올라왔어요.'+(left?' 홀아웃하면 마이크 버튼을 누르고 스코어를 말해 주세요.':''),'hyelee')}
+  if(g&&!CAD.g[i]&&gDist(me,g)<22){CAD.g[i]=1;const left=players().some(p=>!sc(p.id,i));const sy='그린에 올라왔어요.'+(left?' 홀아웃하면 마이크 버튼을 누르고 스코어를 말해 주세요.':'');caddieBanner(`캐디 · ${i+1}번 홀`,'그린 도착 ⛳',left?'홀아웃하면 🎤로 스코어를 말해 주세요':'다음 홀로 가요',C.sound?sy:null,'wow')}
   if(i<NH()-1){const te=hole(i+1).te;if(te&&gDist(me,te)<35){
     if(holeDone(i)){if(S.cur===i&&!document.querySelector('.sheet')){S.cur=i+1;save();render();scrollTo(0,0)}}
-    else if(!CAD.t[i]){CAD.t[i]=1;toast(`${i+1}번 홀 스코어를 아직 다 안 넣었어요`);if(C.sound)speak([],`${i+2}번 홀 티에 왔어요. ${i+1}번 홀 스코어를 먼저 넣어 주세요.`,'hyelee')}}}}
+    else if(!CAD.t[i]){CAD.t[i]=1;caddieBanner(`캐디 · ${i+2}번 홀 티`,'잠깐요!',`${i+1}번 홀 스코어를 아직 다 안 넣었어요`,C.sound?`${i+2}번 홀 티에 왔어요. ${i+1}번 홀 스코어를 먼저 넣어 주세요.`:null,'sad')}}}}
 
 // ---------- 핸디 적용 순위 (돈 계산 없음) ----------
 function netCard(){const P=players();if(!P.some(p=>p.hd))return'';
@@ -1067,7 +1069,7 @@ function holeView(){const i=S.cur,h=hole(i),P=players();
     <div class="hinfo"><div class="n">${i+1}번 홀${isBae(i)?'<span class="bae">🔥배판</span>':''}</div><div class="s"><button class="parb" data-a="par" aria-label="이 홀 파 바꾸기">파${h.par} ✎</button>${h.m?' · '+h.m+'m':''}${h.hc?' · 핸디 '+h.hc:''}${h.t?' · '+esc(h.t):''}</div></div>
     <button class="arr" data-a="next" ${i<NH()-1?'':'disabled'} aria-label="다음 홀">›</button></div>${distLine(i)}
   <div class="strip">${S.course.holes.map((x,k)=>`<button data-h="${k}" class="${k===i?'c':''} ${holeDone(k)?'d':''}">${k+1}</button>`).join('')}</div>
-  <div class="card">${P.length?`<div class="tools">${P.some(p=>!sc(p.id,i))?`<button data-a="allpar">⛳ 남은 사람 모두 파</button>`:''}<button data-a="caddie">🧑‍✈️ 캐디</button><button data-a="mic" class="${recOn?'rec':''}">${recOn?'● 듣는 중… (다시 누르면 끝)':'🎤 말로 입력'}</button>${MEDIA_OK?`<button data-a="media" class="camb">📷 사진·영상</button>`:''}</div>`:''}${P.length?P.map(p=>{const v=sc(p.id,i),T=tot(p.id);
+  <div class="card">${P.length?`<div class="tools">${P.some(p=>!sc(p.id,i))?`<button data-a="allpar">⛳ 남은 사람 모두 파</button>`:''}<button data-a="caddie"><img src="${cadImg('happy')}" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:-6px;margin-right:4px">캐디</button><button data-a="mic" class="${recOn?'rec':''}">${recOn?'● 듣는 중… (다시 누르면 끝)':'🎤 말로 입력'}</button>${MEDIA_OK?`<button data-a="media" class="camb">📷 사진·영상</button>`:''}</div>`:''}${P.length?P.map(p=>{const v=sc(p.id,i),T=tot(p.id);
     return `<div class="pl"><button class="avb" data-ed="${p.id}" aria-label="${esc(p.n)} 캐릭터·목소리 바꾸기">${avatar(p,moodOf(v,h.par))}</button><div class="nm"><b>${esc(p.n)}</b><small>${T.n?`${T.s}타 <span class="${T.d<0?'u':T.d>0?'ov':''}">${fmtD(T.d)}</span>`:'—'}</small></div>
     <div class="stp"><button class="pm" data-m="${p.id}" aria-label="${esc(p.n)} 한 타 빼기">−</button>
     <button class="v ${v?KC[kind(v,h.par)]:'e'}" data-z="${p.id}" aria-label="${esc(p.n)} 점수">${v?`<b>${v}</b><i>${lblOf(v,h.par)}</i>`:`<b>–</b><i>탭=파</i>`}</button>
@@ -1173,7 +1175,7 @@ function menu(){const P=players();
   sheet(`<h2 style="margin-top:12px">메뉴</h2>
    <div class="card"><b>선수</b> <span class="mute" style="font-size:13px">얼굴을 누르면 캐릭터·목소리를 바꿔요</span>${P.map(p=>`<button class="it2" data-ed="${p.id}">${avatar(p,'happy','av sm')}<b>${esc(p.n)}</b><span class="mute">${(VOS.find(v=>v[0]===(p.vo||'hyelee'))||[])[1]||''} ›</span></button>`).join('')}
     <div class="row" style="margin-top:8px"><input class="t" id="np" placeholder="선수 추가" aria-label="새 선수 이름"><button class="btn s" style="width:80px;height:50px" data-a="padd">추가</button></div></div>
-   <div class="card">${[['sound','이 폰에서 리액션·레프리 소리 켜기'],['remote','다른 폰이 넣은 점수도 소리 내기'],['ref','레프리 (홀 위너·배판 안내)'],['follow','다른 폰이 다음 홀을 넣으면 따라가기'],['auto','모두 입력하면 자동으로 다음 홀'],['fun','🎲 홀 미션·이모지 던지기'],['gps','그린까지 거리 (GPS)'],['caddie','🧑‍✈️ 음성 캐디 — 홀마다 파·거리 안내, 그린 도착·다음 티 자동']].map(([k,t])=>`<label class="tg"><input type="checkbox" data-cf="${k}" ${C[k]?'checked':''}><span>${t}</span></label>`).join('')}</div>
+   <div class="card">${[['sound','이 폰에서 리액션·레프리 소리 켜기'],['remote','다른 폰이 넣은 점수도 소리 내기'],['ref','레프리 (홀 위너·배판 안내)'],['follow','다른 폰이 다음 홀을 넣으면 따라가기'],['auto','모두 입력하면 자동으로 다음 홀'],['fun','🎲 홀 미션·이모지 던지기'],['gps','그린까지 거리 (GPS)'],['caddie','음성 캐디 — 홀마다 파·거리 안내, 그린 도착·다음 티 자동']].map(([k,t])=>`<label class="tg"><input type="checkbox" data-cf="${k}" ${C[k]?'checked':''}><span>${t}</span></label>`).join('')}</div>
    <div class="card"><button class="btn o" data-a="ladder">☕ 그늘집 사다리타기</button><div style="height:8px"></div><a class="btn l" href="about.html" style="text-decoration:none">📖 골프콩 소개·사용법</a></div>
    <div class="card"><b>로고 시안</b><div class="cgrid" style="margin-top:8px;grid-template-columns:repeat(5,1fr)">${[1,2,3,4,5].map(k=>`<button data-logo="${k}" class="${LOGO()===k?'on':''}"><img src="img/logo/l${k}.webp" alt="시안 ${k}" style="object-fit:contain;border-radius:0"><span>시안 ${k}</span></button>`).join('')}</div></div>
    <div class="card"><b>캐디 레프리</b> <span class="mute" style="font-size:13px">위너·배판 안내할 때 나오는 캐디</span><div class="cgrid" style="margin-top:8px">${[5,1,2,3,4].map(k=>`<button data-cad="${k}" class="${(C.caddy||5)===k?'on':''}"><img src="${k===5?'img/caddy/k_happy.webp':'img/caddy/c'+k+'_happy.webp'}" alt="캐디 ${k}"><span>${k===5?'표정 캐디':'캐디 '+k}</span></button>`).join('')}</div></div>
