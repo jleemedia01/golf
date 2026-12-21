@@ -1,1 +1,7 @@
-{"id": "r11527738", "status": "claimed", "pc": "CLOUD-122114", "ts": 1797831699}
+{
+ "id": "r11527738",
+ "status": "skip",
+ "pc": "CLOUD-122114",
+ "ts": 1797831897,
+ "note": "GolfPass 블루/그린 표는 블루 코스 화이트만 있고 티 표와 코스 구분이 불분명, 그린 화이트 없음. Hole19 는 블루티만. 공식 https://hansung-cc.co.kr/sub/course02.asp (홈페이지 https://www.hansung-cc.co.kr/)는 클라우드에서 안 열림 — 회사 PC에서 홈페이지 주소와 함께 확인 필요"
+}
