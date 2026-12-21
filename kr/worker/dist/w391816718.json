@@ -1,1 +1,7 @@
-{"id": "w391816718", "status": "claimed", "pc": "JLEE", "ts": 1797828375}
+{
+ "id": "w391816718",
+ "status": "skip",
+ "pc": "JLEE",
+ "ts": 1797828532,
+ "note": "공식 사이트 코스공략(olympicsports.co.kr/course-introduction/strategy)에 홀별 379/351/186/375/544/416/369/525/190 있으나 티 색 표기 없음. Hole19 back 값(347·321…)에 1.0936을 곱한 수와 일치해 화이트인지 불명(표시는 m이지만 yd로 보임). 후기 블로그 2곳에도 화이트 거리 없음"
+}
