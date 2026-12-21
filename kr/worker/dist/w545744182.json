@@ -1,1 +1,9 @@
-{"id": "w545744182", "status": "claimed", "pc": "JLEE", "ts": 1797829723}
+{
+ "id": "w545744182",
+ "status": "ok",
+ "pc": "JLEE",
+ "ts": 1797829785,
+ "filled": 18,
+ "added": 0,
+ "note": "공식 코스 안내의 White Tee 홀별 거리(m)"
+}
