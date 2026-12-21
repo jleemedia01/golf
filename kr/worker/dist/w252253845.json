@@ -1,1 +1,9 @@
-{"id": "w252253845", "status": "claimed", "pc": "CLOUD-122113", "ts": 1797826294}
+{
+ "id": "w252253845",
+ "status": "ok",
+ "pc": "CLOUD-122113",
+ "ts": 1797826687,
+ "filled": 18,
+ "added": 18,
+ "note": "동: 파 GolfPass·aigolflab 일치. 서: 파 Hole19·aigolflab 일치(GolfPass 5번 파5 표기는 339yd·합계 파36 과 모순인 오기). 거리 GolfPass 레귤러 합계가 표기 m 총거리와 일치(3138m·2946m)"
+}
