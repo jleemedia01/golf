@@ -1,1 +1,7 @@
-{"id": "w691343112", "status": "claimed", "pc": "CLOUD-122114", "ts": 1797831699}
+{
+ "id": "w691343112",
+ "status": "skip",
+ "pc": "CLOUD-122114",
+ "ts": 1797831897,
+ "note": "GolfPass 화이트 홀별(레이크 3190yd=2917m)과 같은 곳 티 총거리(2996m)가 안 맞고 밸리도 마찬가지. Hole19 는 블랙만. 공식 https://www.clubd.com/theplayers/course/courseIntro.do , course_south/east/west.do 는 클라우드에서 안 열림 — 회사 PC에서 확인 필요"
+}
