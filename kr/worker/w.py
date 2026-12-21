@@ -7,6 +7,7 @@
 #   python kr/worker/w.py submit PC이름 ID 파일.json  검사 → kr/data/manual/ 에 넣고 올리기
 #   python kr/worker/w.py skip PC이름 ID 상태 "메모"   정보 없음 처리 (상태: no-site | no-info | not-golf | review)
 #   python kr/worker/w.py status                   전체 진행 상황
+#   python kr/worker/w.py left PC이름                이 PC가 할 남은 골프장 수
 import sys, os, json, re, time, subprocess, urllib.request, urllib.parse, html, ssl, datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -46,12 +47,15 @@ def push(msg, paths):
     return False
 
 def targets(): return json.load(open(os.path.join(W, 'targets.json'), encoding='utf-8'))['targets']
-def done_ids():
+def done_ids(pc='CLOUD'):
+    # PC(공식 사이트가 열리는 곳)에서는 클라우드가 '확인 필요'로 넘긴 곳을 한 번 더 본다. PC가 한 번 보면 끝.
+    on_pc = not pc.upper().startswith('CLOUD')
     out = set()
     for f in os.listdir(RESULTS):
         if not f.endswith('.json'): continue
         try: r = json.load(open(os.path.join(RESULTS, f), encoding='utf-8'))
         except Exception: continue
+        if on_pc and r.get('status') == 'review' and str(r.get('pc', '')).upper().startswith('CLOUD'): continue
         if r.get('status') == 'review' and r.get('round', 1) < 2: continue  # 확인 필요는 '파만 넣기' 규칙으로 한 번 더
         out.add(f[:-5])
     return out
@@ -60,8 +64,8 @@ def claim(pc, n=5):
     n = int(n)
     for attempt in range(6):
         sync()
-        done = done_ids(); now = time.time(); mine = []
-        order = sorted(targets(), key=lambda t: 0 if os.path.exists(os.path.join(RESULTS, t['id'] + '.json')) else 1)
+        done = done_ids(pc); now = time.time(); mine = []
+        order = sorted(targets(), key=lambda t: (0 if os.path.exists(os.path.join(RESULTS, t['id'] + '.json')) else 1, 0 if t.get('website') else 1))
         for t in order:
             if t['id'] in done: continue
             cf = os.path.join(CLAIMS, t['id'] + '.txt')
@@ -158,11 +162,13 @@ def check(path):
             if dist == 0: continue  # 거리 미확인 — 파만 넣기
             m = dist if d['unit'] == 'm' else dist * 0.9144
             lo, hi = LIM.get(par, (0, 9999))
+            if d.get('short') is True and par == 3: lo = 30
             if not lo <= m <= hi: errs.append(f'[{cn}] {i+1}번 홀 파{par}인데 {round(m)}m — 단위(m/yd)나 숫자를 다시 확인')
         pars = [r[0] for r in rows if isinstance(r, list) and r]
         tot = sum(p for p in pars if isinstance(p, int))
         n9 = len(rows) // 9
-        if not (32 * n9 <= tot <= 38 * n9): errs.append(f'[{cn}] 파 합계 {tot} — {len(rows)}홀이면 보통 {35*n9}~{36*n9}')
+        lo9 = 27 if d.get('short') is True else 32  # "short": true = 파3 전용·숏코스
+        if not (lo9 * n9 <= tot <= 38 * n9): errs.append(f'[{cn}] 파 합계 {tot} — {len(rows)}홀이면 보통 {35*n9}~{36*n9}')
         hcs = [r[1] for r in rows if isinstance(r, list) and len(r) == 3 and r[1]]
         if hcs and len(set(hcs)) != len(hcs): warns.append(f'[{cn}] 핸디캡 번호가 겹쳐요 (9홀 코스를 홀수/짝수로 매기는 곳이면 괜찮아요)')
     return errs, warns
@@ -213,6 +219,9 @@ def skip(pc, tid, status, note=''):
     sync(); rp = result(pc, tid, status, note)
     ok = push(f'kr worker {pc}: {tid} {status}', [rp]); print('DONE' if ok else 'PUSH-FAIL')
 
+def left(pc):
+    sync(); done = done_ids(pc); print(sum(t['id'] not in done for t in targets()))
+
 def status():
     sync(); T = targets(); R = {}
     for f in os.listdir(RESULTS):
@@ -233,4 +242,5 @@ if __name__ == '__main__':
     elif c == 'submit': submit(*r)
     elif c == 'skip': skip(*r)
     elif c == 'status': status()
+    elif c == 'left': left(r[0])
     else: print('모르는 명령', c)
