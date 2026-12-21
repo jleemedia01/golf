@@ -1,7 +1,1 @@
-{
- "id": "w548252089",
- "status": "skip",
- "pc": "CLOUD-122114",
- "ts": 1797830370,
- "note": "공식(clublonge) 표는 백티와 같은 거리(챔피언·마스터가 GolfPass 블랙과 일치)뿐이고 화이트 표시 없음. 화이트는 GolfPass 한 곳뿐이며 티 총거리(3070m)와 홀 합계(3139yd)가 안 맞음. 챌린저 화이트 없음. https://www.clublonge.com/Club/uiseong/Course https://www.golfpass.com/courses/39138-ms-club-uiseong-master-course/scorecard-and-layout"
-}
+{"id": "w548252089", "status": "claimed", "pc": "JLEE", "ts": 1797830587}
