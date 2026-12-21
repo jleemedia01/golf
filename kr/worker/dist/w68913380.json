@@ -1,1 +1,9 @@
-{"id": "w68913380", "status": "claimed", "pc": "JLEE", "ts": 1797831453}
+{
+ "id": "w68913380",
+ "status": "ok",
+ "pc": "JLEE",
+ "ts": 1797831569,
+ "filled": 18,
+ "added": 0,
+ "note": "공식 홀별 페이지 course01~18의 White(m). 파는 공식 전체코스 표와 저장값 일치, 표의 거리는 Blue"
+}
