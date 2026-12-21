@@ -235,12 +235,13 @@ const KEY='gk3-state',OUT='gk3-out',CFG='gk3-cfg';
 const ME=(()=>{let m=localStorage.getItem('gk2-me');if(!m){m=Math.random().toString(36).slice(2,10);localStorage.setItem('gk2-me',m)}return m})();
 const TOP=r=>'https://ntfy.sh/gk2-'+r;
 let S=null,view='hole',es=null,pollT=null,outbox=[],sending=false,status='ok',KIDX=null;
-let C={sound:true,remote:false,follow:true,ref:true,auto:true,gps:false,caddie:true,fun:true,look:'photo'};
+let C={sound:true,remote:false,follow:true,ref:true,auto:true,gps:false,caddie:true,fun:true,look:'photo',calm:true};
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 try{outbox=JSON.parse(localStorage.getItem(OUT))||[]}catch(e){}
 try{Object.assign(C,JSON.parse(localStorage.getItem(CFG))||{})}catch(e){}
 // 음성 캐디는 기본으로 켠다 (예전에 저장된 설정도 한 번 켜 줌)
 if(!(C.cv>=1)){C.caddie=true;C.cv=1;try{localStorage.setItem(CFG,JSON.stringify(C))}catch(e){}}
+if(!(C.cv>=2)){C.calm=true;C.cv=2;try{localStorage.setItem(CFG,JSON.stringify(C))}catch(e){}}
 const save=()=>{try{archive()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(OUT,JSON.stringify(outbox));localStorage.setItem(CFG,JSON.stringify(C))}catch(e){}};
 const now=()=>Date.now();
 
@@ -284,13 +285,15 @@ function ttsClip(vo,text){const k='tts/'+vo+'/'+text;if(!BUF.has(k))BUF.set(k,fe
 // 타입캐스트가 "2번"을 "두 번"으로 읽어서, 번호는 한자어로 바꿔 보낸다 (2번 홀 → 이번 홀, 핸디캡 17번 → 핸디캡 십칠번)
 function sino(n){n=+n;if(!(n>=0&&n<10000))return String(n);if(n===0)return '영';const D=['','일','이','삼','사','오','육','칠','팔','구'],U=['','십','백','천'];let o='',k=0;
   while(n>0){const d=n%10;if(d)o=(d===1&&k>0?'':D[d])+U[k]+o;n=Math.floor(n/10);k++}return o}
-const sayNum=t=>String(t).replace(/(\d+)\s*번/g,(_,n)=>sino(n)+'번').replace(/(\d+)\s*홀/g,(_,n)=>sino(n)+' 홀');
+const PAR_EN={3:'쓰리',4:'포',5:'파이브',6:'식스'};
+const sayNum=t=>String(t).replace(/파\s*([3-6])(?![0-9])/g,(_,n)=>'파'+PAR_EN[n]).replace(/(\d+)\s*번/g,(_,n)=>sino(n)+'번').replace(/(\d+)\s*홀/g,(_,n)=>sino(n)+' 홀');
 let VQ=Promise.resolve(),curSrc=[],SPG=0;
 function speak(ids,text,vo){if(!C.sound||vo==='off')return;vo=vo||'hyelee';ids=ids.filter(Boolean);const Cs=CLIPS[vo];
   VQ=VQ.then(()=>new Promise(done=>{const fin=()=>setTimeout(done,150);
-    if((!Cs||!ids.length||!ids.every(i=>Cs.has(i)))&&text&&window.TTS_OK&&ac()){const g0=SPG;ttsClip(vo,sayNum(text)).then(b=>{if(g0!==SPG){fin();return}const c=ac(),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(c.currentTime+.05);curSrc.push(s);setTimeout(fin,b.duration*1000+120)}).catch(()=>{try{const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,6000)}catch(_){fin()}});return}
-    if(!Cs||!ids.length||!ids.every(i=>Cs.has(i))||!ac()){try{const u=new SpeechSynthesisUtterance(sayNum(text));u.lang='ko-KR';u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,6000)}catch(_){fin()}return}
-    Promise.all(ids.map(i=>clip(vo,i))).then(bufs=>{const c=ac();let t=c.currentTime+.05;bufs.forEach(b=>{const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(t);t+=b.duration+.12;curSrc.push(s)});setTimeout(fin,(t-c.currentTime)*1000)}).catch(fin)}))}
+    if((!Cs||!ids.length||!ids.every(i=>Cs.has(i)))&&text&&window.TTS_OK&&ac()){const g0=SPG;ttsClip(vo,sayNum(text)).then(b=>{if(g0!==SPG){fin();return}const c=ac(),s=c.createBufferSource();s.buffer=b;s.connect(outN());s.start(c.currentTime+.05);curSrc.push(s);setTimeout(fin,b.duration*1000+120)}).catch(()=>{try{const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,6000)}catch(_){fin()}});return}
+    if(!Cs||!ids.length||!ids.every(i=>Cs.has(i))||!ac()){try{const u=new SpeechSynthesisUtterance(sayNum(text));u.lang='ko-KR';if(C.calm){u.volume=.6;u.rate=.92}u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,6000)}catch(_){fin()}return}
+    Promise.all(ids.map(i=>clip(vo,i))).then(bufs=>{const c=ac();let t=c.currentTime+.05;bufs.forEach(b=>{const s=c.createBufferSource();s.buffer=b;s.connect(outN());s.start(t);t+=b.duration+.12;curSrc.push(s)});setTimeout(fin,(t-c.currentTime)*1000)}).catch(fin)}))}
+let OUTN=null;function outN(){const c=ac();if(!OUTN||OUTN.context!==c){OUTN=c.createGain();OUTN.connect(c.destination)}OUTN.gain.value=C.calm?.6:1;return OUTN}
 function hush(){SPG++;curSrc.forEach(s=>{try{s.stop()}catch(_){}});curSrc=[];try{speechSynthesis.cancel()}catch(_){}VQ=Promise.resolve()}
 
 // ---------- 리액션·레프리 (화면을 막지 않는 배너) ----------
@@ -320,9 +323,9 @@ function fireR(pid,i,mine){if(!S)return;const p=S.players[pid],v=sc(pid,i);if(!p
   let st=0,bd=0;for(let j=i;j>=0;j--){const x=sc(pid,j);if(!x||x-hole(j).par>0)break;st++}for(let j=i;j>=0;j--){const x=sc(pid,j);if(!x||x-hole(j).par<2)break;bd++}
   if(st>=3)ex.push([`${st}홀 연속 파 이상! 오늘 컨디션 무슨 일이에요?`,'x_st'+Math.min(st,9)]);
   if(bd>=3)ex.push([`${bd}홀 연속 더블 이상… 마지막에 몰아서 잘하면 돼요.`,'x_bd'+Math.min(bd,9)]);
-  const e1=ex[0];const loud=mine||C.remote;
+  const e1=C.calm?null:ex[0];const loud=(mine||C.remote)&&(!C.calm||d<0||v===1);
   pushR({who:`${p.n} · ${i+1}번 홀 ${v}타`,title:k==='triple4'?'+'+d:KL[k],msg:msg+(e1?' '+e1[0]:''),bg:KBG[k],good:d<0||v===1,av:avatar(p,moodOf(v,h.par),'rav'),
-    say:loud?[ids.concat(e1?[e1[1]]:[]),(KL[k]||'')+'. '+msg+(e1?' '+e1[0]:''),p.vo||'hyelee']:null,ms:loud?4200:2600});
+    say:loud?(C.calm?[KL[k]?['l_'+k]:[],(KL[k]||'')+'.',p.vo||'hyelee']:[ids.concat(e1?[e1[1]]:[]),(KL[k]||'')+'. '+msg+(e1?' '+e1[0]:''),p.vo||'hyelee']):null,ms:loud?4200:2600});
   if(holeDone(i)&&!Object.keys(PEND).some(k=>k.endsWith(':'+i)))refR(i,loud||Object.keys(PEND).length>0)}
 const REFD=new Set();
 function refR(i,loud){if(!C.ref||players().length<2)return;const P=players(),sig=i+':'+P.map(p=>sc(p.id,i)).join(',');if(REFD.has(sig))return;REFD.add(sig);
@@ -336,7 +339,7 @@ function refR(i,loud){if(!C.ref||players().length<2)return;const P=players(),sig
     msg+=FW.length===1?' 오늘의 최종 위너가 나왔습니다! 축하합니다!':' 최종 공동 우승! 사이좋게 나눠 가지세요.';ids.push(FW.length===1?'ref_final':'ref_final_tie');tag='🏆 최종 '+FW.map(p=>p.n).join(' · ')}
   else if(t){msg+=' '+TRN[t]+' 다음 홀은 배판입니다~';ids.push('ref_bae_'+t);tag='🔥 다음 홀 배판'}
   pushR({who:`🧑‍⚖️ 레프리 · ${i+1}번 홀${bae?' (배판)':''}`,title,msg:sub+' — '+msg,tag,bg:bae?'linear-gradient(135deg,#d24a3a,#e07a35)':'linear-gradient(135deg,#16324a,#1f5a45)',good:last||W.length<ss.length,
-    av:W.length===1?avatar(W[0],'wow','rav'):'<img class="rav" src="'+cadImg(t==='yangpa'?'sad':last||W.length===1?'wow':'happy')+'" alt="캐디 레프리">',say:loud?[ids,msg,'hyelee']:null,ms:loud?5200:3000})}
+    av:W.length===1?avatar(W[0],'wow','rav'):'<img class="rav" src="'+cadImg(t==='yangpa'?'sad':last||W.length===1?'wow':'happy')+'" alt="캐디 레프리">',say:loud&&(!C.calm||last||t)?(C.calm?[[],last?'오늘 경기 끝났습니다.':'다음 홀 배판입니다.','hyelee']:[ids,msg,'hyelee']):null,ms:loud?5200:3000})}
 
 // ---------- 골프장 ----------
 function mkCourse(d,sub){const subs=sub.split(',').map(Number);let hs=[];subs.forEach(k=>hs=hs.concat(d.courses[k].holes.map((h,j)=>Object.assign({},h,{_src:[k,j]}))));
@@ -827,9 +830,12 @@ function caddieText(i){const h=hole(i),t=[`${i+1}번 홀, 파${h.par}`];
   const g=greenOf(i);if(C.gps&&ME_POS&&g){const d=gDist(ME_POS.p,g);if(d<1500)t.push(`지금 그린 가운데까지 ${Math.round(d)}미터`)}
   const pl=(h.plan||[])[0];if(pl)t.push(pl.replace(/[.。]$/,''));
   return t.join('. ')+'.'}
+// 조용 모드에서 실제로 읽는 말: 홀 번호, 파, 거리 (GPS면 그린까지 거리)
+function caddieShort(i){const h=hole(i),t=[`${i+1}번 홀, 파${h.par}`];if(h.m)t.push(`${h.m}미터`);if(isBae(i))t.push('배판');
+  const g=greenOf(i);if(C.gps&&ME_POS&&g){const d=gDist(ME_POS.p,g);if(d<1500)t.push(`그린까지 ${Math.round(d)}미터`)}return t.join(', ')+'.'}
 function caddieSay(i,force){if(!S||!S.course||i<0||i>=NH())return;const txt=caddieText(i),h=hole(i);
   // 앞서 쌓인 캐디 안내(다른 홀)는 버리고, 지금 나오는 캐디 안내도 끊는다
-  for(let k=RQ.length-1;k>=0;k--)if(RQ[k].cad)RQ.splice(k,1);const cut=!!(rCur&&rCur.cad);if(cut||force)hush();if(cut)clearTimeout(rT);caddieBanner(`캐디 · ${i+1}번 홀`,`파${h.par}${h.m?' · '+h.m+'m':''}`,txt.split('. ').slice(1,3).join(' · ')||'좋은 샷 기대할게요!',C.sound?txt:null,'happy');if(cut){RQ.unshift(RQ.pop());nextR()}
+  for(let k=RQ.length-1;k>=0;k--)if(RQ[k].cad)RQ.splice(k,1);const cut=!!(rCur&&rCur.cad);if(cut||force)hush();if(cut)clearTimeout(rT);caddieBanner(`캐디 · ${i+1}번 홀`,`파${h.par}${h.m?' · '+h.m+'m':''}`,txt.split('. ').slice(1,3).join(' · ')||'좋은 샷 기대할게요!',C.sound?(C.calm?caddieShort(i):txt):null,'happy');if(cut){RQ.unshift(RQ.pop());nextR()}
   if(!C.sound&&force)toast('🔇 소리가 꺼져 있어요. 메뉴에서 소리를 켜 주세요')}
 // 캐디 안내를 캐디 얼굴이 나오는 배너로 (레프리 배너와 같은 자리)
 function caddieBanner(who,title,msg,say,mood){pushR({cad:1,who,title,msg,bg:'linear-gradient(135deg,#1f5a43,#2f7d5f)',av:`<img class="rav" src="${cadImg(mood||'happy')}" alt="캐디">`,say:say?[[],say,'hyelee']:null,ms:say?Math.min(9000,2600+say.length*70):3400})}
@@ -837,10 +843,10 @@ function caddieBanner(who,title,msg,say,mood){pushR({cad:1,who,title,msg,bg:'lin
 let CADT=null;function caddieAuto(){if(!C.caddie||!S||!S.course||CAD.h===S.cur)return;CAD.h=S.cur;const i=S.cur;clearTimeout(CADT);CADT=setTimeout(()=>{if(S&&S.cur===i)caddieSay(i)},800)}
 function caddieGps(){if(!C.caddie||!S||!S.course||!ME_POS||ME_POS.acc>30)return;const i=S.cur,me=ME_POS.p;
   const g=greenOf(i);
-  if(g&&!CAD.g[i]&&gDist(me,g)<22){CAD.g[i]=1;const left=players().some(p=>!sc(p.id,i));const sy='그린에 올라왔어요.'+(left?' 홀아웃하면 마이크 버튼을 누르고 스코어를 말해 주세요.':'');caddieBanner(`캐디 · ${i+1}번 홀`,'그린 도착 ⛳',left?'홀아웃하면 🎤로 스코어를 말해 주세요':'다음 홀로 가요',C.sound?sy:null,'wow')}
+  if(g&&!CAD.g[i]&&gDist(me,g)<22){CAD.g[i]=1;const left=players().some(p=>!sc(p.id,i));const sy=C.calm?'그린입니다.':'그린에 올라왔어요.'+(left?' 홀아웃하면 마이크 버튼을 누르고 스코어를 말해 주세요.':'');caddieBanner(`캐디 · ${i+1}번 홀`,'그린 도착 ⛳',left?'홀아웃하면 🎤로 스코어를 말해 주세요':'다음 홀로 가요',C.sound?sy:null,'wow')}
   if(i<NH()-1){const te=hole(i+1).te;if(te&&gDist(me,te)<35){
     if(holeDone(i)){if(S.cur===i&&!document.querySelector('.sheet')){S.cur=i+1;save();render();scrollTo(0,0)}}
-    else if(!CAD.t[i]){CAD.t[i]=1;caddieBanner(`캐디 · ${i+2}번 홀 티`,'잠깐요!',`${i+1}번 홀 스코어를 아직 다 안 넣었어요`,C.sound?`${i+2}번 홀 티에 왔어요. ${i+1}번 홀 스코어를 먼저 넣어 주세요.`:null,'sad')}}}}
+    else if(!CAD.t[i]){CAD.t[i]=1;caddieBanner(`캐디 · ${i+2}번 홀 티`,'잠깐요!',`${i+1}번 홀 스코어를 아직 다 안 넣었어요`,C.sound?(C.calm?`${i+1}번 홀 스코어 먼저 넣어 주세요.`:`${i+2}번 홀 티에 왔어요. ${i+1}번 홀 스코어를 먼저 넣어 주세요.`):null,'sad')}}}}
 
 // ---------- 핸디 적용 순위 (돈 계산 없음) ----------
 function netCard(){const P=players();if(!P.some(p=>p.hd))return'';
@@ -1289,7 +1295,7 @@ function menu(){const P=players();
   sheet(`<h2 style="margin-top:12px">메뉴</h2>${S&&S.demo&&stashGet()?`<div class="card"><button class="btn o" data-a="unstash">체험 끝내고 내 라운드로 돌아가기</button></div>`:''}
    <div class="card"><b>선수</b> <span class="mute" style="font-size:13px">얼굴을 누르면 캐릭터·목소리를 바꿔요</span>${P.map(p=>`<button class="it2" data-ed="${p.id}">${avatar(p,'happy','av sm')}<b>${esc(p.n)}</b><span class="mute">${(VOS.find(v=>v[0]===(p.vo||'hyelee'))||[])[1]||''} ›</span></button>`).join('')}
     <div class="row" style="margin-top:8px"><input class="t" id="np" placeholder="선수 추가" aria-label="새 선수 이름"><button class="btn s" style="width:80px;height:50px" data-a="padd">추가</button></div></div>
-   <div class="card">${[['sound','이 폰에서 리액션·레프리 소리 켜기'],['remote','다른 폰이 넣은 점수도 소리 내기'],['ref','레프리 (홀 위너·배판 안내)'],['follow','다른 폰이 다음 홀을 넣으면 따라가기'],['auto','모두 입력하면 자동으로 다음 홀'],['fun','🎲 홀 미션·이모지 던지기'],['gps','그린까지 거리 (GPS)'],['caddie','음성 캐디 — 홀마다 파·거리 안내, 그린 도착·다음 티 자동']].map(([k,t])=>`<label class="tg"><input type="checkbox" data-cf="${k}" ${C[k]?'checked':''}><span>${t}</span></label>`).join('')}</div>
+   <div class="card">${[['sound','이 폰에서 리액션·레프리 소리 켜기'],['calm','조용한 캐디 (작게·짧게, 버디 이상만 말하기)'],['remote','다른 폰이 넣은 점수도 소리 내기'],['ref','레프리 (홀 위너·배판 안내)'],['follow','다른 폰이 다음 홀을 넣으면 따라가기'],['auto','모두 입력하면 자동으로 다음 홀'],['fun','🎲 홀 미션·이모지 던지기'],['gps','그린까지 거리 (GPS)'],['caddie','음성 캐디 — 홀마다 파·거리 안내, 그린 도착·다음 티 자동']].map(([k,t])=>`<label class="tg"><input type="checkbox" data-cf="${k}" ${C[k]?'checked':''}><span>${t}</span></label>`).join('')}</div>
    <div class="card"><button class="btn o" data-a="mscan">📷 스코어 사진으로 넣기</button><div style="height:8px"></div><button class="btn o" data-a="ladder">☕ 그늘집 사다리타기</button><div style="height:8px"></div><a class="btn l" href="about.html" style="text-decoration:none">📖 골프콩 소개·사용법</a></div>
    <div class="card"><b>로고 시안</b><div class="cgrid" style="margin-top:8px;grid-template-columns:repeat(5,1fr)">${[1,2,3,4,5].map(k=>`<button data-logo="${k}" class="${LOGO()===k?'on':''}"><img src="img/logo/l${k}.webp" alt="시안 ${k}" style="object-fit:contain;border-radius:0"><span>시안 ${k}</span></button>`).join('')}</div></div>
    <div class="card"><b>캐디 레프리</b> <span class="mute" style="font-size:13px">위너·배판 안내할 때 나오는 캐디</span><div class="cgrid" style="margin-top:8px">${[5,1,2,3,4].map(k=>`<button data-cad="${k}" class="${(C.caddy||5)===k?'on':''}"><img src="${k===5?'img/caddy/k_happy.webp':'img/caddy/c'+k+'_happy.webp'}" alt="캐디 ${k}"><span>${k===5?'표정 캐디':'캐디 '+k}</span></button>`).join('')}</div></div>
