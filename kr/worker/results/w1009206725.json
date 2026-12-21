@@ -1,9 +1,10 @@
 {
  "id": "w1009206725",
- "status": "review",
- "pc": "CLOUD-122015",
- "note": "재확인: GolfPass Sea/Moon 페이지가 같은 숫자, Hole19 Moon과 파 7개 홀 다름. Sun 자료 없음, 공식·golfify 열리지 않음",
- "at": "2026-12-20T15:20:03",
- "round": 2,
- "ts": 1797747604
+ "status": "ok",
+ "pc": "JLEE",
+ "note": "공식 홈페이지 코스특징 스코어 표, 레귤러 티",
+ "at": "2026-12-21T11:07:33",
+ "round": 3,
+ "ts": 1797818853,
+ "holes": 27
 }
