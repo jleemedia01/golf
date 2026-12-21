@@ -21,3 +21,4 @@ class_name = "Room"
 tag = "v1"
 new_sqlite_classes = ["Room"]
 # 배포 2026-12-21
+# 카카오 로그인 켜기 15:46:35
