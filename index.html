@@ -692,7 +692,7 @@ async function cloudPut(){if(!KS)return;try{await fetch(API+'/api/me/hist',{meth
 function cloudPush(){if(!KS)return;clearTimeout(KT);KT=setTimeout(cloudPut,4000)}
 async function kLogout(del){if(!KS)return;if(del&&!confirm('서버에 보관한 기록을 지우고 로그아웃할까요? 이 폰의 기록은 남아요.'))return;try{await fetch(API+(del?'/api/me':'/api/me/logout'),{method:del?'DELETE':'POST',headers:{Authorization:'Bearer '+KS}})}catch(e){}
   KS='';KNICK='';localStorage.removeItem('gk-ks');localStorage.removeItem('gk-kn');toast(del?'보관한 기록을 지웠어요':'로그아웃했어요');render()}
-function kCard(){if(!window.LOGIN_OK&&!KS)return'';return KS?`<div class="card" style="display:flex;align-items:center;gap:10px"><span style="font-size:24px">💛</span><span style="flex:1"><b>${esc(KNICK||'카카오')}님 기록 보관 중</b><br><span class="mute" style="font-size:13px">다른 폰에서 로그인해도 우리 기록이 그대로 보여요</span></span><button class="mute" data-a="klogout" style="font-size:13px">로그아웃</button></div>`
+function kCard(){if(!window.LOGIN_OK&&!KS)return'';return KS?`<div class="card" style="display:flex;align-items:center;gap:10px"><span style="font-size:24px">💛</span><span style="flex:1"><b>${esc(KNICK||'카카오')}님 기록 보관 중</b><br><span class="mute" style="font-size:13px">다른 폰에서 로그인해도 우리 기록이 그대로 보여요 · <a href="privacy.html" style="color:inherit">개인정보</a> · <button class="mute" data-a="kdel" style="font-size:13px;padding:0;text-decoration:underline">보관 기록 삭제</button></span></span><button class="mute" data-a="klogout" style="font-size:13px">로그아웃</button></div>`
   :`<a class="btn" href="${kLoginURL()}" style="background:#fee500;color:#191919;text-decoration:none;margin-bottom:12px">💬 카카오로 로그인 · 기록 평생 보관 (선택)</a>`}
 if(KS)setTimeout(()=>cloudSync(false),2500);
 function histRow(r){const w=r.players.filter(p=>p.k).sort((a,b)=>a.d-b.d)[0];return `<button class="hrow" data-hr="${esc(r.id)}"><span><b>${esc(r.course)}</b><br><small>${r.date} · ${r.players.map(p=>esc(p.n)).join(', ')}</small></span><span style="text-align:right;font-size:14px">${w?`👑 ${esc(w.n)}<br><small>${w.s}타 ${fmtD(w.d)}</small>`:''}</span></button>`}
@@ -1105,7 +1105,7 @@ function startView(){const d=draft;
   
   ${kCard()}
   ${HIST.length?`<div class="card"><h2>📒 우리끼리 기록</h2>${seasonTable()}<div style="margin-top:10px">${HIST.slice(0,5).map(histRow).join('')}</div>${HIST.length>5?`<button class="mute" data-a="allhist" style="padding:8px 0">지난 라운드 모두 보기 (${HIST.length})</button>`:''}</div>`:''}<div id="alb">${HIST.length&&window.FUN?FUN.album():''}</div>
-  <p class="mute" style="text-align:center;font-size:13px"><a href="about.html" style="color:inherit">골프콩 소개·사용법</a> · <a href="old.html" style="color:inherit">예전 버전 열기</a></p></div>`}
+  <p class="mute" style="text-align:center;font-size:13px"><a href="about.html" style="color:inherit">골프콩 소개·사용법</a> · <a href="privacy.html" style="color:inherit">개인정보처리방침</a> · <a href="old.html" style="color:inherit">예전 버전 열기</a></p></div>`}
 // 홈페이지 링크: 주소를 아는 곳은 바로 열고, 네이버 검색은 언제나 같이 둔다(주소가 없거나 안 열릴 때)
 let KSITE={};const canPlay=c=>c.complete||c.par;
 function siteLinks(key){const slug=String(key||'').split(/[|#]/)[0],c=slug==='occ'?Object.values(KSITE).find(x=>/^olympic-country-club/.test(x.slug)):KSITE[slug];if(!c)return'';
@@ -1210,6 +1210,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   if(a==='h18'){draft.course=draft.free?freeCourse(draft.free,18):twice(draft.base);render();return}
   if(a==='rechoose'){draft.free=null;draft.course=null;draft.det=null;render();return}
   if(a==='demo'){demoRound();return}
+  if(a==='kdel'){kLogout(true);return}
   if(a==='klogout'){if(confirm('로그아웃할까요? 이 폰의 기록은 남아요.'))kLogout(false);return}
   if(a==='addname'){draft.names.push('');render();return}
   if(a==='start'){if(S&&S.course&&!confirm(`진행 중인 ${S.course.name} 라운드를 두고 새 라운드를 시작할까요? 지금 라운드 기록은 '우리 기록'에 남아요.`))return;if(!draft.course){toast('골프장을 먼저 고르세요');return}if(!draft.names.some(n=>n.trim())){toast('선수 이름을 넣어 주세요');return}begin(newRoom(),true);return}
