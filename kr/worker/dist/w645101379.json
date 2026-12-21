@@ -1,1 +1,9 @@
-{"id": "w645101379", "status": "claimed", "pc": "CLOUD-122114", "ts": 1797830940}
+{
+ "id": "w645101379",
+ "status": "ok",
+ "pc": "CLOUD-122114",
+ "ts": 1797831043,
+ "filled": 9,
+ "added": 0,
+ "note": "공식 홀별 안내 1~9번 Regular 티"
+}
