@@ -222,7 +222,7 @@ const KEY='gk3-state',OUT='gk3-out',CFG='gk3-cfg';
 const ME=(()=>{let m=localStorage.getItem('gk2-me');if(!m){m=Math.random().toString(36).slice(2,10);localStorage.setItem('gk2-me',m)}return m})();
 const TOP=r=>'https://ntfy.sh/gk2-'+r;
 let S=null,view='hole',es=null,pollT=null,outbox=[],sending=false,status='ok',KIDX=null;
-let C={sound:true,remote:false,follow:true,ref:true,auto:true,gps:false,caddie:false};
+let C={sound:true,remote:false,follow:true,ref:true,auto:true,gps:false,caddie:false,fun:true};
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 try{outbox=JSON.parse(localStorage.getItem(OUT))||[]}catch(e){}
 try{Object.assign(C,JSON.parse(localStorage.getItem(CFG))||{})}catch(e){}
@@ -334,6 +334,7 @@ function apply(o,live){if(!o||!S||(o.r&&o.r!==S.room))return;
   else if(o.t==='pin')pinApply(o)
   else if(o.t==='par'){S.pars=S.pars||{};const c=S.pars[o.h];if(!c||o.ts>=c[1])S.pars[o.h]=[o.v,o.ts]}
   else if(o.t==='md'){mediaApply(o,live)}
+  else if(window.FUN&&FUN.apply(o,live));
   else if(o.t==='p'){const c=S.players[o.id];if(!c||o.ts>=c.ts){S.players[o.id]={n:o.n,o:o.o,ts:o.ts,del:!!o.del,c:o.c|0,vo:o.vo||'hyelee',al:o.al||'',mp:o.mp||'',hd:Math.max(0,Math.min(54,o.hd|0)),img:o.img||(o.keep&&c?c.img:null)||null}}}
   else if(o.t==='s'){const m=(S.sc[o.id]=S.sc[o.id]||{});const c=m[o.h];if(!c||o.ts>=c[1]){const ch=!c||o.ts>c[1]||c[0]!==o.v;m[o.h]=[o.v,o.ts];if(ch&&live&&o.by!==ME)onRemote(o)}}
   else if(o.t==='snap'&&o.d){const d=o.d;if(d.course&&(!S.courseTs||d.courseTs>S.courseTs)){S.courseTs=d.courseTs;useCourse(d.course)}
@@ -342,7 +343,7 @@ function apply(o,live){if(!o||!S||(o.r&&o.r!==S.room))return;
   else if(o.t==='hello'&&live&&o.by!==ME)setTimeout(sendSnap,500+Math.random()*2500)
   
   else if(o.t==='g'){S.gr=S.gr||{};const c=S.gr[o.h];if(!c||o.ts>=c.ts){S.gr[o.h]={p:o.p,ts:o.ts};keepGreen(o.h,o.p)}}
-  if(o.t==='snap'&&o.d){const d=o.d;if(d.mk)setMK(d.mk,d.mkTs||0);for(const h in d.pin||{})pinApply({h,p:d.pin[h].p,ts:d.pin[h].ts});for(const h in d.pars||{}){S.pars=S.pars||{};const v=d.pars[h];if(!S.pars[h]||v[1]>S.pars[h][1])S.pars[h]=v}for(const n in d.here||{})hereApply({n,ts:d.here[n]});for(const h in d.gr||{}){S.gr=S.gr||{};const v=d.gr[h];if(!S.gr[h]||v.ts>S.gr[h].ts){S.gr[h]=v;keepGreen(+h,v.p)}}}}
+  if(o.t==='snap'&&o.d){const d=o.d;if(window.FUN)FUN.unsnap(d);if(d.mk)setMK(d.mk,d.mkTs||0);for(const h in d.pin||{})pinApply({h,p:d.pin[h].p,ts:d.pin[h].ts});for(const h in d.pars||{}){S.pars=S.pars||{};const v=d.pars[h];if(!S.pars[h]||v[1]>S.pars[h][1])S.pars[h]=v}for(const n in d.here||{})hereApply({n,ts:d.here[n]});for(const h in d.gr||{}){S.gr=S.gr||{};const v=d.gr[h];if(!S.gr[h]||v.ts>S.gr[h].ts){S.gr[h]=v;keepGreen(+h,v.p)}}}}
 function emit(o){o.r=S.room;o.by=ME;o.ts=o.ts||now();apply(o,false);outbox.push(o);save();flush()}
 async function flush(){if(sending||!outbox.length||!S)return;sending=true;setStatus();
   // 같은 선수·같은 홀 점수는 마지막 것만, 여러 개는 한 메시지로 묶어서 보냄 (ntfy 한도 절약)
@@ -357,7 +358,7 @@ async function flush(){if(sending||!outbox.length||!S)return;sending=true;setSta
   sending=false;setStatus('ok')}
 let lastSnap=0;
 function sendSnap(){if(!S||now()-lastSnap<5000)return;lastSnap=now();const pl={};for(const id in S.players){const{img,...r}=S.players[id];pl[id]=r}
-  const o={t:'snap',d:{course:S.course&&{key:S.course.key,name:S.course.name},courseTs:S.courseTs,players:pl,sc:S.sc,gr:S.gr,mk:S.mk,mkTs:S.mkTs,here:S.here,pars:S.pars,pin:S.pin},r:S.room,by:ME,ts:now()};
+  const o={t:'snap',d:{course:S.course&&{key:S.course.key,name:S.course.name},courseTs:S.courseTs,players:pl,sc:S.sc,gr:S.gr,mk:S.mk,mkTs:S.mkTs,here:S.here,pars:S.pars,pin:S.pin,...(window.FUN?FUN.snap():{})},r:S.room,by:ME,ts:now()};
   if(JSON.stringify(o).length<3900){outbox.push(o)}
   for(const id in S.players){const p=S.players[id];if(p.img&&!p.del)outbox.push({t:'p',id,n:p.n,o:p.o,c:p.c,vo:p.vo,img:p.img,r:S.room,by:ME,ts:p.ts})}
   save();flush()}
@@ -380,6 +381,7 @@ function seedServer(){if(!S||!S.course)return;const ops=[{t:'course',c:{key:S.co
   for(const n in S.here||{})ops.push({t:'here',n,ts:S.here[n]});
   for(const h in S.pin||{})ops.push({t:'pin',h:+h,p:S.pin[h].p,ts:S.pin[h].ts});
   for(const h in S.pars||{})ops.push({t:'par',h:+h,v:S.pars[h][0],ts:S.pars[h][1]});
+  if(window.FUN)ops.push(...FUN.seed());
   ops.forEach(o=>{o.r=S.room;o.by=ME});outbox.unshift(...ops);save();flush()}
 function live(){if(es){es.close();es=null}if(ws){try{ws.onclose=null;ws.close()}catch(_){}ws=null}clearTimeout(wsT);if(!S)return;
   if(SRV){try{ws=new WebSocket(RURL().replace(/^http/,'ws')+'/ws');
@@ -652,7 +654,7 @@ function betSheet(){const b=S.bet||{};const opt=(k,v)=>[0,1000,2000,5000,10000].
 const HKEY3='gk3-hist';let HIST=[];try{HIST=JSON.parse(localStorage.getItem(HKEY3))||[]}catch(e){}
 function archive(){if(!S||!S.course||!S.course.holes)return;const P=players();if(!P.length||!P.some(p=>tot(p.id).n))return;
   const{net}=settle(),pars=S.course.holes.map(h=>h.par);
-  const r={id:S.room,date:new Date(S.start||(S.start=now())).toISOString().slice(0,10),course:S.course.name,pars,
+  const r={id:S.room,key:S.course.key,date:new Date(S.start||(S.start=now())).toISOString().slice(0,10),course:S.course.name,pars,
     players:P.map(p=>{const T=tot(p.id);return{n:p.n,c:p.c|0,s:T.s,d:T.d,k:T.n,sc:pars.map((_,i)=>sc(p.id,i)),m:Math.round(net[p.id]||0)}})};
   const k=HIST.findIndex(x=>x.id===r.id);if(k>=0)HIST[k]=r;else HIST.unshift(r);HIST=HIST.slice(0,200);localStorage.setItem(HKEY3,JSON.stringify(HIST))}
 function histRow(r){const w=r.players.filter(p=>p.k).sort((a,b)=>a.d-b.d)[0];return `<button class="hrow" data-hr="${esc(r.id)}"><span><b>${esc(r.course)}</b><br><small>${r.date} · ${r.players.map(p=>esc(p.n)).join(', ')}</small></span><span style="text-align:right;font-size:14px">${w?`👑 ${esc(w.n)}<br><small>${w.s}타 ${fmtD(w.d)}</small>`:''}</span></button>`}
@@ -662,7 +664,7 @@ function season(){const M={};const yr=new Date().getFullYear()+'';HIST.filter(r=
 function seasonTable(){const L=season();if(!L.length)return'';const yr=new Date().getFullYear();
   return `<div class="tbl"><table><tr><th style="text-align:left">${yr}년</th><th>라운드</th><th>평균<br><small>18홀</small></th><th>베스트</th><th>1등</th><th>버디</th>${L.some(m=>m.money)?'<th>내기</th>':''}</tr>
   ${L.map((m,k)=>`<tr><td class="n">${k===0?'👑':''}${esc(m.n)}</td><td>${m.r}</td><td class="tot">${fmtD(Math.round(m.sum/m.r))}</td><td>${m.best?m.best.s+(m.best.k<18?`<small>/${m.best.k}홀</small>`:''):''}</td><td>${m.win}</td><td>${m.bird}</td>${L.some(x=>x.money)?`<td class="${m.money>0?'u':m.money<0?'o2':''}">${m.money?won(m.money):''}</td>`:''}</tr>`).join('')}</table></div>`}
-function histView(){return `<div class="card"><h2>📒 우리끼리 기록</h2>${seasonTable()||'<p class="mute">라운드를 마치면 여기에 쌓여요.</p>'}</div>
+function histView(){return `<div class="card"><h2>📒 우리끼리 기록</h2>${seasonTable()||'<p class="mute">라운드를 마치면 여기에 쌓여요.</p>'}</div>${window.FUN?FUN.album():''}
   <div class="card"><h2>지난 라운드</h2>${HIST.length?HIST.map(histRow).join(''):'<p class="mute">아직 없어요.</p>'}</div>`}
 function showRound(id){const r=HIST.find(x=>x.id===id);if(!r)return;const n=r.pars.length,halves=n>9?[[0,9],[9,n]]:[[0,n]];
   sheet(`<h2 style="margin-top:12px">${esc(r.course)} <small class="mute">${r.date}</small></h2><div class="card podium">${r.players.slice().sort((a,b)=>(a.k?a.d:999)-(b.k?b.d:999)).map((p,k)=>`<div class="pr${k===0?' first':''}"><span class="rk">${k===0?'👑':k+1}</span><b>${esc(p.n)}</b><span class="ts">${p.s||'–'}</span><span class="td ${p.d<0?'u':p.d>0?'ov':''}">${p.k?fmtD(p.d):''}</span>${p.m?`<span class="${p.m>0?'plus':'minus'}" style="width:80px;text-align:right;font-size:14px">${p.m>0?'+':''}${won(p.m)}</span>`:''}</div>`).join('')}</div>`+
@@ -687,6 +689,7 @@ async function shareCard(){const P=players();if(!P.length)return;toast('결과 �
   if(bird.length)hl.push('🐦 '+bird.slice(0,3).join(' · ')+(bird.length>3?` 외 ${bird.length-3}`:''));if(worst&&worst.d>=2)hl.push(`💥 오늘의 기부 홀: ${worst.p.n} ${worst.i+1}번 ${worst.v}타`);
   const wins={};for(let i=0;i<NH();i++){if(!holeDone(i)||P.length<2)continue;const ss=P.map(p=>sc(p.id,i)),mn=Math.min(...ss),W1=P.filter(p=>sc(p.id,i)===mn);if(W1.length===1)wins[W1[0].n]=(wins[W1[0].n]||0)+1}
   const tw=Object.entries(wins).sort((a,b)=>b[1]-a[1])[0];if(tw)hl.push(`🏅 홀 위너 최다: ${tw[0]} ${tw[1]}홀`);
+  if(window.FUN&&P.some(p=>tot(p.id).n>=Math.min(9,NH())))FUN.titles().filter(t=>t.t!=='오늘의 챔피언').slice(0,2).reverse().forEach(t=>hl.unshift(`${t.e} ${t.t}: ${t.p.n}`));
   x.textAlign='center';x.fillStyle='#fff';x.font=F(34,800);hl.slice(0,3).forEach((t,k)=>x.fillText(t,W/2,y+70+k*60));
   x.font=F(26,600);x.globalAlpha=.8;x.fillText('jleemedia01.github.io/golf',W/2,H-40);x.globalAlpha=1;
   cv.toBlob(async b=>{const f=new File([b],'golfkong.png',{type:'image/png'});
@@ -831,7 +834,7 @@ function holeView(){const i=S.cur,h=hole(i),P=players();
     <div class="stp"><button class="pm" data-m="${p.id}" aria-label="${esc(p.n)} 한 타 빼기">−</button>
     <button class="v ${v?KC[kind(v,h.par)]:'e'}" data-z="${p.id}" aria-label="${esc(p.n)} 점수">${v?`<b>${v}</b><i>${lblOf(v,h.par)}</i>`:`<b>–</b><i>탭=파</i>`}</button>
     <button class="pm" data-p="${p.id}" aria-label="${esc(p.n)} 한 타 더하기">+</button></div></div>${quick(p,i)}`}).join(''):'<p class="mute">메뉴에서 선수를 추가하세요.</p>'}
-  ${res}${mediaStrip(i)}</div>
+  ${res}${mediaStrip(i)}</div>${window.FUN?FUN.holeCard(i):''}
   <details class="card tip"${S.tipOpen?' open':''}><summary>🗺️ ${i+1}번 홀 공략 ${isOcc?'<button class="say" data-a="guide" aria-label="공략 음성으로 듣기">🔊 듣기</button>':''}</summary>
    <div class="hm">${isOcc&&MAPS[i%9]?`<img src="${MAPS[i%9]}" alt="${i+1}번 홀 코스 그림">`:holeSVG(h.sh||'S',h,i+1)}</div>
    ${h.plan&&h.plan.length?`<ul>${h.plan.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${fixLink(i)}</details>
@@ -842,7 +845,7 @@ function cardView(){const P=players(),n=NH(),halves=n>9?[[0,9],[9,n]]:[[0,n]];
   +halves.map(([a,b])=>`<div class="card tbl"><table><tr><th></th>${S.course.holes.slice(a,b).map((x,k)=>`<th>${a+k+1}${isBae(a+k)?'<small>🔥</small>':''}</th>`).join('')}<th>계</th></tr>
   <tr><th>파</th>${S.course.holes.slice(a,b).map(x=>`<th>${x.par}</th>`).join('')}<th>${S.course.holes.slice(a,b).reduce((s,x)=>s+x.par,0)}</th></tr>
   ${P.map(p=>{let s=0;const cells=[];for(let i=a;i<b;i++){const v=sc(p.id,i),d=v-hole(i).par;s+=v;cells.push(`<td data-go="${i}"><span class="${v?'k '+KC[kind(v,hole(i).par)]:''}">${v||'·'}</span></td>`)}
-    return `<tr><td class="n">${esc(p.n)}</td>${cells.join('')}<td class="tot">${s||''}</td></tr>`}).join('')}</table></div>`).join('')+netCard()+`<button class="btn o" data-a="sharecard" style="margin:4px 0 8px">📸 결과 카드 만들어 단톡방에 공유</button><button class="btn l" data-a="reel" style="margin:0 0 8px">🎬 쇼츠 영상 만들기 (세로 영상)</button>${MEDIA_OK&&S.mk?`<button class="btn l" data-a="album" style="margin:0 0 16px">🖼️ 라운드 앨범 (사진·영상·스코어) 공유</button>`:''}`}
+    return `<tr><td class="n">${esc(p.n)}</td>${cells.join('')}<td class="tot">${s||''}</td></tr>`}).join('')}</table></div>`).join('')+netCard()+(window.FUN?FUN.cardBtn()+'<div style="height:8px"></div>':'')+`<button class="btn o" data-a="sharecard" style="margin:4px 0 8px">📸 결과 카드 만들어 단톡방에 공유</button><button class="btn l" data-a="reel" style="margin:0 0 8px">🎬 쇼츠 영상 만들기 (세로 영상)</button>${MEDIA_OK&&S.mk?`<button class="btn l" data-a="album" style="margin:0 0 16px">🖼️ 라운드 앨범 (사진·영상·스코어) 공유</button>`:''}`}
 
 // ---------- 시작 ----------
 let HOME=false,KALL=null,NEAR=null;
@@ -860,7 +863,7 @@ function startView(){const d=draft;
    <button class="mute" data-a="addname" style="padding:6px 0">+ 선수 추가</button>
    <div style="margin-top:12px"><button class="btn o" data-a="start">라운드 시작</button></div></div>
   
-  ${HIST.length?`<div class="card"><h2>📒 우리끼리 기록</h2>${seasonTable()}<div style="margin-top:10px">${HIST.slice(0,5).map(histRow).join('')}</div>${HIST.length>5?`<button class="mute" data-a="allhist" style="padding:8px 0">지난 라운드 모두 보기 (${HIST.length})</button>`:''}</div>`:''}
+  ${HIST.length?`<div class="card"><h2>📒 우리끼리 기록</h2>${seasonTable()}<div style="margin-top:10px">${HIST.slice(0,5).map(histRow).join('')}</div>${HIST.length>5?`<button class="mute" data-a="allhist" style="padding:8px 0">지난 라운드 모두 보기 (${HIST.length})</button>`:''}</div>`:''}<div id="alb">${HIST.length&&window.FUN?FUN.album():''}</div>
   <p class="mute" style="text-align:center;font-size:13px"><a href="old.html" style="color:inherit">예전 버전 열기</a></p></div>`}
 // 홈페이지 링크: 주소를 아는 곳은 바로 열고, 네이버 검색은 언제나 같이 둔다(주소가 없거나 안 열릴 때)
 let KSITE={};const canPlay=c=>c.complete||c.par;
@@ -919,7 +922,7 @@ function menu(){const P=players();
   sheet(`<h2 style="margin-top:12px">메뉴</h2>
    <div class="card"><b>선수</b> <span class="mute" style="font-size:13px">얼굴을 누르면 캐릭터·목소리를 바꿔요</span>${P.map(p=>`<button class="it2" data-ed="${p.id}">${avatar(p,'happy','av sm')}<b>${esc(p.n)}</b><span class="mute">${(VOS.find(v=>v[0]===(p.vo||'hyelee'))||[])[1]||''} ›</span></button>`).join('')}
     <div class="row" style="margin-top:8px"><input class="t" id="np" placeholder="선수 추가" aria-label="새 선수 이름"><button class="btn s" style="width:80px;height:50px" data-a="padd">추가</button></div></div>
-   <div class="card">${[['sound','이 폰에서 리액션·레프리 소리 켜기'],['remote','다른 폰이 넣은 점수도 소리 내기'],['ref','레프리 (홀 위너·배판 안내)'],['follow','다른 폰이 다음 홀을 넣으면 따라가기'],['auto','모두 입력하면 자동으로 다음 홀'],['gps','그린까지 거리 (GPS)'],['caddie','🧑‍✈️ 음성 캐디 — 홀마다 파·거리 안내, 그린 도착·다음 티 자동']].map(([k,t])=>`<label class="tg"><input type="checkbox" data-cf="${k}" ${C[k]?'checked':''}><span>${t}</span></label>`).join('')}</div>
+   <div class="card">${[['sound','이 폰에서 리액션·레프리 소리 켜기'],['remote','다른 폰이 넣은 점수도 소리 내기'],['ref','레프리 (홀 위너·배판 안내)'],['follow','다른 폰이 다음 홀을 넣으면 따라가기'],['auto','모두 입력하면 자동으로 다음 홀'],['fun','🎲 홀 미션·이모지 던지기'],['gps','그린까지 거리 (GPS)'],['caddie','🧑‍✈️ 음성 캐디 — 홀마다 파·거리 안내, 그린 도착·다음 티 자동']].map(([k,t])=>`<label class="tg"><input type="checkbox" data-cf="${k}" ${C[k]?'checked':''}><span>${t}</span></label>`).join('')}</div>
    ${S.course&&siteLinks(S.course.key)?`<div class="card"><b>${esc(S.course.name)}</b>${siteLinks(S.course.key)}</div>`:''}
    <div class="card"><b>방 코드 ${S.room}</b><p class="mute" style="margin:6px 0 12px">같은 방 폰은 누가 넣든 점수가 모두에게 바로 보여요.</p>
     <button class="btn l s" data-a="share">초대 링크 보내기</button><div style="height:8px"></div><button class="btn l s" data-a="leave" style="color:var(--red)">이 라운드 나가기 (새 라운드)</button></div>`,
@@ -979,7 +982,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   if(a==='allhist'){sheet(`<h2 style="margin-top:12px">지난 라운드</h2><div class="card">${HIST.map(histRow).join('')}</div>`,(t,close)=>{if(t.dataset.hr){close();showRound(t.dataset.hr)}});return}});
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('tip')&&S){S.tipOpen=e.target.open;save()}},true);
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='cq'){draft.q=t.value;$('#clist').innerHTML=courseList()}if(t.dataset.nm!==undefined)draft.names[+t.dataset.nm]=t.value;if(t.id==='jc')draft.code=t.value});
-fetch('kr/courses.json').then(r=>r.json()).then(j=>{KALL=j.courses.filter(c=>c.lat&&!/^\(이름/.test(c.name)&&!/파크/.test(c.name));KSITE={};j.courses.forEach(c=>{KSITE[c.slug]=c});KIDX=j.courses.filter(c=>canPlay(c)&&!/^\(이름/.test(c.name)&&!/^olympic-country-club/.test(c.slug));if(!S&&$('#clist'))$('#clist').innerHTML=courseList()}).catch(()=>{});
+fetch('kr/courses.json').then(r=>r.json()).then(j=>{KALL=j.courses.filter(c=>c.lat&&!/^\(이름/.test(c.name)&&!/파크/.test(c.name));KSITE={};j.courses.forEach(c=>{KSITE[c.slug]=c});KIDX=j.courses.filter(c=>canPlay(c)&&!/^\(이름/.test(c.name)&&!/^olympic-country-club/.test(c.slug));if(!S&&$('#clist'))$('#clist').innerHTML=courseList();if($('#alb')&&HIST.length&&window.FUN)$('#alb').innerHTML=FUN.album()}).catch(()=>{});
 (function(){const m=location.hash.match(/r-(\d{6})/);
   if(m&&(!S||S.room!==m[1])){begin(m[1],false);return}
   const cc=location.hash.match(/^#cc=([\w%.-]+)$/);  // 골프장 소개 페이지(cc/)에서 온 경우: 코스를 골라 둔 채 새 라운드 준비 (진행 중인 라운드는 그대로 둠)
@@ -988,6 +991,7 @@ fetch('kr/courses.json').then(r=>r.json()).then(j=>{KALL=j.courses.filter(c=>c.l
   if(S){location.hash='r-'+S.room;render();live();pull();flush();setTimeout(checkWho,2500)}else render();gpsWatch()})();
 
 </script>
+<script src="fun.js?v=1"></script>
 <script>
 (function(){const ua=navigator.userAgent,std=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(std)return;
 const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),kakao=/KAKAOTALK/i.test(ua),inapp=kakao||/NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua),safari=ios&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|Whale|NAVER|KAKAOTALK/i.test(ua),android=/Android/i.test(ua);
