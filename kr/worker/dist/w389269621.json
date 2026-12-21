@@ -1,1 +1,7 @@
-{"id": "w389269621", "status": "claimed", "pc": "JLEE", "ts": 1797834838}
+{
+ "id": "w389269621",
+ "status": "skip",
+ "pc": "JLEE",
+ "ts": 1797835142,
+ "note": "GolfPass 화이트 3119(yd 표기)와 같은 자료 총 3270m 불일치, Hole19 2790(단위 없음)과 홀별로 다름. 블로그(memebro, papahun, richloe) 거리 없음. armywelfaregolf.mil.kr 코스소개는 셸로 본문 안 나오고 상업 목적 활용 금지 문구 있어 쓰지 않음"
+}
