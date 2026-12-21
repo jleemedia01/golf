@@ -1,9 +1,10 @@
 {
  "id": "w389268856",
- "status": "review",
- "pc": "CLOUD-122011",
- "note": "2차: Golfpass 파인/크릭 홀표 동일(복사 오류), Hole19 Creek-Valley 와 파·S.I. 불일치. 공식 사이트 필요",
- "at": "2026-12-20T11:19:34",
- "round": 2,
- "ts": 1797733175
+ "status": "ok",
+ "pc": "JLEE",
+ "note": "공식 코스소개 METER 열. 티 구분 표기 없음",
+ "at": "2026-12-21T11:29:59",
+ "round": 3,
+ "ts": 1797820200,
+ "holes": 27
 }
