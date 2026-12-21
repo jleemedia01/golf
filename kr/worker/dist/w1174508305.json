@@ -1,1 +1,7 @@
-{"id": "w1174508305", "status": "claimed", "pc": "JLEE", "ts": 1797832921}
+{
+ "id": "w1174508305",
+ "status": "skip",
+ "pc": "JLEE",
+ "ts": 1797833072,
+ "note": "공식 score_card.asp 화이트 합 2943, 파 일치하나 단위 표기 없음. attack1~9.asp 의 '좌 390m 우 358m'는 전 홀 동일한 틀 문구라 단위 근거 아님. course_info, voicecaddiex, Hole19에 m 총거리 없음. 개장 전 기사는 3544yd 로 불일치. 단위만 확인되면 바로 넣을 수 있음"
+}
