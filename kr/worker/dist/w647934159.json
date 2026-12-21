@@ -1,1 +1,7 @@
-{"id": "w647934159", "status": "claimed", "pc": "JLEE", "ts": 1797831299}
+{
+ "id": "w647934159",
+ "status": "skip",
+ "pc": "JLEE",
+ "ts": 1797831408,
+ "note": "공식 https://www.univalley.co.kr/course/intro, /course/strategy 는 받은 페이지에 본문·거리표가 없음(스크립트 로딩). Hole19·검색에도 레귤러 홀별 거리 없음"
+}
