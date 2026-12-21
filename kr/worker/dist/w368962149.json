@@ -1,1 +1,9 @@
-{"id": "w368962149", "status": "claimed", "pc": "JLEE", "ts": 1797826556}
+{
+ "id": "w368962149",
+ "status": "ok",
+ "pc": "JLEE",
+ "ts": 1797826783,
+ "filled": 6,
+ "added": 0,
+ "note": "SBS골프 m 값과 GolfPass 화이트 yd 환산이 2m 안으로 맞는 홀만. Creek 5~7번은 SBS에 화이트 없음. Highland는 겹치는 홀이 4개(4번 158, 5번 291, 7번 332, 8번 121)뿐이라 못 넣음"
+}
