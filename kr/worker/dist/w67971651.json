@@ -1,1 +1,7 @@
-{"id": "w67971651", "status": "claimed", "pc": "CLOUD-122114", "ts": 1797831176}
+{
+ "id": "w67971651",
+ "status": "skip",
+ "pc": "CLOUD-122114",
+ "ts": 1797831311,
+ "note": "GolfPass 화이트(힐 385 565 159 255 362 468 149 254 350 / 마운틴 309 465 352 123 287 306 355 120 519)는 한 곳뿐. 같은 곳 티 표에서는 Regular 가 블루 합계(3119/3170m)와 같아 레귤러 티도 불분명. 레이크는 GolfPass 가 힐 표를 복사, aigolflab 파(4 4 3 5 4 4 3 4 5)만 있고 그곳 힐 파는 저장값과 다름. 공식 https://www.adelscott.co.kr/pagesite/course/guide.asp 는 회사 PC에서 확인 필요"
+}
