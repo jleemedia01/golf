@@ -1,1 +1,9 @@
-{"id": "w524449266", "status": "claimed", "pc": "CLOUD-122115", "ts": 1797835476}
+{
+ "id": "w524449266",
+ "status": "ok",
+ "pc": "CLOUD-122115",
+ "ts": 1797835691,
+ "filled": 18,
+ "added": 0,
+ "note": "golfingrecord 화이트 3100+3079=6179yd 가 KGA 파인+버치 화이트 6179 와 일치, 파 모두 일치"
+}
