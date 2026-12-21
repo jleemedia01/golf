@@ -359,7 +359,7 @@ function apply(o,live){if(!o||!S||(o.r&&o.r!==S.room))return;
   else if(o.t==='g'){S.gr=S.gr||{};const c=S.gr[o.h];if(!c||o.ts>=c.ts){S.gr[o.h]={p:o.p,ts:o.ts};keepGreen(o.h,o.p)}}
   if(o.t==='snap'&&o.d){const d=o.d;if(window.FUN)FUN.unsnap(d);if(d.mk)setMK(d.mk,d.mkTs||0);for(const h in d.pin||{})pinApply({h,p:d.pin[h].p,ts:d.pin[h].ts});for(const h in d.pars||{}){S.pars=S.pars||{};const v=d.pars[h];if(!S.pars[h]||v[1]>S.pars[h][1])S.pars[h]=v}for(const n in d.here||{})hereApply({n,ts:d.here[n]});for(const h in d.gr||{}){S.gr=S.gr||{};const v=d.gr[h];if(!S.gr[h]||v.ts>S.gr[h].ts){S.gr[h]=v;keepGreen(+h,v.p)}}}}
 function emit(o){o.r=S.room;o.by=ME;o.ts=o.ts||now();apply(o,false);outbox.push(o);save();flush()}
-async function flush(){if(sending||!outbox.length||!S)return;sending=true;setStatus();
+async function flush(){if(S&&S.demo){outbox=outbox.filter(o=>o.r!==S.room);return}if(sending||!outbox.length||!S)return;sending=true;setStatus();
   // 같은 선수·같은 홀 점수는 마지막 것만, 여러 개는 한 메시지로 묶어서 보냄 (ntfy 한도 절약)
   const seen=new Set();for(let k=outbox.length-1;k>=0;k--){const o=outbox[k];if(o.t==='s'||o.t==='here'){const key=o.r+'|'+o.t+'|'+(o.t==='s'?o.id+'|'+o.h:o.n);if(seen.has(key))outbox.splice(k,1);else seen.add(key)}}
   while(outbox.length){outbox=outbox.filter(o=>o.r===S.room);if(!outbox.length)break;
@@ -379,7 +379,7 @@ function sendSnap(){if(!S||now()-lastSnap<5000)return;lastSnap=now();const pl={}
 // ---------- 실시간 공유: 골프콩 서버(방 = Cloudflare Durable Object)가 있으면 그쪽, 없으면 ntfy ----------
 let SRV=false,ws=null,wsT=null,wsTry=0;
 const RURL=()=>`${API}/api/room/${S.room}`;
-async function pull(all){if(!S)return;
+async function pull(all){if(!S||S.demo)return;
   if(SRV){try{const since=all?0:(S.seq||0);const r=await fetch(RURL()+'/ops?since='+since,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
       const first=!S.seq;for(const x of j.ops||[]){apply(x.o,!all&&!first);if(x.s>(S.seq||0))S.seq=x.s}
       if((j.ops||[]).length){save();render()}if(!outbox.length)setStatus('ok');if(first&&!(j.ops||[]).length&&S.course&&players().length)seedServer()}
@@ -397,7 +397,7 @@ function seedServer(){if(!S||!S.course)return;const ops=[{t:'course',c:{key:S.co
   for(const h in S.pars||{})ops.push({t:'par',h:+h,v:S.pars[h][0],ts:S.pars[h][1]});
   if(window.FUN)ops.push(...FUN.seed());
   ops.forEach(o=>{o.r=S.room;o.by=ME});outbox.unshift(...ops);save();flush()}
-function live(){if(es){es.close();es=null}if(ws){try{ws.onclose=null;ws.close()}catch(_){}ws=null}clearTimeout(wsT);if(!S)return;
+function live(){if(es){es.close();es=null}if(ws){try{ws.onclose=null;ws.close()}catch(_){}ws=null}clearTimeout(wsT);if(!S||S.demo)return;
   if(SRV){try{ws=new WebSocket(RURL().replace(/^http/,'ws')+'/ws');
       ws.onopen=()=>{wsTry=0;pull();if(!outbox.length)setStatus('ok')};
       ws.onmessage=e=>{try{const j=JSON.parse(e.data);if(j.ops){let n=0;for(const x of j.ops){if(x.s<=(S.seq||0))continue;apply(x.o,true);S.seq=x.s;n++}if(n){save();render()}}
@@ -479,7 +479,7 @@ function shareAlbum(){if(!S.mk||!S.course)return;clearTimeout(snapT);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(b){e.stopPropagation();viewMedia(b.dataset.mv)}},true);
 
 // ---------- 동반자 초대 · 누구 폰인지 · 접속 표시 ----------
-function myNm(){try{return localStorage.getItem('gk-myname')||''}catch(e){return''}}
+function myNm(){if(S&&S.demo)return '나';try{return localStorage.getItem('gk-myname')||''}catch(e){return''}}
 function setMyNm(n){try{localStorage.setItem('gk-myname',n)}catch(e){}if(S){emit({t:'here',n});lastHere=now()}}
 let lastHere=0;
 function hereApply(o){S.here=S.here||{};if(o.n&&(!S.here[o.n]||o.ts>S.here[o.n]))S.here[o.n]=o.ts}
@@ -674,7 +674,7 @@ function betSheet(){const b=S.bet||{};const opt=(k,v)=>[0,1000,2000,5000,10000].
 
 // ---------- 지난 라운드 · 우리끼리 기록 ----------
 const HKEY3='gk3-hist';let HIST=[];try{HIST=JSON.parse(localStorage.getItem(HKEY3))||[]}catch(e){}
-function archive(){if(!S||!S.course||!S.course.holes)return;const P=players();if(!P.length||!P.some(p=>tot(p.id).n))return;
+function archive(){if(!S||S.demo||!S.course||!S.course.holes)return;const P=players();if(!P.length||!P.some(p=>tot(p.id).n))return;
   const{net}=settle(),pars=S.course.holes.map(h=>h.par);
   const r={id:S.room,key:S.course.key,date:new Date(S.start||(S.start=now())).toISOString().slice(0,10),course:S.course.name,pars,
     players:P.map(p=>{const T=tot(p.id);return{n:p.n,c:p.c|0,s:T.s,d:T.d,k:T.n,sc:pars.map((_,i)=>sc(p.id,i)),m:Math.round(net[p.id]||0)}})};
@@ -1034,7 +1034,7 @@ function ladderPlay(o){const P=(o.pl||[]).filter(id=>S.players[id]).map(id=>Obje
 function render(){const A=$('#app');if(!S||HOME){A.innerHTML=startView();return}
   if(!S.course){A.innerHTML=`<header><div class="wrap"><h1>⛳ 골프콩</h1><span class="sync" id="sync"></span></div></header><div class="wrap"><div class="card" style="text-align:center"><h2>방 ${S.room} 불러오는 중…</h2><p class="mute">동반자가 만든 라운드를 받아오고 있어요.</p><button class="btn l" data-a="leave2">처음 화면으로</button></div></div>`;setStatus();return}
   if(S.cur>=NH())S.cur=0;
-  A.innerHTML=`<header><div class="wrap"><button class="hlogo${LOGO()===5?' wide':''}" data-a="home" aria-label="골프콩 처음 화면">${logoImg('')}</button><h1>${esc(S.course.name)}</h1><span class="sync" id="sync"></span><button class="hb" data-a="invite">👥 ${(()=>{const P=players(),H=S.here||{},me=myNm();const c=P.filter(p=>p.n===me||H[p.n]).length;return P.length?c+'/'+P.length:'초대'})()}</button><button class="hb" data-a="menu">메뉴</button></div></header>
+  A.innerHTML=`<header><div class="wrap"><button class="hlogo${LOGO()===5?' wide':''}" data-a="home" aria-label="골프콩 처음 화면">${logoImg('')}</button><h1>${S.demo?'<span style="background:#e07a35;color:#fff;border-radius:8px;padding:2px 8px;font-size:13px;margin-right:6px;vertical-align:middle">체험</span>':''}${esc(S.course.name)}</h1><span class="sync" id="sync"></span><button class="hb" data-a="invite">👥 ${(()=>{const P=players(),H=S.here||{},me=myNm();const c=P.filter(p=>p.n===me||H[p.n]).length;return P.length?c+'/'+P.length:'초대'})()}</button><button class="hb" data-a="menu">메뉴</button></div></header>
   <div class="wrap"><div class="tabs"><button data-v="hole" class="${view==='hole'?'on':''}">홀 기록</button><button data-v="card" class="${view==='card'?'on':''}">스코어카드</button><button data-v="hist" class="${view==='hist'?'on':''}">우리 기록</button></div>
   ${view==='hole'?holeView():view==='hist'?histView():cardView()}</div>`;setStatus();
   const st=document.querySelector('.strip .c');if(st)st.scrollIntoView({block:'nearest',inline:'center'});
@@ -1078,6 +1078,7 @@ function startView(){const d=draft;
   <div class="card joinq"><b>초대받았어요</b><p class="mute" style="margin:4px 0 10px;font-size:14px">동반자 폰의 QR을 카메라로 찍거나, 받은 링크를 누르면 바로 들어가요. 방 코드로도 돼요.</p>
    <div class="row"><input class="t" id="jc" inputmode="numeric" placeholder="방 코드 6자리" value="${esc(d.code)}" aria-label="방 코드"><button class="btn s" style="width:90px;height:50px" data-a="join">참가</button></div></div>
   ${HIST.length?'':`<a class="card" href="about.html" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit"><span style="font-size:30px">📖</span><span><b>처음이세요? 골프콩 사용법</b><br><span class="mute" style="font-size:13px">설치 없이 넷이 같이 기록하는 법, 1분이면 끝</span></span><span style="margin-left:auto" class="mute">›</span></a>`}
+  <button class="btn l" data-a="demo" style="margin-bottom:12px">🎮 체험해 보기 · 가상 라운드로 기능 둘러보기</button>
   <div class="card"><h2>새 라운드</h2>
    <label class="f">골프장</label>${d.course?`<div class="row"><span class="chip">${esc(d.course.name)} · ${d.course.holes.length}홀</span><button class="mute" data-a="rechoose" style="margin-left:auto">바꾸기</button></div>${siteLinks(d.course.key)}${d.base&&d.base.holes.length===9?`<div class="tabs" style="margin-top:8px"><button data-a="h9" class="${d.course.holes.length===9?'on':''}">9홀</button><button data-a="h18" class="${d.course.holes.length===18?'on':''}">18홀 (두 바퀴)</button></div>`:''}`:
    `<button class="btn near" data-a="near">📍 지금 있는 골프장 찾기</button>${NEAR?`<div class="list">${NEAR.length?NEAR.map(c=>`<button class="it" ${/^olympic-country-club/.test(c.slug)?'data-c="occ"':canPlay(c)?`data-c="${esc(c.slug)}"`:`data-fn="${esc(c.name)}"`}><b>${esc(c.name)}</b><span class="mute" style="font-size:13px">${c.d<1000?Math.round(c.d)+'m':(c.d/1000).toFixed(1)+'km'}${canPlay(c)||/^olympic-country-club/.test(c.slug)?' · 홀 정보 있음':''}</span></button>`).join(''):'<p class="mute">근처 3km 안에 아는 골프장이 없어요. 아래에서 검색하거나 이름만 쓰고 시작하세요.</p>'}</div>`:''}
@@ -1102,12 +1103,19 @@ function detList(){const d=draft.det,cs=d.courses,o=[];cs.forEach((c,i)=>{if(c.h
   return `<p style="margin:10px 0 4px"><b>${esc(d.name)}</b> 코스를 고르세요</p>`+siteLinks(d.slug)+o.map(([k,t])=>`<button class="it" data-sub="${k}"><b>${esc(t)}</b></button>`).join('')+`<button class="it mute" data-a="rechoose">← 다른 골프장</button>`}
 
 // ---------- 동작 ----------
+// 체험 모드: 서버에 안 보내는 가상 라운드 (테스터·처음 온 사람용)
+function demoRound(){if(S&&S.course&&!S.demo&&!confirm('진행 중인 라운드를 두고 체험 모드를 열까요? 지금 라운드 기록은 남아요.'))return;
+  draft.base=JSON.parse(JSON.stringify(OCC));draft.course=draft.base;const keepN=draft.names,keepC=draft.ch;draft.names=['나','박프로','김사장','최여사'];draft.ch=[6,10,7,11];
+  begin('9'+String(Math.floor(Math.random()*1e5)).padStart(5,'0'),true,true);draft.names=keepN;draft.ch=keepC;
+  const P=players(),D=[[0,1,-1,0,1,0,2,0,1],[1,0,1,2,0,1,0,1,1],[2,1,0,1,3,1,1,2,0],[1,1,0,1,1,0,1,1,2]];
+  P[1].al='박프로';P[2].al='김사장';for(let h=0;h<6;h++)P.forEach((p,i)=>emit({t:'s',id:p.id,h,v:hole(h).par+D[i][h]}));S.cur=6;view='hole';save();render();
+  setTimeout(()=>toast('체험 모드예요. 6번 홀까지 채워 뒀어요. 점수 넣기·말로 입력·사다리·쇼츠를 눌러 보세요'),400)}
 const newRoom=()=>String(Math.floor(100000+Math.random()*900000));
 const pid=()=>'p'+Math.random().toString(36).slice(2,8);
-function begin(room,fresh){HOME=false;S={seq:0,room,course:null,courseTs:0,players:{},sc:{},cur:0,lastId:null,start:now()};DONE.clear();REFD.clear();outbox=outbox.filter(o=>o.r===room);save();location.hash='r-'+room;live();
+function begin(room,fresh,demo){HOME=false;S={seq:0,demo:!!demo,room,course:null,courseTs:0,players:{},sc:{},cur:0,lastId:null,start:now()};DONE.clear();REFD.clear();outbox=outbox.filter(o=>o.r===room);save();location.hash='r-'+room;live();
   if(fresh){S.course=draft.course;emit({t:'course',c:{key:draft.course.key,name:draft.course.name},mk:newMK()});
     draft.names.map((n,i)=>[n.trim(),draft.ch[i]??DEFCH(i)]).filter(x=>x[0]).forEach(([n,c],k)=>emit({t:'p',id:pid(),n,o:k,c,vo:k%2?'heesu':'hyelee'}));
-    const host=draft.names.map(n=>n.trim()).filter(Boolean)[0];if(host)setMyNm(host);render();setTimeout(()=>inviteSheet(true),300);return}
+    const host=draft.names.map(n=>n.trim()).filter(Boolean)[0];if(host&&!demo)setMyNm(host);render();if(!demo)setTimeout(()=>inviteSheet(true),300);return}
   else pull(true).then(()=>{emit({t:'hello'});render();setTimeout(checkWho,1200);setTimeout(checkWho,5000)});render()}
 function pOp(id,ch){const p=S.players[id];emit(Object.assign({t:'p',id,n:p.n,o:p.o,c:p.c|0,vo:p.vo||'hyelee',al:p.al||'',mp:p.mp||'',hd:p.hd|0,img:p.img||null,del:!!p.del},ch))}
 let advT=null;
@@ -1184,6 +1192,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   if(a==='h9'){draft.course=draft.free?freeCourse(draft.free,9):draft.base;render();return}
   if(a==='h18'){draft.course=draft.free?freeCourse(draft.free,18):twice(draft.base);render();return}
   if(a==='rechoose'){draft.free=null;draft.course=null;draft.det=null;render();return}
+  if(a==='demo'){demoRound();return}
   if(a==='addname'){draft.names.push('');render();return}
   if(a==='start'){if(S&&S.course&&!confirm(`진행 중인 ${S.course.name} 라운드를 두고 새 라운드를 시작할까요? 지금 라운드 기록은 '우리 기록'에 남아요.`))return;if(!draft.course){toast('골프장을 먼저 고르세요');return}if(!draft.names.some(n=>n.trim())){toast('선수 이름을 넣어 주세요');return}begin(newRoom(),true);return}
   if(a==='join'){const c=(draft.code||'').replace(/\D/g,'');if(c.length!==6){toast('6자리 방 코드를 넣어 주세요');return}begin(c,false);return}
