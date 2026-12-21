@@ -1,1 +1,7 @@
-{"id": "w391045338", "status": "claimed", "pc": "JLEE", "ts": 1797827917}
+{
+ "id": "w391045338",
+ "status": "skip",
+ "pc": "JLEE",
+ "ts": 1797828337,
+ "note": "거리 확인 못 함. 공식 stonebeach-cc.com (course/beachCourse, course/stoneCourse) 12/21 접속 시간 초과. hole19(stone-beach-golf-resort)는 블루 티 m 만. saegil.kr·golfjoin.co.kr 는 거리 없음. 공식 사이트가 열리면 코스 페이지에 티별 yd 거리가 있는 것으로 보임"
+}
