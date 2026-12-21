@@ -1,1 +1,7 @@
-{"id": "w617106042", "status": "claimed", "pc": "JLEE", "ts": 1797830290}
+{
+ "id": "w617106042",
+ "status": "skip",
+ "pc": "JLEE",
+ "ts": 1797830549,
+ "note": "공식 princessgc.co.kr/course/strategy 의 EAST(=파인)·WEST(=밸리) 표는 파가 저장값과 일치하나 BLUE/WHITE/RED 에 단위 표기 없음, 같은 페이지 홀 설명의 m 거리(파인 합 2972, Hole19 블루와 동일)와 홀마다 10~30m 다름, 9번 레드>화이트 등 오류 있어 보류. 참고 화이트 EAST 382,392,377,155,487,324,462,130,320 / WEST 542,139,389,130,529,352,148,432,352. 확인: golftipgt.com 공략글, papahun.com/princesscc, voicecaddiex.com"
+}
