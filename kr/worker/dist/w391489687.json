@@ -1,1 +1,9 @@
-{"id": "w391489687", "status": "claimed", "pc": "JLEE", "ts": 1797828375}
+{
+ "id": "w391489687",
+ "status": "ok",
+ "pc": "JLEE",
+ "ts": 1797828437,
+ "filled": 17,
+ "added": 0,
+ "note": "공식 코스제원 m 화이트, EAST→WEST (파 일치). WEST 2번은 1번 값과 똑같이 적혀 있어 0"
+}
