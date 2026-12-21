@@ -1,1 +1,7 @@
-{"id": "w378252137", "status": "claimed", "pc": "JLEE", "ts": 1797835886}
+{
+ "id": "w378252137",
+ "status": "skip",
+ "pc": "JLEE",
+ "ts": 1797836085,
+ "note": "공식 거리 확인됨, 도구 범위 검사에 걸려 미입력. https://www.gakorea.com/public/course/courseInfo.asp REGULAR(m): 350 260 170 350 300 120 200 130 390 = 2270, 파 저장값과 일치. 챔피언 2510 이 Hole19 2510m 와 같아 단위 m. 1·4번 파5 350m(하한 380), 7번 파4 200m(하한 220)라 submit 거부. 짧은 코스 예외를 허용하면 그대로 입력 가능"
+}
