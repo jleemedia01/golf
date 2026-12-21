@@ -397,11 +397,15 @@ async function voice(req, env, h) {
 이 홀은 파${par}. 선수 명단: ${pl.map(p => p.n + (p.al ? '(부르는 이름: ' + p.al + ')' : '')).join(', ')}.${me ? ` "나/저/내가"는 ${me}.` : ''}
 받아쓰기 후보(앞이 가장 그럴듯함):
 ${alts.map((a, i) => (i + 1) + '. ' + a).join('\n')}
-누가 몇 타인지 선수 명단의 이름으로 풀어라. 버디=파-1, 파=파, 보기=파+1, 더블=파+2, 트리플=파+3, 이글=파-2, 양파=파×2, 숫자는 타수.
-"나머지 파/모두 파"는 말하지 않은 선수에게 파. 확실하지 않은 선수는 빼라. 명단에 없는 이름은 만들지 마라.
+말은 "이름 점수, 이름 점수, …" 순서로 이어진다. 점수 말(버디·파·보기·더블·트리플·이글·양파·숫자) 바로 앞에 나온 이름이 그 점수의 주인이다.
+받아쓰기 속 이름은 명단 이름과 소리가 비슷하면 그 선수다(성·받침·모음이 조금 달라도 됨). 예: "홈 프로"·"오프로"·"홍프로" → 홍푸로, "김프로" → 김프러, "썬프로"·"선프로" → 성프로, "종은" → 이종은.
+같은 사람을 두 번 쓰지 말고, 점수 말마다 가장 비슷한 다른 선수를 골라라.
+버디=파-1, 파=파, 보기=파+1, 더블=파+2, 트리플=파+3, 이글=파-2, 양파=파×2, 숫자는 타수.
+"나머지 파/모두 파"는 말하지 않은 선수에게 파. 명단에 없는 이름은 만들지 마라.
 JSON만 출력: {"scores":{"선수이름":타수}}`;
   let out;
-  try { out = await env.AI.run(env.VOICE_MODEL || '@cf/meta/llama-3.3-70b-instruct-fp8-fast', { messages: [{ role: 'user', content: prompt }], max_tokens: 200, temperature: 0 }) }
+  const VM = { l: '@cf/meta/llama-3.3-70b-instruct-fp8-fast', m: '@cf/mistralai/mistral-small-3.1-24b-instruct' };
+  try { out = await env.AI.run(VM[b.m] || env.VOICE_MODEL || VM.l, { messages: [{ role: 'user', content: prompt }], max_tokens: 200, temperature: 0 }) }
   catch (e) { return J(h, { error: 'ai' }, 502) }
   const txt = typeof out === 'string' ? out : (out.response && typeof out.response === 'object' ? JSON.stringify(out.response) : (out.response || ''));
   const m = String(txt).match(/\{[\s\S]*\}/); let j = null; try { j = JSON.parse(m ? m[0] : txt) } catch (e) {}
