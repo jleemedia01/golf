@@ -1,1 +1,9 @@
-{"id": "w625580437", "status": "claimed", "pc": "JLEE", "ts": 1797830587}
+{
+ "id": "w625580437",
+ "status": "ok",
+ "pc": "JLEE",
+ "ts": 1797830649,
+ "filled": 36,
+ "added": 18,
+ "note": "공식 코스제원 REGULAR = 코스안내 White(Meter). 동코스 홀 합 6078m, 표의 총계 6142m와 64m 차이(홀 값은 두 공식 페이지 일치)"
+}
