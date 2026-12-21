@@ -1,1 +1,9 @@
-{"id": "w369959208", "status": "claimed", "pc": "JLEE", "ts": 1797834283}
+{
+ "id": "w369959208",
+ "status": "part",
+ "pc": "JLEE",
+ "ts": 1797834466,
+ "filled": 0,
+ "added": 9,
+ "note": "보스코 파만 추가(GolfPass, 씨엘로·마레 파 일치). 비타는 홀별 파 자료 없음. 거리는 GolfPass 표(yd)와 GDO 일본 총거리가 보스코·마레에서 6~8% 어긋나고 stfour.com 은 주차 페이지라 0"
+}
