@@ -1,1 +1,9 @@
-{"id": "w643232453", "status": "claimed", "pc": "JLEE", "ts": 1797830791}
+{
+ "id": "w643232453",
+ "status": "ok",
+ "pc": "JLEE",
+ "ts": 1797830828,
+ "filled": 18,
+ "added": 0,
+ "note": "공식 코스개요 및 제원 White 열(단위 m). Mountain 2785, Lake 2910 합계 일치"
+}
