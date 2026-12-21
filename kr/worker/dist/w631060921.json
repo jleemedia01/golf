@@ -1,7 +1,1 @@
-{
- "id": "w631060921",
- "status": "skip",
- "pc": "CLOUD-122114",
- "ts": 1797830936,
- "note": "GolfPass 챔피언십(7373yd=6742m)은 공식 전장·Hole19 와 일치하나 화이트(Pro, 6590yd: 375 400 185 380 515 395 540 390 195 / 397 490 400 140 483 150 335 390 430)는 GolfPass 한 곳뿐이고 확인할 화이트 총거리 없음. 공식 https://www.trinityclub.co.kr/course/out-course , /course/in-course 는 클라우드에서 못 읽음 — 회사 PC에서 대조하면 채울 수 있음"
-}
+{"id": "w631060921", "status": "claimed", "pc": "JLEE", "ts": 1797830996}
