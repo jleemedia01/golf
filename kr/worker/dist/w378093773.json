@@ -1,1 +1,9 @@
-{"id": "w378093773", "status": "claimed", "pc": "JLEE", "ts": 1797835454}
+{
+ "id": "w378093773",
+ "status": "ok",
+ "pc": "JLEE",
+ "ts": 1797835844,
+ "filled": 9,
+ "added": 0,
+ "note": "golfify 화이트 9홀(m), 파 저장값과 일치. 합 2610m 는 GolfPass·KGA 화이트 2572m 와 1.5% 차"
+}
