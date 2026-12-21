@@ -682,7 +682,8 @@ function parseVoice(txt){const i=S.cur,par=hole(i).par,P=players(),out={};txt=tx
 const scoreWords=t=>(String(t).match(/홀인원|알바트로스|이글|버디|양파|더블파|트리플|쿼드|더블|보기|파(?=$|\s|야|요|예|에|[,.!?])|\d{1,2}\s*(?:타|개)?(?![0-9])/g)||[]).length;
 async function aiVoice(alts){if(!window.SCAN_OK||!MEDIA_OK)return null;try{const P=players(),r=await fetch(API+'/api/voice',{method:'POST',headers:{'Content-Type':'application/json'},
   body:JSON.stringify({alts:alts.slice(0,4),players:P.map(p=>({n:p.n,al:p.al||''})),par:hole(S.cur).par,me:S.meCad?'':myNm()})});if(!r.ok)return null;const j=await r.json();
-  const out={};Object.entries(j.scores||{}).forEach(([n,v])=>{const p=P.find(q=>q.n===n);if(p)out[p.id]=v});return out}catch(e){return null}}
+  // AI는 이름만 명단대로 고쳐 주고, 점수 계산은 늘 하던 방식(parseVoice)으로
+  return j.text?parseVoice(j.text):null}catch(e){return null}}
 function applyVoice(alts,noAI){let best={},needMe=false;for(const a of alts){const r=parseVoice(a);if(r.__needMe){needMe=true;delete r.__needMe}if(Object.keys(r).length>Object.keys(best).length)best=r}
   if(needMe&&!Object.keys(best).length&&S&&S.meCad){toast('캐디님은 "박프로 파"처럼 선수 이름으로 말해 주세요');return false}
   if(needMe&&!Object.keys(best).length){toast('"나"가 누구인지 먼저 골라 주세요. 그다음 다시 말하면 돼요');document.querySelectorAll('.sheet').forEach(s0=>s0.remove());whoSheet();return false}

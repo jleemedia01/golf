@@ -393,23 +393,19 @@ async function voice(req, env, h) {
   const day = 'voicen:' + new Date().toISOString().slice(0, 10), n = +(await env.MEDIA.get(day) || 0);
   if (n >= (+env.VOICE_DAY_MAX || 3000)) return J(h, { error: 'limit' }, 429);
   await env.MEDIA.put(day, String(n + 1), { expirationTtl: 172800 });
-  const prompt = `골프 라운드 중 한국어 음성 인식 결과다. 받아쓰기가 틀렸을 수 있다(비슷한 발음, 띄어쓰기, 호칭 오인식).
-이 홀은 파${par}. 선수 명단: ${pl.map(p => p.n + (p.al ? '(부르는 이름: ' + p.al + ')' : '')).join(', ')}.${me ? ` "나/저/내가"는 ${me}.` : ''}
-받아쓰기 후보(앞이 가장 그럴듯함):
-${alts.map((a, i) => (i + 1) + '. ' + a).join('\n')}
-말은 "이름 점수, 이름 점수, …" 순서로 이어진다. 점수 말(버디·파·보기·더블·트리플·이글·양파·숫자) 바로 앞에 나온 이름이 그 점수의 주인이다.
-받아쓰기 속 이름은 명단 이름과 소리가 비슷하면 그 선수다(성·받침·모음이 조금 달라도 됨). 예: "홈 프로"·"오프로"·"홍프로" → 홍푸로, "김프로" → 김프러, "썬프로"·"선프로" → 성프로, "종은" → 이종은.
-같은 사람을 두 번 쓰지 말고, 점수 말마다 가장 비슷한 다른 선수를 골라라.
-버디=파-1, 파=파, 보기=파+1, 더블=파+2, 트리플=파+3, 이글=파-2, 양파=파×2, 숫자는 타수.
-"나머지 파/모두 파"는 말하지 않은 선수에게 파. 명단에 없는 이름은 만들지 마라.
-JSON만 출력: {"scores":{"선수이름":타수}}`;
-  let out;
+  const prompt = `골프 라운드 중 한국어 음성 받아쓰기다. 이름이 잘못 받아써졌을 수 있다(비슷한 발음, 띄어쓰기, 호칭).
+선수 명단: ${pl.map(p => p.n + (p.al ? '(부르는 이름: ' + p.al + ')' : '')).join(', ')}.
+할 일: 받아쓰기 문장에서 사람 이름(또는 이름+호칭)으로 들리는 부분만 명단의 정확한 이름으로 바꿔 적어라. 소리가 가장 비슷한 명단 이름을 고르고, 한 문장에서 같은 사람을 두 번 쓰지 마라.
+점수 말(버디·파·보기·더블·트리플·이글·양파·숫자·"나머지 파")과 "나/저/내가"는 절대 바꾸지 말고 순서도 그대로 둬라. 계산하지 마라.
+예: "김프로 보기 홈 프로 버디" → "김프러 보기 홍푸로 버디"
+받아쓰기: ${alts[0]}
+JSON만 출력: {"text":"바꾼 문장"}`;
   const VM = { l: '@cf/meta/llama-3.3-70b-instruct-fp8-fast', m: '@cf/mistralai/mistral-small-3.1-24b-instruct' };
+  let out;
   try { out = await env.AI.run(VM[b.m] || env.VOICE_MODEL || VM.l, { messages: [{ role: 'user', content: prompt }], max_tokens: 200, temperature: 0 }) }
   catch (e) { return J(h, { error: 'ai' }, 502) }
   const txt = typeof out === 'string' ? out : (out.response && typeof out.response === 'object' ? JSON.stringify(out.response) : (out.response || ''));
   const m = String(txt).match(/\{[\s\S]*\}/); let j = null; try { j = JSON.parse(m ? m[0] : txt) } catch (e) {}
-  const sc = {}; const names = new Set(pl.map(p => p.n));
-  if (j && j.scores && typeof j.scores === 'object') for (const [k, v] of Object.entries(j.scores)) { const x = Math.round(+v); if (names.has(k) && x >= 1 && x <= 15) sc[k] = x }
-  return J(h, { ok: true, scores: sc });
+  return J(h, { ok: true, text: clip(String((j && j.text) || ''), 240) });
+
 }
