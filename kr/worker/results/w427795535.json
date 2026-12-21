@@ -1,9 +1,10 @@
 {
  "id": "w427795535",
- "status": "review",
- "pc": "CLOUD-122010",
- "note": "27홀. GolfPass East 카드가 South와 똑같이 복사돼 있고 Hole19 East-South 후반 파가 어느 GolfPass 코스와도 안 맞음. golfpass 38611/38612/38613, hole19 balios-country-club",
- "at": "2026-12-20T10:41:54",
- "round": 2,
- "ts": 1797730915
+ "status": "ok",
+ "pc": "JLEE",
+ "note": "공식 홈페이지. 동·서는 좌우 두 그린 중 왼쪽 그린의 거리·핸디캡, 남은 좌측 표기 값",
+ "at": "2026-12-21T11:17:39",
+ "round": 3,
+ "ts": 1797819459,
+ "holes": 27
 }
