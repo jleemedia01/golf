@@ -150,6 +150,10 @@ button[data-a="mic"]{background:var(--o)!important;color:#fff!important;font-siz
 .klb{background:#fff;color:#17231c;border-radius:8px;padding:2px 8px;font-weight:900;font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .btn.near{background:#1f5a43;margin-bottom:10px;height:48px;font-size:16px}
 .mps{flex-wrap:wrap}.mps button{font-size:13px;padding:0 2px;flex:1 0 24%}
+.hlogo{flex:none;width:40px;height:40px;border-radius:12px;background:#fff;padding:3px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.hlogo img{max-width:100%;max-height:100%;object-fit:contain;display:block}.hlogo.wide{width:84px}
+.logo2{display:flex;align-items:center;justify-content:center;gap:10px}.logo2 .hl{width:76px;height:76px;object-fit:contain;background:#fff;border-radius:22px;padding:6px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.logo2 .hl.wide{width:200px;height:auto;padding:8px 12px}.logo2 span{font-size:32px;font-weight:900;letter-spacing:-.5px}
 </style></head><body>
 <script src="qr.js"></script>
 <div id="app"></div><div id="rx"></div><div id="toast"></div>
@@ -818,7 +822,7 @@ async function makeReel(){
 function render(){const A=$('#app');if(!S||HOME){A.innerHTML=startView();return}
   if(!S.course){A.innerHTML=`<header><div class="wrap"><h1>⛳ 골프콩</h1><span class="sync" id="sync"></span></div></header><div class="wrap"><div class="card" style="text-align:center"><h2>방 ${S.room} 불러오는 중…</h2><p class="mute">동반자가 만든 라운드를 받아오고 있어요.</p><button class="btn l" data-a="leave2">처음 화면으로</button></div></div>`;setStatus();return}
   if(S.cur>=NH())S.cur=0;
-  A.innerHTML=`<header><div class="wrap"><button class="hb" data-a="home" aria-label="처음 화면">🏠</button><h1>${esc(S.course.name)}</h1><span class="sync" id="sync"></span><button class="hb" data-a="invite">👥 ${(()=>{const P=players(),H=S.here||{},me=myNm();const c=P.filter(p=>p.n===me||H[p.n]).length;return P.length?c+'/'+P.length:'초대'})()}</button><button class="hb" data-a="menu">메뉴</button></div></header>
+  A.innerHTML=`<header><div class="wrap"><button class="hlogo${LOGO()===5?' wide':''}" data-a="home" aria-label="골프콩 처음 화면">${logoImg('')}</button><h1>${esc(S.course.name)}</h1><span class="sync" id="sync"></span><button class="hb" data-a="invite">👥 ${(()=>{const P=players(),H=S.here||{},me=myNm();const c=P.filter(p=>p.n===me||H[p.n]).length;return P.length?c+'/'+P.length:'초대'})()}</button><button class="hb" data-a="menu">메뉴</button></div></header>
   <div class="wrap"><div class="tabs"><button data-v="hole" class="${view==='hole'?'on':''}">홀 기록</button><button data-v="card" class="${view==='card'?'on':''}">스코어카드</button><button data-v="hist" class="${view==='hist'?'on':''}">우리 기록</button></div>
   ${view==='hole'?holeView():view==='hist'?histView():cardView()}</div>`;setStatus();
   const st=document.querySelector('.strip .c');if(st)st.scrollIntoView({block:'nearest',inline:'center'});
@@ -852,9 +856,12 @@ function cardView(){const P=players(),n=NH(),halves=n>9?[[0,9],[9,n]]:[[0,n]];
 
 // ---------- 시작 ----------
 let HOME=false,KALL=null,NEAR=null;
+// 로고 시안 1~5 (메뉴에서 바꾸기, 주소에 ?logo=3 으로 미리보기)
+const LOGO=()=>{const q=+(new URLSearchParams(location.search).get('logo')||0);return q>=1&&q<=5?q:(C.logo||3)};
+const logoImg=(cls)=>`<img class="${cls}" src="img/logo/l${LOGO()}.webp" alt="골프콩">`;
 let draft={course:null,base:null,names:['','','',''],q:'',det:null,code:''};
 function startView(){const d=draft;
-  return `<header class="hero"><div class="wrap"><div class="logo">⛳ 골프콩</div><div class="crew">${[0,1,2,3,4,5].map(c=>`<img src="${CIMG[c+'_wow']}" alt="">`).join('')}</div><p>동반자랑 같이 웃으면서 치는 스코어카드</p></div></header><div class="wrap">
+  return `<header class="hero"><div class="wrap"><div class="logo2">${logoImg('hl'+(LOGO()===5?' wide':''))}${LOGO()===5?'':'<span>골프콩</span>'}</div><p>동반자랑 같이 웃으면서 치는 스코어카드</p></div></header><div class="wrap">
   ${S&&S.course?`<div class="card resume"><div class="mute" style="font-size:13px">진행 중인 라운드</div><b style="font-size:18px">${esc(S.course.name)} · ${S.cur+1}번 홀</b><div class="mute" style="font-size:13px;margin:2px 0 10px">${players().map(p=>esc(p.n)).join(', ')}</div><button class="btn o" data-a="resume">이어서 기록하기 ›</button></div>`:''}
   <div class="card joinq"><b>초대받았어요</b><p class="mute" style="margin:4px 0 10px;font-size:14px">동반자 폰의 QR을 카메라로 찍거나, 받은 링크를 누르면 바로 들어가요. 방 코드로도 돼요.</p>
    <div class="row"><input class="t" id="jc" inputmode="numeric" placeholder="방 코드 6자리" value="${esc(d.code)}" aria-label="방 코드"><button class="btn s" style="width:90px;height:50px" data-a="join">참가</button></div></div>
@@ -926,6 +933,7 @@ function menu(){const P=players();
    <div class="card"><b>선수</b> <span class="mute" style="font-size:13px">얼굴을 누르면 캐릭터·목소리를 바꿔요</span>${P.map(p=>`<button class="it2" data-ed="${p.id}">${avatar(p,'happy','av sm')}<b>${esc(p.n)}</b><span class="mute">${(VOS.find(v=>v[0]===(p.vo||'hyelee'))||[])[1]||''} ›</span></button>`).join('')}
     <div class="row" style="margin-top:8px"><input class="t" id="np" placeholder="선수 추가" aria-label="새 선수 이름"><button class="btn s" style="width:80px;height:50px" data-a="padd">추가</button></div></div>
    <div class="card">${[['sound','이 폰에서 리액션·레프리 소리 켜기'],['remote','다른 폰이 넣은 점수도 소리 내기'],['ref','레프리 (홀 위너·배판 안내)'],['follow','다른 폰이 다음 홀을 넣으면 따라가기'],['auto','모두 입력하면 자동으로 다음 홀'],['fun','🎲 홀 미션·이모지 던지기'],['gps','그린까지 거리 (GPS)'],['caddie','🧑‍✈️ 음성 캐디 — 홀마다 파·거리 안내, 그린 도착·다음 티 자동']].map(([k,t])=>`<label class="tg"><input type="checkbox" data-cf="${k}" ${C[k]?'checked':''}><span>${t}</span></label>`).join('')}</div>
+   <div class="card"><b>로고 시안</b><div class="cgrid" style="margin-top:8px;grid-template-columns:repeat(5,1fr)">${[1,2,3,4,5].map(k=>`<button data-logo="${k}" class="${LOGO()===k?'on':''}"><img src="img/logo/l${k}.webp" alt="시안 ${k}" style="object-fit:contain;border-radius:0"><span>시안 ${k}</span></button>`).join('')}</div></div>
    <div class="card"><b>캐디 레프리</b> <span class="mute" style="font-size:13px">위너·배판 안내할 때 나오는 캐디</span><div class="cgrid" style="margin-top:8px">${[5,1,2,3,4].map(k=>`<button data-cad="${k}" class="${(C.caddy||5)===k?'on':''}"><img src="${k===5?'img/caddy/k_happy.webp':'img/caddy/c'+k+'_happy.webp'}" alt="캐디 ${k}"><span>${k===5?'표정 캐디':'캐디 '+k}</span></button>`).join('')}</div></div>
    ${S.course&&siteLinks(S.course.key)?`<div class="card"><b>${esc(S.course.name)}</b>${siteLinks(S.course.key)}</div>`:''}
    ${window.LOOK?`<div class="card"><b>화면</b><div class="tabs"><button data-lookv="photo" class="${C.look!=='classic'?'on':''}">사진 화면</button><button data-lookv="classic" class="${C.look==='classic'?'on':''}">예전 화면</button></div></div>`:''}
@@ -937,6 +945,7 @@ function menu(){const P=players();
     if(t.dataset.a==='share')share();
     if(t.dataset.a==='leave'&&confirm('이 폰에서 라운드를 나갈까요? 기록은 다른 폰에 그대로 남아요.')){if(es)es.close();S=null;localStorage.removeItem(KEY);outbox=[];save();history.replaceState(null,'',location.pathname);close()}
     
+    if(t.dataset.logo){C.logo=+t.dataset.logo;save();if(location.search.includes('logo='))history.replaceState(null,'',location.pathname+location.hash);close();menu();return}
     if(t.dataset.cad){C.caddy=+t.dataset.cad;save();close();menu();return}
     if(t.dataset.cf){C[t.dataset.cf]=t.checked;save();if(t.dataset.cf==='sound'&&!t.checked)hush();if(t.dataset.cf==='gps')gpsWatch();if(t.dataset.cf==='caddie'&&t.checked){if(!C.gps){C.gps=true;save();gpsWatch()}CAD.h=-1;caddieSay(S.cur)}}})}
 document.addEventListener('click',async e=>{const t=e.target.closest('button,[data-go]');if(!t||t.closest('.sheet')||t.closest('#rx'))return;const D=t.dataset;
