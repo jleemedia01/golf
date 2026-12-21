@@ -1,1 +1,7 @@
-{"id": "w645512668", "status": "claimed", "pc": "JLEE", "ts": 1797830996}
+{
+ "id": "w645512668",
+ "status": "skip",
+ "pc": "JLEE",
+ "ts": 1797831068,
+ "note": "공식 홈페이지 코스표(https://www.asecovalley.co.kr/, app.js)에는 black/blue/red 티만 있고 화이트(레귤러) 없음. 검색(지이코노미 https://geconomy.co.kr/news/article.html?no=211543, Hole19)에서도 화이트 홀별 거리 확인 못 함"
+}
