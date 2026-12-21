@@ -1,1 +1,9 @@
-{"id": "r19993832", "status": "claimed", "pc": "CLOUD-122114", "ts": 1797831699}
+{
+ "id": "r19993832",
+ "status": "ok",
+ "pc": "CLOUD-122114",
+ "ts": 1797831896,
+ "filled": 27,
+ "added": 9,
+ "note": "공식 코스별 표 White. East 표는 m 로 적혔지만 블랙이 Hole19 블랙(m) 값의 야드와 일치해 yd. West 는 공식 표로 새로 추가(GolfPass West 와 일치)"
+}
