@@ -1,9 +1,10 @@
 {
  "id": "w388347014",
- "status": "review",
- "pc": "CLOUD-122016",
- "note": "2차 확인: Hole19(https://www.hole19golf.com/courses/okgwakian-country-club)에 18홀 중 L 9홀(파 4,4,4,3,5,5,4,3,4)만 있고 전·후반 어느 쪽인지 불명. 다른 출처 못 찾음.",
- "at": "2026-12-20T16:23:25",
- "round": 3,
- "ts": 1797751406
+ "status": "ok",
+ "pc": "JLEE",
+ "note": "9홀 파36(곡성군 관광 페이지·GolfPass가 9홀). 거리는 출처끼리 단위·값이 달라 0",
+ "at": "2026-12-21T11:47:55",
+ "round": 4,
+ "ts": 1797821275,
+ "holes": 9
 }
