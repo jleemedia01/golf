@@ -1,1 +1,9 @@
-{"id": "w546372758", "status": "claimed", "pc": "CLOUD-122114", "ts": 1797829888}
+{
+ "id": "w546372758",
+ "status": "ok",
+ "pc": "CLOUD-122114",
+ "ts": 1797830337,
+ "filled": 9,
+ "added": 0,
+ "note": "공식 코스 표 W/T 합계 3039m, GolfPass 화이트 3323yd 와 일치"
+}
