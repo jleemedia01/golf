@@ -1,1 +1,9 @@
-{"id": "w379967883", "status": "claimed", "pc": "JLEE", "ts": 1797835886}
+{
+ "id": "w379967883",
+ "status": "ok",
+ "pc": "JLEE",
+ "ts": 1797835938,
+ "filled": 18,
+ "added": 0,
+ "note": "공식 EAST·WEST 홀 안내의 화이트 거리(m). 합계 5764m 가 GolfPass Regular 총합과 일치. 동 7번은 라벨이 black 으로 적혔으나 화이트 자리 값 469"
+}
