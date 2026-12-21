@@ -1,1 +1,9 @@
-{"id": "w378026237", "status": "claimed", "pc": "JLEE", "ts": 1797835886}
+{
+ "id": "w378026237",
+ "status": "ok",
+ "pc": "JLEE",
+ "ts": 1797836011,
+ "filled": 18,
+ "added": 0,
+ "note": "공식 홀 그림(hole0N_2.png)의 화이트 거리. 단위 yd: 같은 그림의 East 화이트를 환산하면 저장된 East(m)와 9홀 모두 일치, 공식 소개의 전장 표기도 Yard"
+}
