@@ -1,1 +1,7 @@
-{"id": "w693438891", "status": "claimed", "pc": "CLOUD-122114", "ts": 1797831314}
+{
+ "id": "w693438891",
+ "status": "skip",
+ "pc": "CLOUD-122114",
+ "ts": 1797831687,
+ "note": "홀별 거리 자료 새로 못 찾음(papahun·visitkorea 에는 없음, dongseoulcc.kr 은 클라우드에서 안 열림). 공식 표 자체가 파와 어긋난다고 이미 기록됨"
+}
