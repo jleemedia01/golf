@@ -19,3 +19,4 @@ class_name = "Room"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Room"]
+# 배포 2026-12-21
