@@ -1,1 +1,7 @@
-{"id": "w756749258", "status": "claimed", "pc": "CLOUD-122114", "ts": 1797831314}
+{
+ "id": "w756749258",
+ "status": "skip",
+ "pc": "CLOUD-122114",
+ "ts": 1797831696,
+ "note": "공식 코스 표는 https://www.stonegatecc.co.kr/Course/OutCourse.aspx 안의 iframe /Course/iframe/stone01.html (게이트는 InCourse.aspx)에 있는데 클라우드에서 못 읽음 — 회사 PC에서 열면 채울 수 있음. 다른 자료는 총 7200yd 만"
+}
