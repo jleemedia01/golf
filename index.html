@@ -212,8 +212,9 @@ bo.onclick=()=>{const o=document.createElement('canvas');let u='';for(const [px,
 const OCC={key:'occ',name:'올림픽CC',ll:[37.720937,126.892179],holes:[{"par":4,"m":379,"hc":4,"t":"오른쪽으로 꺾인 도그레그","plan":["좌우 OB 주의","장타자는 우측 조명탑 방향으로 티샷","짧은 아이언으로 온그린","첫 홀이니 힘 빼고 가볍게"]},{"par":4,"m":351,"hc":6,"t":"왼쪽으로 꺾인 도그레그","plan":["왼쪽 OB, 티샷은 바위 방향","아이언으로 바위를 넘겨 온그린","티샷 하나가 홀을 결정"]},{"par":3,"m":186,"hc":5,"t":"거리가 있는 오르막 파3","plan":["그린이 커서 아이언 선택은 신중하게","핀을 넘기면 심한 내리막, 약간 짧게 공략","티샷이 짧으면 벙커 주의"]},{"par":4,"m":375,"hc":8,"t":"버디를 노려 볼 만한 곳","plan":["티샷은 오른쪽 방향","짧은 아이언으로 투온","그린이 작고 뒤가 OB, 정확한 어프로치"]},{"par":5,"m":544,"hc":3,"t":"빼어난 자연경관","plan":["투온은 불가, 쓰리온이 목표","페어웨이는 넓지만 양쪽 OB","그린 라인을 잘 읽기"]},{"par":4,"m":416,"hc":2,"t":"내리막 훅이 나는 롱 파4","plan":["내리막에 훅 주의, 헤드업 금지","세컨은 미들~롱 아이언","평범해 보이는 그린, 얕보지 않기"]},{"par":4,"m":369,"hc":9,"t":"허리가 잘록한 마릴린 먼로 홀","plan":["드라이버 대신 롱아이언 레이업","페어웨이 지키기","세컨샷으로 핀 공략"]},{"par":5,"m":525,"hc":1,"t":"핸디캡 1번 롱홀","plan":["티샷은 오른쪽","왼쪽으로 휘는 페어웨이를 우드나 롱아이언으로","해저드 조심, 100야드 안쪽 어프로치"]},{"par":3,"m":190,"hc":7,"t":"원그린, 니어리스트 홀","plan":["핀이 왼쪽이면 그린 중앙","우측 앞 벙커 피하기","큰 그린, 핀 위치 따라 클럽 선택"]}]};
 const OCC_G=[null,null,null,null,null,null,null,null,null];
 const CHN=['곰','토끼','고양이','개구리','펭귄','판다'];
-const PHC=['m1','m2','m3','m4','w1','w2','w3','w4'],PHN=['남성1','남성2','남성3','남성4','여성1','여성2','여성3','여성4'];
-const chSrc=(c,mood)=>c>=6&&c<6+PHC.length?'img/char/'+PHC[c-6]+'.webp':CIMG[c+'_'+(mood||'happy')];
+const PHC=['m1','m2','m3','m4','w1','w2','w3','w4','m5*','w5*'],PHN=['남성1','남성2','남성3','남성4','여성1','여성2','여성3','여성4','남성5 😆','여성5 😆'];
+const chSrc=(c,mood)=>{if(c>=6&&c<6+PHC.length){const k=PHC[c-6];return 'img/char/'+(k.endsWith('*')?k.slice(0,-1)+'_'+(mood||'happy'):k)+'.webp'}return CIMG[c+'_'+(mood||'happy')]};
+const cadImg=mood=>{const c=C.caddy||5;return c===5?'img/caddy/k_'+(mood||'happy')+'.webp':'img/caddy/c'+c+'.webp'};
 const VOS=[['hyelee','혜리'],['heesu','희수'],['off','소리 없음']];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -316,7 +317,7 @@ function refR(i,loud){if(!C.ref||players().length<2)return;const P=players(),sig
     msg+=FW.length===1?' 오늘의 최종 위너가 나왔습니다! 축하합니다!':' 최종 공동 우승! 사이좋게 나눠 가지세요.';ids.push(FW.length===1?'ref_final':'ref_final_tie');tag='🏆 최종 '+FW.map(p=>p.n).join(' · ')}
   else if(t){msg+=' '+TRN[t]+' 다음 홀은 배판입니다~';ids.push('ref_bae_'+t);tag='🔥 다음 홀 배판'}
   pushR({who:`🧑‍⚖️ 레프리 · ${i+1}번 홀${bae?' (배판)':''}`,title,msg:sub+' — '+msg,tag,bg:bae?'linear-gradient(135deg,#d24a3a,#e07a35)':'linear-gradient(135deg,#16324a,#1f5a45)',good:last||W.length<ss.length,
-    av:W.length===1?avatar(W[0],'wow','rav'):'<img class="rav" src="img/caddy/c'+(C.caddy||1)+'.webp" alt="캐디 레프리">',say:loud?[ids,msg,'hyelee']:null,ms:loud?5200:3000})}
+    av:W.length===1?avatar(W[0],'wow','rav'):'<img class="rav" src="'+cadImg(t==='yangpa'?'sad':last||W.length===1?'wow':'happy')+'" alt="캐디 레프리">',say:loud?[ids,msg,'hyelee']:null,ms:loud?5200:3000})}
 
 // ---------- 골프장 ----------
 function mkCourse(d,sub){const subs=sub.split(',').map(Number);let hs=[];subs.forEach(k=>hs=hs.concat(d.courses[k].holes.map((h,j)=>Object.assign({},h,{_src:[k,j]}))));
@@ -925,7 +926,7 @@ function menu(){const P=players();
    <div class="card"><b>선수</b> <span class="mute" style="font-size:13px">얼굴을 누르면 캐릭터·목소리를 바꿔요</span>${P.map(p=>`<button class="it2" data-ed="${p.id}">${avatar(p,'happy','av sm')}<b>${esc(p.n)}</b><span class="mute">${(VOS.find(v=>v[0]===(p.vo||'hyelee'))||[])[1]||''} ›</span></button>`).join('')}
     <div class="row" style="margin-top:8px"><input class="t" id="np" placeholder="선수 추가" aria-label="새 선수 이름"><button class="btn s" style="width:80px;height:50px" data-a="padd">추가</button></div></div>
    <div class="card">${[['sound','이 폰에서 리액션·레프리 소리 켜기'],['remote','다른 폰이 넣은 점수도 소리 내기'],['ref','레프리 (홀 위너·배판 안내)'],['follow','다른 폰이 다음 홀을 넣으면 따라가기'],['auto','모두 입력하면 자동으로 다음 홀'],['fun','🎲 홀 미션·이모지 던지기'],['gps','그린까지 거리 (GPS)'],['caddie','🧑‍✈️ 음성 캐디 — 홀마다 파·거리 안내, 그린 도착·다음 티 자동']].map(([k,t])=>`<label class="tg"><input type="checkbox" data-cf="${k}" ${C[k]?'checked':''}><span>${t}</span></label>`).join('')}</div>
-   <div class="card"><b>캐디 레프리</b> <span class="mute" style="font-size:13px">위너·배판 안내할 때 나오는 캐디</span><div class="cgrid" style="margin-top:8px">${[1,2,3,4].map(k=>`<button data-cad="${k}" class="${(C.caddy||1)===k?'on':''}"><img src="img/caddy/c${k}.webp" alt="캐디 ${k}"><span>캐디 ${k}</span></button>`).join('')}</div></div>
+   <div class="card"><b>캐디 레프리</b> <span class="mute" style="font-size:13px">위너·배판 안내할 때 나오는 캐디</span><div class="cgrid" style="margin-top:8px">${[5,1,2,3,4].map(k=>`<button data-cad="${k}" class="${(C.caddy||5)===k?'on':''}"><img src="${k===5?'img/caddy/k_happy.webp':'img/caddy/c'+k+'.webp'}" alt="캐디 ${k}"><span>${k===5?'표정 캐디':'캐디 '+k}</span></button>`).join('')}</div></div>
    ${S.course&&siteLinks(S.course.key)?`<div class="card"><b>${esc(S.course.name)}</b>${siteLinks(S.course.key)}</div>`:''}
    ${window.LOOK?`<div class="card"><b>화면</b><div class="tabs"><button data-lookv="photo" class="${C.look!=='classic'?'on':''}">사진 화면</button><button data-lookv="classic" class="${C.look==='classic'?'on':''}">예전 화면</button></div></div>`:''}
    <div class="card"><b>방 코드 ${S.room}</b><p class="mute" style="margin:6px 0 12px">같은 방 폰은 누가 넣든 점수가 모두에게 바로 보여요.</p>
