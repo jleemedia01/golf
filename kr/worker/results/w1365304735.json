@@ -1,9 +1,9 @@
 {
  "id": "w1365304735",
  "status": "review",
- "pc": "CLOUD-122010-now",
- "note": "같은 실행에서 다시 배정됨 — 바로 앞 review 메모와 같은 이유",
- "at": "2026-12-20T10:54:19",
- "round": 2,
- "ts": 1797731660
+ "pc": "JLEE",
+ "note": "12/21 PC 재확인: 공군 공식 목록은 9홀(파 정보 없음), 홀별 파는 Hole19 9홀 카드 한 곳뿐(파36). 확인: https://rokaf.airforce.mil.kr/airforce/481/subview.do , https://www.hole19golf.com/courses/osan-fitness-center",
+ "at": "2026-12-21T11:27:29",
+ "round": 3,
+ "ts": 1797820050
 }
