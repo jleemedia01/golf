@@ -222,7 +222,7 @@ const KEY='gk3-state',OUT='gk3-out',CFG='gk3-cfg';
 const ME=(()=>{let m=localStorage.getItem('gk2-me');if(!m){m=Math.random().toString(36).slice(2,10);localStorage.setItem('gk2-me',m)}return m})();
 const TOP=r=>'https://ntfy.sh/gk2-'+r;
 let S=null,view='hole',es=null,pollT=null,outbox=[],sending=false,status='ok',KIDX=null;
-let C={sound:true,remote:false,follow:true,ref:true,auto:true,gps:false,caddie:false,fun:true};
+let C={sound:true,remote:false,follow:true,ref:true,auto:true,gps:false,caddie:false,fun:true,look:'photo'};
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 try{outbox=JSON.parse(localStorage.getItem(OUT))||[]}catch(e){}
 try{Object.assign(C,JSON.parse(localStorage.getItem(CFG))||{})}catch(e){}
@@ -924,9 +924,11 @@ function menu(){const P=players();
     <div class="row" style="margin-top:8px"><input class="t" id="np" placeholder="선수 추가" aria-label="새 선수 이름"><button class="btn s" style="width:80px;height:50px" data-a="padd">추가</button></div></div>
    <div class="card">${[['sound','이 폰에서 리액션·레프리 소리 켜기'],['remote','다른 폰이 넣은 점수도 소리 내기'],['ref','레프리 (홀 위너·배판 안내)'],['follow','다른 폰이 다음 홀을 넣으면 따라가기'],['auto','모두 입력하면 자동으로 다음 홀'],['fun','🎲 홀 미션·이모지 던지기'],['gps','그린까지 거리 (GPS)'],['caddie','🧑‍✈️ 음성 캐디 — 홀마다 파·거리 안내, 그린 도착·다음 티 자동']].map(([k,t])=>`<label class="tg"><input type="checkbox" data-cf="${k}" ${C[k]?'checked':''}><span>${t}</span></label>`).join('')}</div>
    ${S.course&&siteLinks(S.course.key)?`<div class="card"><b>${esc(S.course.name)}</b>${siteLinks(S.course.key)}</div>`:''}
+   ${window.LOOK?`<div class="card"><b>화면</b><div class="tabs"><button data-lookv="photo" class="${C.look!=='classic'?'on':''}">사진 화면</button><button data-lookv="classic" class="${C.look==='classic'?'on':''}">예전 화면</button></div></div>`:''}
    <div class="card"><b>방 코드 ${S.room}</b><p class="mute" style="margin:6px 0 12px">같은 방 폰은 누가 넣든 점수가 모두에게 바로 보여요.</p>
     <button class="btn l s" data-a="share">초대 링크 보내기</button><div style="height:8px"></div><button class="btn l s" data-a="leave" style="color:var(--red)">이 라운드 나가기 (새 라운드)</button></div>`,
   (t,close)=>{if(t.dataset.ed){close();editPlayer(t.dataset.ed);return}
+    if(t.dataset.lookv){LOOK.toggle(t.dataset.lookv);close();return}
     if(t.dataset.a==='padd'){const n=document.querySelector('#np').value.trim();if(n){const k=players().length;emit({t:'p',id:pid(),n,o:k,c:k%6,vo:'hyelee'});close();menu()}}
     if(t.dataset.a==='share')share();
     if(t.dataset.a==='leave'&&confirm('이 폰에서 라운드를 나갈까요? 기록은 다른 폰에 그대로 남아요.')){if(es)es.close();S=null;localStorage.removeItem(KEY);outbox=[];save();history.replaceState(null,'',location.pathname);close()}
@@ -991,6 +993,7 @@ fetch('kr/courses.json').then(r=>r.json()).then(j=>{KALL=j.courses.filter(c=>c.l
   if(S){location.hash='r-'+S.room;render();live();pull();flush();setTimeout(checkWho,2500)}else render();gpsWatch()})();
 
 </script>
+<script src="look.js?v=1"></script>
 <script src="fun.js?v=1"></script>
 <script>
 (function(){const ua=navigator.userAgent,std=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(std)return;
