@@ -1,1 +1,7 @@
-{"id": "w1075278597", "status": "claimed", "pc": "CLOUD-122114", "ts": 1797831900}
+{
+ "id": "w1075278597",
+ "status": "skip",
+ "pc": "CLOUD-122114",
+ "ts": 1797832005,
+ "note": "GolfPass 블랙(7143yd)은 Hole19(6534, 실제 m)와 일치하나 화이트(6237yd)는 GolfPass 한 곳뿐. 공식 https://www.dongwonresort.co.kr/pagesite/golf/course/intro.asp 는 클라우드에서 안 열림 — 회사 PC에서 대조하면 채울 수 있음"
+}
