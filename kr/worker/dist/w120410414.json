@@ -1,1 +1,7 @@
-{"id": "w120410414", "status": "claimed", "pc": "JLEE", "ts": 1797832921}
+{
+ "id": "w120410414",
+ "status": "skip",
+ "pc": "JLEE",
+ "ts": 1797833090,
+ "note": "화이트 티 홀별 거리 자료 없음. Hole19는 블랙 2754만. voicecaddiex.com/courses/82041043, kimcaddie, comp4u.oopy.io, kakao.golf 검색에도 홀별 거리 확인 못 함. 공식 thehill.co.kr 은 이전에 자동 접근 차단이라 다시 시도하지 않음"
+}
