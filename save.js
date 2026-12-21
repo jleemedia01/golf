@@ -21,7 +21,7 @@ async function zip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
   return new Blob([...parts,...cen,end.buffer],{type:'application/zip'})}
 const ext=m=>{const c=m.ct||'';return m.k==='v'?(c.includes('quicktime')?'mov':c.includes('webm')?'webm':'mp4'):c.includes('png')?'png':c.includes('webp')?'webp':'jpg'};
 const nameOf=(m,k)=>`golfkong_${String(k+1).padStart(3,'0')}_${String((m.h|0)+1).padStart(2,'0')}H_${String(m.who||'').replace(/[^\w가-힣]/g,'')||'pic'}.${ext(m)}`;
-const MB=n=>n>=1e9?(n/1e9).toFixed(1)+'GB':Math.max(1,Math.round(n/1e6))+'MB';
+const MB=n=>n>=1e9?(n/1e9).toFixed(1)+'GB':n>=1e6?Math.round(n/1e6)+'MB':Math.max(1,Math.round(n/1e3))+'KB';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function dl(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 const mobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
