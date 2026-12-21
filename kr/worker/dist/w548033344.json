@@ -1,1 +1,7 @@
-{"id": "w548033344", "status": "claimed", "pc": "JLEE", "ts": 1797836478}
+{
+ "id": "w548033344",
+ "status": "skip",
+ "pc": "JLEE",
+ "ts": 1797836824,
+ "note": "공식 ecolian.or.kr 은 정선·제천·영광만 안내(광산 없음). golfify.io 화이트(좌) 2597m 와 GolfPass 홀별표(yd)는 같은 DB 환산값이라 두 출처로 안 침, 8번 홀도 131m/154yd 로 엇갈림. web.archive 503"
+}
