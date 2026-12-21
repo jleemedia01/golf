@@ -1,1 +1,9 @@
-{"id": "w295407270", "status": "claimed", "pc": "CLOUD-122113", "ts": 1797826294}
+{
+ "id": "w295407270",
+ "status": "ok",
+ "pc": "CLOUD-122113",
+ "ts": 1797826674,
+ "filled": 18,
+ "added": 0,
+ "note": "GolfPass 야드 표 R.T 6725yd=6149m 가 R.T 총거리 6149m(18Birdies 숫자 동일)와 일치. 백티 홀별은 Hole19·18Birdies 와 일치(그쪽 yds 표기는 m)"
+}
