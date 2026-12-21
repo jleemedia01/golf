@@ -54,7 +54,7 @@ function render(){const A=document.getElementById('app');if(!RK){A.innerHTML='<d
   const NH=D.pars.length,halves=NH>9?[[0,9],[9,NH]]:[[0,NH]];
   const byH={};M.forEach(m=>{(byH[m.h]=byH[m.h]||[]).push(m)});
   const birdies=D.players.reduce((a,p)=>a+p.sc.filter((v,i)=>v&&v<D.pars[i]).length,0);
-  A.innerHTML=`<div class="hero"><div class="wrap"><div class="k">⛳ 골프콩 라운드 앨범</div><h1>${esc(D.course)}</h1><div class="d">${esc(D.date)} · ${D.players.length}명${birdies?` · 버디 ${birdies}개`:''}${M.length?` · 사진·영상 ${M.length}`:''}</div></div></div>
+  A.innerHTML=`<div class="hero"><div class="wrap"><div class="k">⛳ 골프콩 라운드 앨범</div><h1>${esc(D.course)}</h1><div class="d">${esc(D.date)}${D.players.length?` · ${D.players.length}명`:''}${birdies?` · 버디 ${birdies}개`:''}${M.length?` · 사진·영상 ${M.length}`:''}</div></div></div>
   <div class="wrap">
   ${P.length?`<div class="card">${P.map((p,k)=>`<div class="pr${k===0&&p.cnt?' first':''}"><span class="rk">${k===0&&p.cnt?'👑':k+1}</span>${av(p,k===0&&p.cnt?'wow':k===P.length-1&&p.cnt?'sad':'happy')}<b>${esc(p.n)}</b><span class="ts">${p.cnt?p.s:'–'}</span><span class="td ${p.d<0?'u':p.d>0?'ov':''}">${p.cnt?fmt(p.d):''}</span></div>`).join('')}</div>`:''}
   ${(P.length?halves:[]).map(([a,b])=>`<div class="card tbl"><table><tr><th></th>${D.pars.slice(a,b).map((x,k)=>`<th>${a+k+1}</th>`).join('')}<th>계</th></tr><tr><th>파</th>${D.pars.slice(a,b).map(x=>`<th>${x}</th>`).join('')}<th>${D.pars.slice(a,b).reduce((s,x)=>s+x,0)}</th></tr>
@@ -76,7 +76,7 @@ async function load(){if(!RK){render();return}
   try{const [s,m]=await Promise.all([fetch(`${API}/api/r/${RK}/snap`),fetch(`${API}/api/r/${RK}/media`)]);D=s.ok?await s.json():null;M=m.ok?(await m.json()).items||[]:[]}catch(e){}
   // 스코어 요약이 아직 없어도 사진·영상은 보여 줌
   if(!D&&M.length)D={course:'방 앨범',date:new Date(M[0].t).toISOString().slice(0,10),pars:[],players:[]};
-  if(D)document.title=`${D.course} 라운드 앨범 · 골프콩`;if(!document.querySelector('.mview'))render()}
+  if(D)document.title=`${D.course==='방 앨범'?'방 앨범':D.course+' 라운드 앨범'} · 골프콩`;if(!document.querySelector('.mview'))render()}
 load();setInterval(()=>{if(document.visibilityState==='visible')load()},30000);
 </script>
 </body></html>
