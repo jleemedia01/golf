@@ -1,9 +1,1 @@
-{
- "id": "w389490246",
- "status": "part",
- "pc": "CLOUD-122111",
- "ts": 1797824127,
- "filled": 0,
- "added": 9,
- "note": "aigolflab 홀별 파. 저장된 9홀 2개가 이름·파 모두 일치해 나머지 코스 추가. 거리 없음"
-}
+{"id": "w389490246", "status": "claimed", "pc": "JLEE", "ts": 1797835180}
