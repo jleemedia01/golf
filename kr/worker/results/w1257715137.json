@@ -1,9 +1,9 @@
 {
  "id": "w1257715137",
  "status": "review",
- "pc": "CLOUD-122015",
- "note": "앞서 submit한 golfingrecord 숫자가 월드CC 카드와 똑같고 그 페이지 홈페이지가 dogocc.co.kr(도고CC)라 다른 골프장 자료일 가능성. kr/data/manual/w-w1257715137.json 확인 필요",
- "at": "2026-12-20T15:36:58",
- "round": 2,
- "ts": 1797748618
+ "pc": "JLEE",
+ "note": "PC 재확인: 공식 홈페이지 못 찾음. golfingrecord 챌린지 카드가 월드CC 챌린지 카드와 동일(2026-12-21 직접 대조)해 신뢰 불가. 앞서 올라간 kr/data/manual/w-w1257715137.json 은 삭제 검토 필요",
+ "at": "2026-12-21T11:40:20",
+ "round": 3,
+ "ts": 1797820820
 }
