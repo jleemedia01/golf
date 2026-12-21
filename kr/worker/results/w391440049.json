@@ -1,9 +1,10 @@
 {
  "id": "w391440049",
- "status": "review",
- "pc": "CLOUD-122010",
- "note": "Hole19 Automne-Hiver 18홀과 GolfPass Printemps(Myeongseongsan) 9홀 파가 서로 달라 코스 매칭 불가. hole19golf.com/courses/montvert-country-club, golfpass 39134",
- "at": "2026-12-20T10:38:57",
- "round": 2,
- "ts": 1797730737
+ "status": "ok",
+ "pc": "JLEE",
+ "note": "공식 홈페이지 코스 제원 파. 홀 그림의 티 색 구분이 홀마다 불분명해 거리는 0. 망무봉 OUT은 핸디캡 번호가 중복돼 0 처리(1번 홀 파는 홀 페이지와 달라 합계가 맞는 코스 제원 표를 따름)",
+ "at": "2026-12-21T11:19:15",
+ "round": 3,
+ "ts": 1797819555,
+ "holes": 36
 }
