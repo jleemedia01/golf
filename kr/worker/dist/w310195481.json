@@ -1,1 +1,7 @@
-{"id": "w310195481", "status": "claimed", "pc": "JLEE", "ts": 1797833541}
+{
+ "id": "w310195481",
+ "status": "skip",
+ "pc": "JLEE",
+ "ts": 1797833844,
+ "note": "GolfPass 화이트 2876m(Golfify 동일 값, 같은 원자료로 보임)를 확인할 독립 자료 없음. Hole19는 같은 블루 값을 yds로 표기해 단위 엇갈림, 공식 홈페이지 못 찾음. https://www.golfpass.com/travel-advisor/courses/38578-anesville-country-club/scorecard-and-layout https://www.golfify.io/courses/anesville-country-club"
+}
