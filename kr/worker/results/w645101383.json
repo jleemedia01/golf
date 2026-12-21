@@ -1,9 +1,10 @@
 {
  "id": "w645101383",
- "status": "review",
- "pc": "CLOUD-122015",
- "note": "재확인: 공식 사이트 없음, Hole19에 'L' 9홀(파 5,4,4,3,4,4,3,4,5)만 있고 18홀 중 어느 9홀인지·나머지 불명. https://www.hole19golf.com/courses/hamandae-army-physical-training-center",
- "at": "2026-12-20T15:15:45",
- "round": 2,
- "ts": 1797747346
+ "status": "ok",
+ "pc": "JLEE",
+ "note": "OSM 이름 '육군체력단련장'=함안 함안대(육군 공식 메뉴: 9홀 경남 함안). 파는 두 출처 일치, 화이트 티 거리 없음. 핸디캡은 Hole19 기준",
+ "at": "2026-12-21T11:37:30",
+ "round": 3,
+ "ts": 1797820651,
+ "holes": 9
 }
