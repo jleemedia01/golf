@@ -1,9 +1,1 @@
-{
- "id": "w593260890",
- "status": "part",
- "pc": "JLEE",
- "ts": 1797837163,
- "filled": 0,
- "added": 9,
- "note": "새별 파 GolfPass·Golfify 일치. 레이크 거리는 화이트 표기 없음(GolfPass White 합 3128yd가 Regular 3061m와 불일치). 파인은 GolfPass 표가 레이크 복사본이라 Golfify 한 곳뿐 → 제외"
-}
+{"id": "w593260890", "status": "claimed", "pc": "JLEE", "ts": 1797837209}
