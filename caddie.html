@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>골프콩 캐디</title>
+<meta property="og:title" content="골프콩 캐디">
+<meta property="og:description" content="손님이 내 QR을 찍으면 그 라운드 앨범에 사진·영상을 올릴 수 있어요">
+<meta property="og:image" content="https://golfkong.jleemedia.co.kr/og.png">
+<link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#1f5a43">
+<style>
+:root{--g:#1f5a43;--g2:#e8f1ec;--o:#e07a35;--ink:#17231c;--mute:#6b7a71;--line:#e3e8e5;--bg:#f6f7f5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,system-ui,"Apple SD Gothic Neo",sans-serif}
+button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px}
+.hero{background:linear-gradient(160deg,#1f5a43,#2f7d5f 60%,#e07a35 140%);color:#fff;padding:calc(env(safe-area-inset-top) + 20px) 0 20px}
+.hero .k{font-size:14px;opacity:.85;font-weight:700}.hero h1{margin:4px 0 2px;font-size:24px;letter-spacing:-.5px}.hero .d{opacity:.9;font-size:15px}
+.card{background:#fff;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.btn{display:flex;align-items:center;justify-content:center;height:54px;border-radius:14px;font-weight:800;font-size:17px;background:var(--o);color:#fff;width:100%;margin:8px 0 0}
+.btn.l{background:var(--g2);color:var(--g)}.btn:disabled{opacity:.4}
+.t{width:100%;height:52px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:18px;background:#fff}
+.mute{color:var(--mute)}.qr{background:#fff;border-radius:16px;padding:10px;max-width:300px;margin:6px auto}.qr svg{width:100%;height:auto;display:block}
+.code{text-align:center;font-size:34px;font-weight:900;letter-spacing:3px;margin:6px 0 0}
+.holes{display:flex;flex-wrap:wrap;gap:6px}.holes button{width:44px;height:40px;border-radius:10px;background:var(--g2);color:var(--g);font-weight:800}.holes button.on{background:var(--g);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.grid div{aspect-ratio:1;border-radius:12px;overflow:hidden;position:relative;background:#e9ece9}
+.grid img{width:100%;height:100%;object-fit:cover;display:block}.grid span{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.5);color:#fff;font-size:11px;border-radius:6px;padding:1px 5px}
+.grid .up{display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--g)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#2fbf71;margin-right:6px;animation:p 1.4s infinite}@keyframes p{50%{opacity:.3}}
+</style></head><body>
+<div id="app"></div>
+<script src="qr.js"></script>
+<script>
+const API=(()=>{try{return localStorage.getItem('gk-api')}catch(e){}})()||'https://golfkong-api.jleemedia01.workers.dev';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ME=(()=>{try{return JSON.parse(localStorage.getItem('gk-caddie')||'null')}catch(e){return null}})();
+let CUR=null,ROUNDS=0,ITEMS=[],UPQ=[],busy=false,pollT=null,waitUntil=0;
+let HOLE=+(localStorage.getItem('gk-caddie-hole')||0);
+const rk=()=>CUR.room+'-'+CUR.mk,fURL=id=>`${API}/api/r/${rk()}/f/${id}`;
+const joinURL=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'#cd-'+ME.id;
+function qrSVG(t){try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){return''}}
+function render(){const A=$('#app');
+  if(!ME){A.innerHTML=`<div class="hero"><div class="wrap"><div class="k">⛳ 골프콩 캐디</div><h1>캐디 QR 만들기</h1><div class="d">손님 전화번호 없이, 손님이 내 QR만 찍으면 그 라운드 앨범에 사진·영상을 올릴 수 있어요.</div></div></div>
+    <div class="wrap"><div class="card"><label class="mute" for="nm">손님 앨범에 보일 이름</label><input class="t" id="nm" maxlength="16" placeholder="예: 김민지" style="margin-top:6px"><button class="btn" id="mk">내 캐디 QR 만들기</button>
+    <p class="mute" style="font-size:13px;margin:10px 0 0">캐디는 점수는 못 바꾸고 사진·영상만 올려요. 라운드가 끝나면 저절로 손님 방에서 빠져요.</p></div></div>`;
+    $('#mk').onclick=async()=>{const n=$('#nm').value.trim();if(!n){$('#nm').focus();return}$('#mk').disabled=true;
+      try{const r=await fetch(API+'/api/caddie/new',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n})});const j=await r.json();if(!j.ok)throw 0;
+        ME={id:j.id,sk:j.sk,n:j.n};localStorage.setItem('gk-caddie',JSON.stringify(ME));render();check()}catch(e){alert('만들지 못했어요. 인터넷 연결을 확인해 주세요');$('#mk').disabled=false}};return}
+  if(!CUR){const waiting=Date.now()<waitUntil;
+    A.innerHTML=`<div class="hero"><div class="wrap"><div class="k">⛳ 골프콩 캐디 · ${esc(ME.n)}</div><h1>손님 폰 카메라로 찍게 해 주세요</h1><div class="d">찍으면 손님 라운드 앨범에 들어가요.</div></div></div>
+    <div class="wrap"><div class="card"><div class="qr">${qrSVG(joinURL())}</div><div class="code">${ME.id.slice(0,3)} ${ME.id.slice(3)}</div>
+    <p class="mute" style="text-align:center;font-size:14px;margin:6px 0 0">카메라가 안 되면 손님 골프콩의 <b>👥 초대 → 캐디 초대</b>에 이 코드를 넣으면 돼요.</p>
+    <p style="text-align:center;margin:12px 0 0">${waiting?'<span class="dot"></span>손님이 찍기를 기다리는 중…':'<button class="btn l" id="wt">다시 기다리기</button>'}</p></div>
+    ${ROUNDS?`<p class="mute" style="text-align:center">지금까지 골프콩 라운드 <b>${ROUNDS}번</b> 함께했어요</p>`:''}
+    <p style="text-align:center"><button class="mute" id="rs" style="font-size:13px;text-decoration:underline">이름 바꾸기 (새 QR 만들기)</button></p></div>`;
+    const wt=$('#wt');if(wt)wt.onclick=()=>{waitUntil=Date.now()+15*60e3;render();check()};
+    $('#rs').onclick=()=>{if(confirm('새 QR을 만들면 지금 QR은 더 이상 안 써요. 계속할까요?')){localStorage.removeItem('gk-caddie');ME=null;render()}};return}
+  const left=Math.max(0,Math.round((CUR.exp-Date.now())/36e5*10)/10);
+  A.innerHTML=`<div class="hero"><div class="wrap"><div class="k">⛳ 골프콩 캐디 · ${esc(ME.n)}</div><h1>${esc(CUR.course||'라운드')} 앨범</h1><div class="d">${CUR.who?esc(CUR.who)+'님 방 · ':''}사진·영상만 올릴 수 있어요 · ${left}시간 뒤 저절로 나가요</div></div></div>
+   <div class="wrap"><div class="card"><b>몇 번 홀이에요?</b><div class="holes" style="margin-top:8px">${Array.from({length:18},(_,k)=>`<button data-h="${k}" class="${k===HOLE?'on':''}">${k+1}</button>`).join('')}</div>
+   <button class="btn" id="pk">📷 ${HOLE+1}번 홀 사진·영상 올리기</button></div>
+   <div class="card"><b>이 방 앨범</b> <span class="mute">${ITEMS.length}개</span>
+   <div class="grid">${UPQ.filter(u=>!u.done).map(u=>`<div class="up">${u.err?'다시 시도':Math.round(u.pct*100)+'%'}</div>`).join('')}${ITEMS.slice().reverse().map(m=>`<div><img loading="lazy" src="${fURL(m.k==='v'?(m.th||m.id):m.id)}" alt="">${m.k==='v'?'<span>▶ 영상</span>':m.who?`<span>${esc(m.who)}</span>`:''}</div>`).join('')}</div>
+   ${ITEMS.length||UPQ.length?'':'<p class="mute" style="margin:8px 0 0">아직 사진이 없어요.</p>'}</div>
+   <button class="btn l" id="out" style="margin-bottom:30px">이 방에서 나가기</button></div>`;
+  A.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{HOLE=+b.dataset.h;localStorage.setItem('gk-caddie-hole',HOLE);render()});
+  $('#pk').onclick=pick;
+  $('#out').onclick=async()=>{if(!confirm('손님 방에서 나갈까요? 올린 사진·영상은 앨범에 그대로 남아요.'))return;try{await fetch(`${API}/api/caddie/${ME.id}/out`,{method:'POST',headers:{'X-Key':ME.sk,'Content-Type':'application/json'},body:'{}'})}catch(e){}CUR=null;ITEMS=[];waitUntil=Date.now()+15*60e3;render();check()}}
+async function check(){clearTimeout(pollT);if(!ME)return;
+  try{const r=await fetch(`${API}/api/caddie/${ME.id}/now`,{headers:{'X-Key':ME.sk},cache:'no-store'});
+    if(r.status===404||r.status===403){localStorage.removeItem('gk-caddie');ME=null;render();return}
+    const j=await r.json();ROUNDS=j.rounds||0;const was=CUR&&rk();CUR=j.cur||null;
+    if(CUR&&rk()!==was){ITEMS=[];await sync()}if(!CUR&&was)waitUntil=Date.now()+15*60e3;
+    if(!document.querySelector('input:focus'))render()}catch(e){}
+  if(CUR)pollT=setTimeout(check,60e3);else if(Date.now()<waitUntil)pollT=setTimeout(check,4000);else render()}
+async function sync(){if(!CUR)return;try{const r=await fetch(`${API}/api/r/${rk()}/media`,{cache:'no-store'});if(r.ok)ITEMS=(await r.json()).items||[]}catch(e){}}
+function pick(){const i=document.createElement('input');i.type='file';i.accept='image/*,video/*';i.multiple=true;
+  i.onchange=()=>{[...i.files].forEach(f=>UPQ.push({f,h:HOLE,pct:0}));render();run()};i.click()}
+function loadImg(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{res(im);setTimeout(()=>URL.revokeObjectURL(u),1000)};im.onerror=rej;im.src=u})}
+async function shrink(src,max,q){const w=src.videoWidth||src.naturalWidth||src.width,h=src.videoHeight||src.naturalHeight||src.height,k=Math.min(1,max/Math.max(w,h));
+  const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));return{b,w:c.width,h:c.height}}
+function vidThumb(f){return new Promise(res=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';const u=URL.createObjectURL(f);let done=false;
+  const fin=async()=>{if(done)return;done=true;try{const r=await shrink(v,480,.75);res({...r,d:v.duration||0})}catch(e){res(null)}URL.revokeObjectURL(u)};
+  v.onloadeddata=()=>{try{v.currentTime=Math.min(.5,(v.duration||1)/2)}catch(e){fin()}};v.onseeked=fin;v.onerror=()=>{done=true;res(null)};setTimeout(()=>{if(!done){done=true;res(null)}},8000);v.src=u})}
+function up(blob,ct,meta,onp){return new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('POST',`${API}/api/r/${rk()}/media`);x.setRequestHeader('Content-Type',ct);x.setRequestHeader('X-Meta',encodeURIComponent(JSON.stringify(meta)));
+  x.upload.onprogress=e=>{if(e.lengthComputable&&onp)onp(e.loaded/e.total)};x.onload=()=>{try{const j=JSON.parse(x.responseText);if(x.status===200&&j.ok)res(j.item);else rej(j.error||x.status)}catch(e){rej(x.status)}};x.onerror=()=>rej('net');x.send(blob)})}
+// 올린 걸 손님 폰에 바로 알림 (방 기록에는 사진 알림만 넣고 점수는 건드리지 않음)
+function tell(it){return fetch(`${API}/api/room/${CUR.room}/ops`,{method:'POST',body:JSON.stringify([{t:'md',it,r:CUR.room,by:'cd'+ME.id,ts:Date.now()}])}).catch(()=>{})}
+async function run(){if(busy)return;busy=true;const who='캐디 '+ME.n,by='cd'+ME.id;
+  while(true){const u=UPQ.find(x=>!x.done);if(!u||!CUR)break;
+    try{const f=u.f,isV=/^video\//.test(f.type)||/\.(mov|mp4|m4v|webm)$/i.test(f.name);let it;
+      if(isV){if(f.size>23.5e6){alert('영상이 너무 커요(23MB까지). 15초 이내로 짧게 찍어 주세요');u.done=true;continue}
+        const t=await vidThumb(f);let th='';if(t&&t.b){th=(await up(t.b,'image/jpeg',{thumb:1})).id}
+        it=await up(f,f.type||'video/mp4',{h:u.h,by,who,w:t?t.w:0,hh:t?t.h:0,d:t?Math.round(t.d):0,th},p=>{u.pct=p;render()})}
+      else{const im=await loadImg(f),r=await shrink(im,1600,.82);it=await up(r.b,'image/jpeg',{h:u.h,by,who,w:r.w,hh:r.h},p=>{u.pct=p})}
+      await tell(it);ITEMS.push(it);u.done=true;render()}
+    catch(e){u.tries=(u.tries||0)+1;u.err=1;if(u.tries>=4){u.done=true;alert(e==='room full'?'이 라운드 앨범이 가득 찼어요':'올리기 실패 — 신호를 확인해 주세요')}else{render();await new Promise(r=>setTimeout(r,4000*u.tries))}}}
+  busy=false;UPQ=UPQ.filter(u=>!u.done);render()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ME){if(!CUR)waitUntil=Date.now()+15*60e3;check()}});
+waitUntil=Date.now()+15*60e3;render();check();
+</script>
+</body></html>

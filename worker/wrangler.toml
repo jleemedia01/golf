@@ -12,6 +12,8 @@ MAX_BYTES = "24000000"
 MAX_ITEMS = "400"
 # 방 앨범 사진·영상 보관 기간(일). 지나면 자동 삭제 — 그 전에 각자 내려받기
 KEEP_DAYS = "60"
+# 캐디가 손님 방에 들어가 있는 시간(시간). 지나면 저절로 빠짐
+CADDIE_HOURS = "6"
 # 배포할 때 아래에 KV(MEDIA) 연결이 자동으로 붙습니다 (.github/workflows/deploy-worker.yml)
 
 # 실시간 방 (Durable Object, SQLite 저장 — 무료 요금제 가능)

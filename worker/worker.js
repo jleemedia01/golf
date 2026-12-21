@@ -61,7 +61,7 @@ function cors(req, env) {
   return {
     'Access-Control-Allow-Origin': ok ? o : 'https://jleemedia01.github.io',
     'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type,X-Meta,Range,Authorization',
+    'Access-Control-Allow-Headers': 'Content-Type,X-Meta,Range,Authorization,X-Key',
     'Access-Control-Expose-Headers': 'Content-Range,Accept-Ranges,Content-Length,Content-Disposition',
     'Access-Control-Max-Age': '86400', 'Vary': 'Origin'
   };
@@ -92,6 +92,8 @@ export default {
         }
         return J(h, { error: 'not found' }, 404);
       }
+      // 캐디 입장: 캐디 폰의 QR(캐디 코드 7자리)을 손님이 찍으면 그 방 앨범에 사진·영상만 올릴 수 있게 됨
+      if (p[1] === 'caddie') return caddie(req, env, p, h);
       const rk = p[2];
       if (!RK.test(rk || '')) return J(h, { error: 'bad room' }, 400);
 
@@ -176,6 +178,68 @@ export default {
     }
   }
 };
+
+// ---------- 캐디 ----------
+// KV  cd:<코드>   캐디 정보 {n 이름, skh 비밀열쇠 해시, t}
+//     cdh:<코드>  함께한 라운드 기록 [{r 방, c 코스, w 손님, t}] — 나중에 캐디 보상 계산용
+// DO  'cd:<코드>' 캐디 폰이 지금 들어가 있는 방 (att: 들어감, out: 나감)  · 정해진 시간(CADDIE_HOURS) 지나면 저절로 빠짐
+const CID = /^\d{7}$/;
+async function sha(s) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+async function caddie(req, env, p, h) {
+  const body = async () => { try { return await req.json() } catch (e) { return {} } };
+  if (p[2] === 'new' && req.method === 'POST') {
+    const b = await body(), n = clip(String(b.n || '').replace(/\s+/g, ' ').trim(), 16);
+    if (!n) return J(h, { error: 'name' }, 400);
+    let id = null;
+    for (let k = 0; k < 6 && !id; k++) { const c = String(1000000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000000); if (!(await env.MEDIA.get('cd:' + c))) id = c; }
+    if (!id) return J(h, { error: 'busy' }, 503);
+    const sk = rid() + rid();
+    await env.MEDIA.put('cd:' + id, JSON.stringify({ n, skh: await sha(sk), t: Date.now() }));
+    return J(h, { ok: true, id, sk, n });
+  }
+  const id = p[2];
+  if (!CID.test(id || '')) return J(h, { error: 'bad caddie' }, 400);
+  const prof = await env.MEDIA.get('cd:' + id, { type: 'json' });
+  if (!prof) return J(h, { error: 'no caddie' }, 404);
+  const stub = env.ROOM.get(env.ROOM.idFromName('cd:' + id));
+  const cur = async () => {
+    const r = await stub.fetch('https://do/ops?since=0'), j = await r.json(); let a = null;
+    for (const x of j.ops || []) { const o = x.o; if (o.t === 'att') a = o; else if (o.t === 'out' && a && o.room === a.room && o.at >= a.at) a = null; }
+    return a && a.exp > Date.now() ? a : null;
+  };
+  const put = o => stub.fetch('https://do/ops', { method: 'POST', body: JSON.stringify([o]) });
+  const mine = async () => (await sha(req.headers.get('X-Key') || '')) === prof.skh;
+  // 손님 폰이 캐디 이름 확인
+  if (!p[3] && req.method === 'GET') return J(h, { ok: true, n: prof.n });
+  // 손님 폰이 캐디를 방에 들임
+  if (p[3] === 'join' && req.method === 'POST') {
+    const b = await body(), room = String(b.room || ''), mk = String(b.mk || '');
+    if (!/^\d{6}$/.test(room) || !/^[a-z0-9]{8,16}$/.test(mk)) return J(h, { error: 'bad room' }, 400);
+    const now = Date.now(), hrs = Math.max(1, Math.min(24, +env.CADDIE_HOURS || 6));
+    await put({ t: 'att', room, mk, course: clip(b.course, 40), who: clip(b.who, 24), at: now, exp: now + hrs * 3600e3 });
+    const hist = (await env.MEDIA.get('cdh:' + id, { type: 'json' })) || [];
+    if (!hist.some(x => x.r === room && now - x.t < 12 * 3600e3)) {
+      hist.push({ r: room, c: clip(b.course, 40), w: clip(b.who, 24), t: now });
+      await env.MEDIA.put('cdh:' + id, JSON.stringify(hist.slice(-1000)));
+    }
+    return J(h, { ok: true, n: prof.n, hours: hrs });
+  }
+  // 내보내기: 캐디 본인(X-Key) 또는 그 방 사람(방 번호+방 열쇠)
+  if (p[3] === 'out' && req.method === 'POST') {
+    const b = await body(), a = await cur();
+    if (!a) return J(h, { ok: true });
+    if (!(await mine()) && !(b.room === a.room && b.mk === a.mk)) return J(h, { error: 'not allowed' }, 403);
+    await put({ t: 'out', room: a.room, at: Date.now() });
+    return J(h, { ok: true });
+  }
+  // 캐디 폰: 지금 들어가 있는 방 (비밀열쇠 필요)
+  if (p[3] === 'now' && req.method === 'GET') {
+    if (!(await mine())) return J(h, { error: 'key' }, 403);
+    const a = await cur(), hist = (await env.MEDIA.get('cdh:' + id, { type: 'json' })) || [];
+    return J(h, { ok: true, n: prof.n, rounds: hist.length, cur: a });
+  }
+  return J(h, { error: 'not found' }, 404);
+}
 
 // ---------- 카카오 로그인 ----------
 const CB = 'https://golfkong-api.jleemedia01.workers.dev/api/kakao/cb';
