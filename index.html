@@ -984,7 +984,7 @@ function startView(){const d=draft;
    <div style="margin-top:12px"><button class="btn o" data-a="start">라운드 시작</button></div></div>
   
   ${HIST.length?`<div class="card"><h2>📒 우리끼리 기록</h2>${seasonTable()}<div style="margin-top:10px">${HIST.slice(0,5).map(histRow).join('')}</div>${HIST.length>5?`<button class="mute" data-a="allhist" style="padding:8px 0">지난 라운드 모두 보기 (${HIST.length})</button>`:''}</div>`:''}<div id="alb">${HIST.length&&window.FUN?FUN.album():''}</div>
-  <p class="mute" style="text-align:center;font-size:13px"><a href="old.html" style="color:inherit">예전 버전 열기</a></p></div>`}
+  <p class="mute" style="text-align:center;font-size:13px"><a href="about.html" style="color:inherit">골프콩 소개·사용법</a> · <a href="old.html" style="color:inherit">예전 버전 열기</a></p></div>`}
 // 홈페이지 링크: 주소를 아는 곳은 바로 열고, 네이버 검색은 언제나 같이 둔다(주소가 없거나 안 열릴 때)
 let KSITE={};const canPlay=c=>c.complete||c.par;
 function siteLinks(key){const slug=String(key||'').split(/[|#]/)[0],c=slug==='occ'?Object.values(KSITE).find(x=>/^olympic-country-club/.test(x.slug)):KSITE[slug];if(!c)return'';

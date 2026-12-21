@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>골프콩 — 동반자랑 같이 웃으면서 치는 스코어카드</title>
+<meta name="description" content="앱 설치 없이 링크 하나로 동반자와 실시간 스코어 공유. 말로 입력, 캐디 리액션, 사진 앨범, 쇼츠 영상까지.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="골프콩 — 동반자랑 같이 웃으면서 치는 스코어카드">
+<meta property="og:description" content="설치 없이 링크 하나로 같이 기록하고, 말로 입력하고, 끝나면 쇼츠 영상까지.">
+<meta property="og:image" content="https://golfkong.jleemedia.co.kr/og.png">
+<meta property="og:url" content="https://golfkong.jleemedia.co.kr/about.html">
+<meta name="theme-color" content="#1f5a43">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--g:#1f5a43;--g2:#2f7d5f;--o:#e07a35;--cream:#fffdf6;--ink:#17231c;--mute:#5f6b64;--line:#e6e2d6}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--ink);background:var(--cream);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.w{max-width:1040px;margin:0 auto;padding:0 20px}
+/* 상단 */
+.hero{background:linear-gradient(160deg,#173f30 0%,#2f7d5f 60%,#e07a35 130%);color:#fff;padding:56px 0 0;overflow:hidden}
+.hero .w{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:end}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.brand img{width:64px;height:64px;border-radius:18px;background:#fff}
+.brand b{font-size:30px;font-weight:900;letter-spacing:-.02em}
+.hero h1{font-size:clamp(32px,6vw,52px);line-height:1.18;margin:0 0 16px;font-weight:900;letter-spacing:-.03em}
+.hero p.lead{font-size:18px;opacity:.92;margin:0 0 26px;max-width:30em}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:48px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:54px;padding:0 24px;border-radius:14px;font-size:17px;font-weight:800;text-decoration:none;border:0;cursor:pointer;font-family:inherit}
+.btn.o{background:var(--o);color:#fff;box-shadow:0 6px 18px rgba(224,122,53,.35)}
+.btn.l{background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.45)}
+.btn.g{background:var(--g);color:#fff}
+.phones{display:flex;gap:14px;justify-content:center;align-items:flex-end}
+.phone{width:200px;border-radius:26px 26px 0 0;overflow:hidden;border:6px solid #0f2219;border-bottom:0;box-shadow:0 -6px 30px rgba(0,0,0,.25);background:#fff}
+.phone img{display:block;width:100%}
+.phone.s{width:170px;opacity:.95}
+/* 섹션 */
+section{padding:64px 0}
+h2{font-size:clamp(26px,4.4vw,36px);margin:0 0 8px;font-weight:900;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 32px;font-size:17px}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.f{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px}
+.f i{font-style:normal;font-size:30px;display:block;margin-bottom:8px}
+.f b{display:block;font-size:18px;margin-bottom:4px}
+.f span{color:var(--mute);font-size:15px}
+/* 사용법 */
+.steps{display:grid;gap:44px}
+.step{display:grid;grid-template-columns:240px 1fr;gap:34px;align-items:center}
+.step:nth-child(even){grid-template-columns:1fr 240px}
+.step:nth-child(even) .shot{order:2}
+.shot{border-radius:24px;overflow:hidden;border:5px solid #0f2219;box-shadow:0 10px 30px rgba(0,0,0,.12);background:#fff}
+.shot img{display:block;width:100%}
+.num{display:inline-flex;width:38px;height:38px;border-radius:50%;background:var(--g);color:#fff;font-weight:900;align-items:center;justify-content:center;margin-bottom:10px}
+.step h3{font-size:24px;margin:0 0 8px;letter-spacing:-.02em}
+.step p{margin:0 0 8px;color:#38443d;font-size:16px}
+.say{display:inline-block;background:#fff4e6;color:#a2501a;border:1px dashed #f0b88c;border-radius:10px;padding:2px 10px;font-weight:800;margin:2px 4px 2px 0}
+/* 쇼츠 */
+.dark{background:#10251b;color:#fff}
+.dark .sub{color:rgba(255,255,255,.72)}
+.reels{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.reel{border-radius:18px;overflow:hidden;background:#000;position:relative}
+.reel img{display:block;width:100%}
+.reel b{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.6);padding:4px 10px;border-radius:10px;font-size:14px}
+.gal{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
+.gal figure{margin:0;flex:0 0 200px;scroll-snap-align:start}
+.gal img{width:100%;display:block;border-radius:18px;border:4px solid #0f2219}
+.gal figcaption{font-size:14px;color:var(--mute);margin-top:6px;text-align:center}
+/* 공유 */
+.share{background:#fff;border:1px solid var(--line);border-radius:22px;padding:30px;text-align:center}
+.share .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:10px}
+.faq summary{font-weight:800;cursor:pointer}
+.faq p{margin:8px 0 0;color:#38443d}
+footer{padding:40px 0 60px;color:var(--mute);font-size:14px;text-align:center}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#17231c;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;opacity:0;transition:.25s;pointer-events:none}
+#toast.on{opacity:1}
+@media (max-width:820px){
+  .hero .w{grid-template-columns:1fr}
+  .phones{margin-top:-10px}
+  .phone{width:46%}.phone.s{display:none}
+  .feat{grid-template-columns:1fr 1fr}
+  .step,.step:nth-child(even){grid-template-columns:1fr;gap:18px}
+  .step:nth-child(even) .shot{order:0}
+  .shot{max-width:260px;margin:0 auto}
+  .reels{grid-template-columns:1fr 1fr}
+}
+@media (max-width:480px){.feat{grid-template-columns:1fr}.btn{flex:1 1 100%}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="w">
+    <div>
+      <div class="brand"><img src="img/logo/l1.webp" alt=""><b>골프콩</b></div>
+      <h1>동반자랑 같이<br>웃으면서 치는<br>스코어카드</h1>
+      <p class="lead">앱 설치 없이 링크 하나로 넷이 같이 기록해요. 말로 점수를 넣고, 캐디가 한마디씩 거들고, 라운드가 끝나면 사진과 쇼츠 영상까지 만들어 줘요.</p>
+      <div class="cta">
+        <a class="btn o" href="./">⛳ 지금 시작하기</a>
+        <button class="btn l" data-share>📤 소개 페이지 공유</button>
+      </div>
+    </div>
+    <div class="phones">
+      <div class="phone s"><img src="img/about/03_invite.webp" alt="동반자 초대 QR 화면"></div>
+      <div class="phone"><img src="img/about/05_react.webp" alt="홀 기록 화면과 캐디 리액션"></div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="w">
+    <h2>골프콩이 다른 점</h2>
+    <p class="sub">스코어만 적는 앱이 아니라, 넷이 같이 노는 라운드 도구예요.</p>
+    <div class="feat">
+      <div class="f"><i>🔗</i><b>설치 없이 링크 하나</b><span>QR을 찍거나 카톡 링크만 누르면 동반자가 바로 들어와요. 가입도 앱 설치도 필요 없어요.</span></div>
+      <div class="f"><i>⚡</i><b>넷이 실시간으로 같이</b><span>누가 점수를 넣든 모두의 폰에 바로 떠요. 카드 한 장을 돌려 쓸 필요가 없어요.</span></div>
+      <div class="f"><i>🎤</i><b>말로 입력</b><span>"박프로 파, 종프로 버디"처럼 한 번에, 내 점수는 "나 파야" 한마디면 끝.</span></div>
+      <div class="f"><i>🗣️</i><b>캐디 리액션 멘트</b><span>점수마다 캐디가 목소리로 한마디. 경상도·전라도·충청도·강원도 사투리와 살벌 멘트도 골라요.</span></div>
+      <div class="f"><i>😆</i><b>표정이 바뀌는 캐릭터</b><span>실사 얼굴과 귀여운 동물 캐릭터 중에 골라요. 버디면 환호, 더블이면 시무룩.</span></div>
+      <div class="f"><i>📍</i><b>지금 있는 골프장 찾기</b><span>위치로 골프장을 바로 찾고, 전국 골프장의 홀별 파·핸디 정보가 들어 있어요.</span></div>
+      <div class="f"><i>🗺️</i><b>핀까지 거리</b><span>위성지도에서 내 위치부터 홀컵까지 거리를 바로 재요.</span></div>
+      <div class="f"><i>📸</i><b>사진·동영상 앨범</b><span>라운드 중 찍은 사진과 영상을 홀별로 모아 동반자와 함께 봐요.</span></div>
+      <div class="f"><i>🎬</i><b>쇼츠 영상 자동 제작</b><span>끝나면 예능·스포츠 중계·시네마틱·레트로 게임 스타일 세로 영상이 뚝딱.</span></div>
+    </div>
+  </div>
+</section>
+
+<section style="background:#f4f1e6">
+  <div class="w">
+    <h2>이렇게 써요</h2>
+    <p class="sub">처음 한 번만 따라 해 보면, 다음부터는 1분이면 시작해요.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="shot"><img src="img/about/01_new.webp" alt="새 라운드 화면" loading="lazy"></div>
+        <div><span class="num">1</span><h3>새 라운드 만들기</h3>
+          <p>첫 화면에서 <b>📍 지금 있는 골프장 찾기</b>를 누르거나 이름으로 검색해요. 목록에 없으면 이름만 써도 돼요.</p>
+          <p>선수 이름을 <b>내 이름부터</b> 쓰고, 얼굴을 눌러 캐릭터를 고른 뒤 <b>라운드 시작</b>.</p></div>
+      </div>
+      <div class="step">
+        <div class="shot"><img src="img/about/03_invite.webp" alt="동반자 초대 화면" loading="lazy"></div>
+        <div><span class="num">2</span><h3>동반자 초대</h3>
+          <p>시작하면 초대 창이 떠요. 동반자는 <b>QR을 카메라로 찍거나</b> 카톡으로 받은 <b>링크를 누르면</b> 바로 들어와요. 방 코드 6자리로도 돼요.</p>
+          <p>들어오면 "누구세요?"에서 자기 이름만 누르면 끝.</p></div>
+      </div>
+      <div class="step">
+        <div class="shot"><img src="img/about/06_voice.webp" alt="말로 입력 화면" loading="lazy"></div>
+        <div><span class="num">3</span><h3>점수 넣기 — 손으로, 말로</h3>
+          <p>버디·파·보기 버튼을 누르거나 <b>🎤 말로 입력</b>을 누르고 말해요.</p>
+          <p><span class="say">박프로 파, 종프로 버디</span><span class="say">나 파야</span><span class="say">나머지 파</span></p>
+          <p>점수가 들어가면 캐디가 목소리로 한마디 해 줘요.</p></div>
+      </div>
+      <div class="step">
+        <div class="shot"><img src="img/about/07_card.webp" alt="스코어카드 화면" loading="lazy"></div>
+        <div><span class="num">4</span><h3>끝나면 결과 카드와 쇼츠</h3>
+          <p><b>스코어카드</b>에서 순위와 홀별 기록을 보고, <b>📸 결과 카드</b>를 단톡방에 올리거나 <b>🎬 쇼츠 영상</b>을 만들어 유튜브·인스타·카톡에 공유해요.</p>
+          <p>지난 라운드는 <b>우리 기록</b>에 쌓여서 시즌 순위도 보여 줘요.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="dark">
+  <div class="w">
+    <h2>쇼츠 영상, 스타일만 고르세요</h2>
+    <p class="sub">라운드 사진, 선수 얼굴, 홀별 점수로 15~25초 세로 영상을 폰에서 바로 만들어요. 자막이 통통 튀어나와요.</p>
+    <div class="reels">
+      <div class="reel"><img src="img/about/reel_fun.webp" alt="예능 스타일" loading="lazy"><b>🎉 예능</b></div>
+      <div class="reel"><img src="img/about/reel_live.webp" alt="스포츠 중계 스타일" loading="lazy"><b>📺 스포츠 중계</b></div>
+      <div class="reel"><img src="img/about/reel_film.webp" alt="시네마틱 스타일" loading="lazy"><b>🎬 시네마틱</b></div>
+      <div class="reel"><img src="img/about/reel_retro.webp" alt="레트로 게임 스타일" loading="lazy"><b>🕹️ 레트로 게임</b></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="w">
+    <h2>화면 둘러보기</h2>
+    <p class="sub">옆으로 넘겨 보세요.</p>
+    <div class="gal">
+      <figure><img src="img/about/01_new.webp" alt="" loading="lazy"><figcaption>새 라운드</figcaption></figure>
+      <figure><img src="img/about/02_char.webp" alt="" loading="lazy"><figcaption>캐릭터 고르기</figcaption></figure>
+      <figure><img src="img/about/03_invite.webp" alt="" loading="lazy"><figcaption>QR로 초대</figcaption></figure>
+      <figure><img src="img/about/05_react.webp" alt="" loading="lazy"><figcaption>홀 기록 · 캐디 리액션</figcaption></figure>
+      <figure><img src="img/about/06_voice.webp" alt="" loading="lazy"><figcaption>말로 입력</figcaption></figure>
+      <figure><img src="img/about/07_card.webp" alt="" loading="lazy"><figcaption>스코어카드</figcaption></figure>
+      <figure><img src="img/about/09_edit.webp" alt="" loading="lazy"><figcaption>목소리·멘트 스타일</figcaption></figure>
+      <figure><img src="img/about/08_reelpick.webp" alt="" loading="lazy"><figcaption>쇼츠 스타일 고르기</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="w faq">
+    <h2>자주 묻는 질문</h2>
+    <p class="sub"></p>
+    <details><summary>돈이 드나요?</summary><p>무료예요. 앱스토어 설치 없이 브라우저에서 바로 써요. 홈 화면에 추가하면 앱처럼 열 수 있어요.</p></details>
+    <details><summary>동반자도 골프콩을 깔아야 하나요?</summary><p>아니요. QR을 찍거나 링크를 누르면 바로 같은 스코어카드가 열려요.</p></details>
+    <details><summary>한 사람만 기록해도 되나요?</summary><p>네. 한 폰으로 넷의 점수를 다 넣어도 되고, 각자 자기 폰으로 넣어도 돼요. 어느 쪽이든 모두에게 똑같이 보여요.</p></details>
+    <details><summary>말로 입력은 어떻게 알아듣나요?</summary><p>선수 이름이나 부르는 이름(박프로, 김사장 등)과 점수 말(버디·파·보기·숫자)을 찾아요. "나", "저"라고 하면 그 폰 주인의 점수로 들어가요.</p></details>
+    <details><summary>사진은 어디에 저장되나요?</summary><p>그 라운드의 동반자만 볼 수 있는 앨범에 홀별로 모여요. 올린 사람은 자기 사진을 지울 수 있어요.</p></details>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="w">
+    <div class="share">
+      <h2>골프 친구들한테 알려 주세요</h2>
+      <p class="sub" style="margin:0">다음 라운드에서 같이 써 보면 제일 빨라요.</p>
+      <div class="row">
+        <button class="btn o" data-share>📤 공유하기</button>
+        <button class="btn g" data-copy>🔗 링크 복사</button>
+        <a class="btn g" href="./">⛳ 골프콩 열기</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="w">⛳ 골프콩 · <a href="./">golfkong.jleemedia.co.kr</a> · 제이리미디어</div>
+</footer>
+<div id="toast"></div>
+<script>
+const URL_='https://golfkong.jleemedia.co.kr/about.html';
+const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)};
+const copy=async()=>{try{await navigator.clipboard.writeText(URL_);toast('링크를 복사했어요')}catch(e){prompt('이 주소를 복사하세요',URL_)}};
+document.querySelectorAll('[data-share]').forEach(b=>b.onclick=async()=>{if(navigator.share){try{await navigator.share({title:'골프콩',text:'⛳ 동반자랑 같이 웃으면서 치는 스코어카드, 골프콩',url:URL_})}catch(e){}}else copy()});
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=copy);
+</script>
+</body>
+</html>
