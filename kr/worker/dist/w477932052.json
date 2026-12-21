@@ -1,1 +1,9 @@
-{"id": "w477932052", "status": "claimed", "pc": "CLOUD-122115", "ts": 1797835317}
+{
+ "id": "w477932052",
+ "status": "ok",
+ "pc": "CLOUD-122115",
+ "ts": 1797835451,
+ "filled": 18,
+ "added": 0,
+ "note": "GolfPass 화이트 합 5925yd 가 KGA 레이팅표 화이트 5924yd 와 일치"
+}
