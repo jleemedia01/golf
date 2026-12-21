@@ -1,9 +1,9 @@
 {
  "id": "w471497105",
  "status": "review",
- "pc": "CLOUD-122011",
- "note": "Golfpass Songdo GC 9홀 표는 파33인데 같은 페이지·ktriptips 는 파32. 어느 홀이 다른지 불명",
- "at": "2026-12-20T12:22:30",
- "round": 3,
- "ts": 1797736950
+ "pc": "JLEE",
+ "note": "공식 http://songdogolf.co.kr/_course/course02.php 와 코스 그림에 8개 홀만 있음(파 4,3,4,3,4,4,3,4 = 29). 외부의 9홀 파32 자료와 맞지 않고 9번 홀 확인 불가",
+ "at": "2026-12-21T11:30:07",
+ "round": 4,
+ "ts": 1797820208
 }
