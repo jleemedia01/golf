@@ -1,1 +1,7 @@
-{"id": "r15486603", "status": "claimed", "pc": "JLEE", "ts": 1797824521}
+{
+ "id": "r15486603",
+ "status": "skip",
+ "pc": "JLEE",
+ "ts": 1797824757,
+ "note": "공식 https://www.changwoncountryclub.co.kr/Mobile/Course/Course.aspx 에 홀별 m 있으나 티가 B.TEE(총 6332)·F.TEE(5889) 둘뿐이고 화이트/레귤러 표기가 없음. GolfPass 'White'(6924yd=6332m)는 B.TEE를 옮긴 값이라 독립 근거 아님. 어느 티를 쓸지 정하면 바로 입력 가능(저장 파 = 서 9홀 + 동 9홀 순서와 일치)"
+}
