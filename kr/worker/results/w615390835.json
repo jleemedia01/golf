@@ -1,9 +1,10 @@
 {
  "id": "w615390835",
- "status": "review",
- "pc": "CLOUD-122010-now",
- "note": "27홀. Hole19는 세종/여강/황학, GolfPass는 Mountain/Lake/Valley로 이름이 다르고 GolfPass Lake 카드가 Mountain과 똑같이 복사돼 있음. Hole19 후반 파도 Mountain과 불일치",
- "at": "2026-12-20T10:45:35",
- "round": 2,
- "ts": 1797731135
+ "status": "ok",
+ "pc": "JLEE",
+ "note": "공식 코스소개 표. 화이트 티가 두 개라 긴 쪽(White2) 사용. White2 합계 표기가 홀 합과 다름",
+ "at": "2026-12-21T10:55:15",
+ "round": 3,
+ "ts": 1797818116,
+ "holes": 27
 }
