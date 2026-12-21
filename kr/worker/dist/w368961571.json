@@ -1,1 +1,9 @@
-{"id": "w368961571", "status": "claimed", "pc": "CLOUD-122115", "ts": 1797834170}
+{
+ "id": "w368961571",
+ "status": "ok",
+ "pc": "CLOUD-122115",
+ "ts": 1797834655,
+ "filled": 18,
+ "added": 9,
+ "note": "golfingrecord 화이트 m 와 GolfPass 화이트 yd 환산이 18홀 모두 일치. 북(퍼블릭)은 GolfPass 파(합 35, 동·남 파와 이름은 저장값과 일치), 화이트 2767yd 가 같은 자료 m 표 2628 과 안 맞아 거리 0"
+}
