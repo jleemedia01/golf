@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = True
 import w
 
+# 커밋마다 [skip ci]: 워커가 자주 올려도 앱 배포가 취소되지 않게. 데이터 반영은 kr-build.yml 이 20분마다 모아서 한다
 D = os.path.join(w.W, 'dist')           # <id>.json 한 개에 맡음·결과를 같이 적는다
 STALE_H = 3                             # 맡고 이 시간 넘게 결과가 없으면 다시 배정
 os.makedirs(D, exist_ok=True)
@@ -49,7 +50,7 @@ def claim(pc, n=5):
             mine.append(i); prev[i] = s.get('note', ''); wj(sp(i), {'id': i, 'status': 'claimed', 'pc': pc, 'ts': round(now)})
             if len(mine) >= n: break
         if not mine: print('NONE  지금 맡을 골프장이 없어요.'); return
-        if w.push(f'kr dist {pc}: 거리 채울 골프장 {len(mine)}곳 맡음', [D]):
+        if w.push(f'[skip ci] kr dist {pc}: 거리 채울 골프장 {len(mine)}곳 맡음', [D]):
             for i in mine:
                 d = M[i][1]; em, ms = need(i, d, tot); r = rj(os.path.join(w.RESULTS, i + '.json')) or {}
                 print(json.dumps({**T[i], 'website': T[i].get('website') or d.get('website'), 'name_now': d['name'],
@@ -95,14 +96,14 @@ def submit(pc, i, path):
         for e in errs: print('오류', e)
         print('FAIL  원본을 다시 확인하고, 확신이 없으면 skip'); return
     wj(mp, d); wj(sp(i), {'id': i, 'status': 'ok' if cnt else 'part', 'pc': pc, 'ts': round(time.time()), 'filled': cnt, 'added': added, 'note': n.get('note', '')}, indent=1)
-    if w.push(f'kr dist {pc}: {d["name"]} 거리', [mp, sp(i)]): print('DONE', d['name'], '거리', cnt, '홀 · 새 코스', added, '홀')
+    if w.push(f'[skip ci] kr dist {pc}: {d["name"]} 거리', [mp, sp(i)]): print('DONE', d['name'], '거리', cnt, '홀 · 새 코스', added, '홀')
     else: reset(); print('PUSH-FAIL  다시 submit 하세요')
 
 def skip(pc, i, note):
     w.sync()
     if i not in manual(): print('ERROR 홀 정보 파일이 없는 ID', i); return
     wj(sp(i), {'id': i, 'status': 'skip', 'pc': pc, 'ts': round(time.time()), 'note': note}, indent=1)
-    if w.push(f'kr dist {pc}: {i} 거리 확인 못 함', [sp(i)]): print('DONE')
+    if w.push(f'[skip ci] kr dist {pc}: {i} 거리 확인 못 함', [sp(i)]): print('DONE')
     else: reset(); print('PUSH-FAIL  다시 skip 하세요')
 
 def site(pc, i, url):  # 공식 홈페이지 주소만 기록 (앱의 홈페이지 링크)
@@ -110,7 +111,7 @@ def site(pc, i, url):  # 공식 홈페이지 주소만 기록 (앱의 홈페이�
     w.sync(); M = manual()
     if i not in M: print('ERROR 홀 정보 파일이 없는 ID', i); return
     mp, d = M[i]; d['website'] = url; wj(mp, d)
-    if w.push(f'kr dist {pc}: {d["name"]} 홈페이지', [mp]): print('DONE')
+    if w.push(f'[skip ci] kr dist {pc}: {d["name"]} 홈페이지', [mp]): print('DONE')
     else: reset(); print('PUSH-FAIL  다시 하세요')
 
 def left(pc): w.sync(); print(len(queue(pc)[2]))
