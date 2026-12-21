@@ -1,9 +1,9 @@
 {
  "id": "w380276785",
  "status": "review",
- "pc": "CLOUD-122010-now",
- "note": "4개 9홀(Maple/Pine/Cherry/Persimmon). golfify 페이지 열리지 않고 다른 홀별 출처 못 찾음",
- "at": "2026-12-20T10:45:40",
- "round": 2,
- "ts": 1797731140
+ "pc": "JLEE",
+ "note": "공식 solmoro.com은 화면이 스크립트로 그려지고 코스 API는 비로그인 직접 조회 불가. Hole19 Maple-Pine 카드 한 곳뿐이고 GolfPass Pine 카드와 파가 달라 확인 불가. 브라우저로 공식 코스안내를 열어 확인 필요",
+ "at": "2026-12-21T11:24:34",
+ "round": 3,
+ "ts": 1797819874
 }
