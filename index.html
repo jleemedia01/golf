@@ -371,7 +371,7 @@ async function flush(){if(S&&S.demo){outbox=outbox.filter(o=>o.r!==S.room);retur
   while(outbox.length){outbox=outbox.filter(o=>o.r===S.room);if(!outbox.length)break;
     const LIM=SRV?300000:3500;const pack=[];let size=40;for(const o of outbox){const l=JSON.stringify(o).length+1;if(pack.length&&size+l>LIM)break;pack.push(o);size+=l;if(size>LIM||pack.length>=400)break}
     const body=pack.length===1?JSON.stringify(pack[0]):JSON.stringify({t:'b',r:S.room,by:ME,ts:now(),a:pack});
-    let r=null;try{r=SRV?await fetch(RURL()+'/ops',{method:'POST',body:JSON.stringify(pack)}):await fetch(TOP(S.room),{method:'POST',body})}catch(e){}
+    let r=null;try{r=SRV?await fetch(RURL()+'/ops'+RKQ('?'),{method:'POST',body:JSON.stringify(pack)}):await fetch(TOP(S.room),{method:'POST',body})}catch(e){}
     if(r&&r.ok){outbox.splice(0,pack.length);save();continue}
     if(r&&r.status>=400&&r.status<500&&r.status!==429){outbox.splice(0,1);save();continue}  // 서버가 받지 않는 메시지는 버리고 다음으로
     sending=false;setStatus(r&&r.status===429?'limit':'wait');setTimeout(flush,r&&r.status===429?30000:4000);return}
@@ -385,8 +385,12 @@ function sendSnap(){if(!S||now()-lastSnap<5000)return;lastSnap=now();const pl={}
 // ---------- 실시간 공유: 골프콩 서버(방 = Cloudflare Durable Object)가 있으면 그쪽, 없으면 ntfy ----------
 let SRV=false,ws=null,wsT=null,wsTry=0;
 const RURL=()=>`${API}/api/room/${S.room}`;
+// 방 열쇠(초대 QR·링크에만 있음)를 서버에 같이 보냄. 새 방은 열쇠 없이는 점수도 못 봄
+const RKQ=c=>S&&S.mk?c+'k='+S.mk:'';
+function roomLocked(){if(!S)return;if(es)es.close();if(ws){try{ws.onclose=null;ws.close()}catch(_){}ws=null}S=null;outbox=[];try{localStorage.removeItem(KEY)}catch(_){}save();history.replaceState(null,'',location.pathname);HOME=true;render();
+  setTimeout(()=>toast('이 방은 초대 QR이나 카톡 초대 링크로만 들어갈 수 있어요. 방을 만든 폰의 QR을 찍어 주세요'),300)}
 async function pull(all){if(!S||S.demo)return;
-  if(SRV){try{const since=all?0:(S.seq||0);const r=await fetch(RURL()+'/ops?since='+since,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
+  if(SRV){try{const since=all?0:(S.seq||0);const r=await fetch(RURL()+'/ops?since='+since+RKQ('&'),{cache:'no-store'});if(r.status===403){roomLocked();return}if(!r.ok)throw 0;const j=await r.json();
       const first=!S.seq;for(const x of j.ops||[]){apply(x.o,!all&&!first);if(x.s>(S.seq||0))S.seq=x.s}
       if((j.ops||[]).length){save();render()}if(!outbox.length)setStatus('ok');if(first&&!(j.ops||[]).length&&S.course&&players().length)seedServer()}
     catch(e){setStatus(outbox.length?'wait':'off')}return}
@@ -404,7 +408,7 @@ function seedServer(){if(!S||!S.course)return;const ops=[{t:'course',c:{key:S.co
   if(window.FUN)ops.push(...FUN.seed());
   ops.forEach(o=>{o.r=S.room;o.by=ME});outbox.unshift(...ops);save();flush()}
 function live(){if(es){es.close();es=null}if(ws){try{ws.onclose=null;ws.close()}catch(_){}ws=null}clearTimeout(wsT);if(!S||S.demo)return;
-  if(SRV){try{ws=new WebSocket(RURL().replace(/^http/,'ws')+'/ws');
+  if(SRV){try{ws=new WebSocket(RURL().replace(/^http/,'ws')+'/ws'+RKQ('?'));
       ws.onopen=()=>{wsTry=0;pull();if(!outbox.length)setStatus('ok')};
       ws.onmessage=e=>{try{const j=JSON.parse(e.data);if(j.ops){let n=0;for(const x of j.ops){if(x.s<=(S.seq||0))continue;apply(x.o,true);S.seq=x.s;n++}if(n){save();render()}}
         else if(j.hello&&j.last>(S.seq||0))pull()}catch(_){}};
@@ -511,7 +515,6 @@ function inviteSheet(first){const url=inviteURL();
   sheet(`<h2 style="margin-top:12px">👥 동반자 초대</h2>
    <div class="card inv"><p style="margin:0 0 10px;font-size:16px;line-height:1.5"><b>동반자 폰 카메라로 아래 QR을 찍으면</b> 같은 스코어카드가 바로 열려요. 누가 넣든 모두에게 실시간으로 보여요.</p>
     <div class="qr">${qrSVG(url)}</div>
-    <div class="rcode">방 코드 <b>${S.room.slice(0,3)} ${S.room.slice(3)}</b></div>
     <button class="btn o" data-a="ishare">💬 카톡으로 초대 링크 보내기</button>
     <div class="hl"><div class="mute" style="font-size:13px;margin-bottom:6px">들어온 폰</div>${hereList()}</div>
     <p class="mute" style="font-size:13px;margin:10px 0 0">동반자는 따로 라운드를 만들지 말고 이 QR·링크로 들어오세요. 한 폰으로만 기록해도 돼요.</p></div>
@@ -1116,8 +1119,7 @@ function startView(){const d=draft;
   return `<header class="hero"><div class="wrap"><div class="logo2">${logoImg('hl'+(LOGO()===5?' wide':''))}${LOGO()===5?'':'<span>골프콩</span>'}</div><p>동반자랑 같이 웃으면서 치는 스코어카드</p></div></header><div class="wrap">
   ${(()=>{const st=(!S||S.demo)&&stashGet();return st&&st.S&&st.S.course?`<div class="card resume"><div class="mute" style="font-size:13px">체험 전에 하던 라운드</div><b style="font-size:18px">${esc(st.S.course.name)} · ${(st.S.cur|0)+1}번 홀</b><div class="mute" style="font-size:13px;margin:2px 0 10px">${Object.values(st.S.players||{}).filter(p=>!p.del).map(p=>esc(p.n)).join(', ')}</div><button class="btn o" data-a="unstash">내 라운드로 돌아가기 ›</button></div>`:''})()}
   ${S&&S.course?`<div class="card resume"><div class="mute" style="font-size:13px">${S.demo?'체험 중':'진행 중인 라운드'}</div><b style="font-size:18px">${esc(S.course.name)} · ${S.cur+1}번 홀</b><div class="mute" style="font-size:13px;margin:2px 0 10px">${players().map(p=>esc(p.n)).join(', ')}</div><button class="btn o" data-a="resume">이어서 기록하기 ›</button></div>`:''}
-  <div class="card joinq"><b>초대받았어요</b><p class="mute" style="margin:4px 0 10px;font-size:14px">동반자 폰의 QR을 카메라로 찍거나, 받은 링크를 누르면 바로 들어가요. 방 코드로도 돼요.</p>
-   <div class="row"><input class="t" id="jc" inputmode="numeric" placeholder="방 코드 6자리" value="${esc(d.code)}" aria-label="방 코드"><button class="btn s" style="width:90px;height:50px" data-a="join">참가</button></div><a href="caddie.html" class="mute" style="display:block;text-align:center;font-size:14px;margin-top:10px;text-decoration:underline">🧢 캐디이신가요? 내 캐디 QR 열기</a></div>
+  <div class="card joinq"><b>초대받았어요</b><p class="mute" style="margin:4px 0 4px;font-size:14px">동반자 폰의 초대 QR을 카메라로 찍거나, 카톡으로 받은 초대 링크를 누르면 바로 들어가요.</p><a href="caddie.html" class="mute" style="display:block;text-align:center;font-size:14px;margin-top:10px;text-decoration:underline">🧢 캐디이신가요? 내 캐디 QR 열기</a></div>
   ${HIST.length?'':`<a class="card" href="about.html" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit"><span style="font-size:30px">📖</span><span><b>처음이세요? 골프콩 사용법</b><br><span class="mute" style="font-size:13px">설치 없이 넷이 같이 기록하는 법, 1분이면 끝</span></span><span style="margin-left:auto" class="mute">›</span></a>`}
   <button class="btn l" data-a="demo" style="margin-bottom:12px">🎮 체험해 보기 · 가상 라운드로 기능 둘러보기</button>
   <div class="card"><h2>새 라운드</h2>
@@ -1171,7 +1173,7 @@ function pOp(id,ch){const p=S.players[id];emit(Object.assign({t:'p',id,n:p.n,o:p
 let advT=null;
 function setScore(id,v){const i=S.cur;v=Math.max(0,Math.min(15,v));if(!v&&!sc(id,i))return;emit({t:'s',id,h:i,v});albumSnap();if(v)scheduleR(id,i,true);render();autoNext(i)}
 function autoNext(i){clearTimeout(advT);if(!C.auto||!holeDone(i)||i>=NH()-1)return;advT=setTimeout(()=>{if(S&&S.cur===i&&holeDone(i)&&!document.querySelector('.sheet')){S.cur=i+1;save();render();scrollTo(0,0);toast(`${i+1}번 홀 저장 · ${i+2}번 홀로`)}},2600)}
-function share(){const url=inviteURL();const text=`⛳ 골프콩 ${S.course.name} 스코어 같이 봐요 (방 ${S.room})`;
+function share(){const url=inviteURL();const text=`⛳ 골프콩 ${S.course.name} 스코어 같이 봐요`;
   if(navigator.share)navigator.share({title:'골프콩',text,url}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(url);toast('초대 링크를 복사했어요')}}
 let tT=null;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>el.classList.remove('on'),2200)}
 function sheet(html,onClick,onChange){const box=document.createElement('div');box.className='sheet';box.innerHTML=`<div><div class="wrap"><button class="x" data-x>닫기</button>${html}</div></div>`;document.body.appendChild(box);
@@ -1209,7 +1211,7 @@ function menu(){const P=players();
    <div class="card"><b>캐디 레프리</b> <span class="mute" style="font-size:13px">위너·배판 안내할 때 나오는 캐디</span><div class="cgrid" style="margin-top:8px">${[5,1,2,3,4].map(k=>`<button data-cad="${k}" class="${(C.caddy||5)===k?'on':''}"><img src="${k===5?'img/caddy/k_happy.webp':'img/caddy/c'+k+'_happy.webp'}" alt="캐디 ${k}"><span>${k===5?'표정 캐디':'캐디 '+k}</span></button>`).join('')}</div></div>
    ${S.course&&siteLinks(S.course.key)?`<div class="card"><b>${esc(S.course.name)}</b>${siteLinks(S.course.key)}</div>`:''}
    ${window.LOOK?`<div class="card"><b>화면</b><div class="tabs"><button data-lookv="photo" class="${C.look!=='classic'?'on':''}">사진 화면</button><button data-lookv="classic" class="${C.look==='classic'?'on':''}">예전 화면</button></div></div>`:''}
-   <div class="card"><b>방 코드 ${S.room}</b><p class="mute" style="margin:6px 0 12px">같은 방 폰은 누가 넣든 점수가 모두에게 바로 보여요.</p>
+   <div class="card"><b>실시간 공유</b><p class="mute" style="margin:6px 0 12px">같은 방 폰은 누가 넣든 점수가 모두에게 바로 보여요.</p>
     <button class="btn l s" data-a="share">초대 링크 보내기</button><div style="height:8px"></div><button class="btn l s" data-a="leave" style="color:var(--red)">이 라운드 나가기 (새 라운드)</button></div>`,
   (t,close)=>{if(t.dataset.ed){close();editPlayer(t.dataset.ed);return}
     if(t.dataset.lookv){LOOK.toggle(t.dataset.lookv);close();return}

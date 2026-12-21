@@ -7,10 +7,21 @@ export class Room extends DurableObject {
     super(ctx, env);
     this.sql = ctx.storage.sql;
     this.sql.exec('CREATE TABLE IF NOT EXISTS ops (s INTEGER PRIMARY KEY AUTOINCREMENT, o TEXT NOT NULL, t INTEGER NOT NULL)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)');
+  }
+  // 방 열쇠: 새 방은 처음 들어온 폰(방을 만든 폰)의 열쇠로 잠기고, 그 뒤로는 열쇠(초대 QR·링크에 붙은 것) 없이 못 봄.
+  // 열쇠 없이 이미 기록이 쌓인 예전 방은 그대로 열어 둠 (이미 들어와 있는 폰이 쫓겨나지 않게, 60일 뒤 저절로 지워짐)
+  key() { const r = this.sql.exec("SELECT v FROM meta WHERE k='key'").toArray()[0]; return r ? r.v : null; }
+  gate(u) {
+    const k = u.searchParams.get('k') || '', key = this.key();
+    if (key) return k === key;
+    if (/^[a-z0-9]{8,16}$/.test(k) && this.last() === 0) this.sql.exec("INSERT OR REPLACE INTO meta (k, v) VALUES ('key', ?)", k);
+    return true;
   }
   last() { const r = this.sql.exec('SELECT MAX(s) AS m FROM ops').toArray()[0]; return (r && r.m) || 0; }
   async fetch(req) {
     const u = new URL(req.url);
+    if (!this.gate(u)) return Response.json({ error: 'key' }, { status: 403 });
     if (req.headers.get('Upgrade') === 'websocket') {
       const pair = new WebSocketPair();
       this.ctx.acceptWebSocket(pair[1]);

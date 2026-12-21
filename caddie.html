@@ -85,7 +85,7 @@ function vidThumb(f){return new Promise(res=>{const v=document.createElement('vi
 function up(blob,ct,meta,onp){return new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('POST',`${API}/api/r/${rk()}/media`);x.setRequestHeader('Content-Type',ct);x.setRequestHeader('X-Meta',encodeURIComponent(JSON.stringify(meta)));
   x.upload.onprogress=e=>{if(e.lengthComputable&&onp)onp(e.loaded/e.total)};x.onload=()=>{try{const j=JSON.parse(x.responseText);if(x.status===200&&j.ok)res(j.item);else rej(j.error||x.status)}catch(e){rej(x.status)}};x.onerror=()=>rej('net');x.send(blob)})}
 // 올린 걸 손님 폰에 바로 알림 (방 기록에는 사진 알림만 넣고 점수는 건드리지 않음)
-function tell(it){return fetch(`${API}/api/room/${CUR.room}/ops`,{method:'POST',body:JSON.stringify([{t:'md',it,r:CUR.room,by:'cd'+ME.id,ts:Date.now()}])}).catch(()=>{})}
+function tell(it){return fetch(`${API}/api/room/${CUR.room}/ops?k=${CUR.mk}`,{method:'POST',body:JSON.stringify([{t:'md',it,r:CUR.room,by:'cd'+ME.id,ts:Date.now()}])}).catch(()=>{})}
 async function run(){if(busy)return;busy=true;const who='캐디 '+ME.n,by='cd'+ME.id;
   while(true){const u=UPQ.find(x=>!x.done);if(!u||!CUR)break;
     try{const f=u.f,isV=/^video\//.test(f.type)||/\.(mov|mp4|m4v|webm)$/i.test(f.name);let it;
