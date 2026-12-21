@@ -678,12 +678,23 @@ function parseVoice(txt){const i=S.cur,par=hole(i).par,P=players(),out={};txt=tx
   hits.sort((a,b)=>a.at-b.at);hits.forEach((h,k)=>{const end=k+1<hits.length?hits[k+1].at:txt.length;const v=termVal(txt.slice(h.at+h.len,end),par);if(v)out[h.p.id]=v});
   if(/(모두|전부|다|모두다)\s*파/.test(txt)||/(나머지|남은\s*사람)\s*(다|모두)?\s*파/.test(txt))P.forEach(p=>{if(!out[p.id]&&!sc(p.id,i))out[p.id]=par});
   if(!hits.length&&P.length===1){const v=termVal(txt,par);if(v)out[P[0].id]=v}return out}
-function applyVoice(alts){let best={},needMe=false;for(const a of alts){const r=parseVoice(a);if(r.__needMe){needMe=true;delete r.__needMe}if(Object.keys(r).length>Object.keys(best).length)best=r}
+// 폰 받아쓰기에서 점수 말이 몇 개 나왔는지 (이름 수보다 적게 잡히면 AI 도우미에게 다시 물음)
+const scoreWords=t=>(String(t).match(/홀인원|알바트로스|이글|버디|양파|더블파|트리플|쿼드|더블|보기|파(?=$|\s|야|요|예|에|[,.!?])|\d{1,2}\s*(?:타|개)?(?![0-9])/g)||[]).length;
+async function aiVoice(alts){if(!window.SCAN_OK||!MEDIA_OK)return null;try{const P=players(),r=await fetch(API+'/api/voice',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({alts:alts.slice(0,4),players:P.map(p=>({n:p.n,al:p.al||''})),par:hole(S.cur).par,me:S.meCad?'':myNm()})});if(!r.ok)return null;const j=await r.json();
+  const out={};Object.entries(j.scores||{}).forEach(([n,v])=>{const p=P.find(q=>q.n===n);if(p)out[p.id]=v});return out}catch(e){return null}}
+function applyVoice(alts,noAI){let best={},needMe=false;for(const a of alts){const r=parseVoice(a);if(r.__needMe){needMe=true;delete r.__needMe}if(Object.keys(r).length>Object.keys(best).length)best=r}
   if(needMe&&!Object.keys(best).length&&S&&S.meCad){toast('캐디님은 "박프로 파"처럼 선수 이름으로 말해 주세요');return false}
   if(needMe&&!Object.keys(best).length){toast('"나"가 누구인지 먼저 골라 주세요. 그다음 다시 말하면 돼요');document.querySelectorAll('.sheet').forEach(s0=>s0.remove());whoSheet();return false}
-  const ks=Object.keys(best);if(!ks.length){toast(`"${alts[0]||''}" — 알아듣지 못했어요. 예: "박프로 파, 종프로 버디"`);return false}
-  const i=S.cur;ks.forEach(id=>{emit({t:'s',id,h:i,v:best[id]});scheduleR(id,i,true)});
-  toast(ks.map(id=>`${S.players[id].n} ${lblOf(best[id],hole(i).par)||best[id]}`).join(' · '));render();autoNext(i);return true}
+  let ks=Object.keys(best);
+  // 폰이 덜 알아들은 것 같으면(점수 말 수 > 잡힌 사람 수) AI 도우미에게 한 번 더
+  if(!noAI&&window.SCAN_OK&&ks.length<Math.min(players().length,scoreWords(alts[0]||''))){toast('🤖 다시 알아듣는 중…');const i0=S.cur;
+    aiVoice(alts).then(ai=>{if(!S||S.cur!==i0)return;const m=Object.assign({},ai||{},best);if(Object.keys(m).length>ks.length){putVoice(m,i0)}else if(ks.length)putVoice(best,i0);else toast(`"${alts[0]||''}" — 알아듣지 못했어요. 예: "박프로 파, 종프로 버디"`)});return true}
+  if(!ks.length){toast(`"${alts[0]||''}" — 알아듣지 못했어요. 예: "박프로 파, 종프로 버디"`);return false}
+  putVoice(best,S.cur);return true}
+function putVoice(best,i){const ks=Object.keys(best);if(!ks.length)return;
+  ks.forEach(id=>{emit({t:'s',id,h:i,v:best[id]});scheduleR(id,i,true)});
+  toast(ks.map(id=>`${S.players[id].n} ${lblOf(best[id],hole(i).par)||best[id]}`).join(' · '));render();autoNext(i)}
 function typeVoice(){sheet(`<h2 style="margin-top:12px">🎤 말로 입력</h2><div class="card"><p class="mute" style="margin:0 0 10px">키보드의 <b>마이크(🎤)</b>를 누르고 말하세요. 예: <b>박프로 파, 종프로 버디</b> · 내 점수는 <b>나 파야</b></p>
    <input class="t" id="vtx" placeholder="박프로 파 종프로 버디" autocomplete="off"><div style="height:10px"></div><button class="btn o" data-a="vok">입력</button></div>`,
   (t,close,box)=>{if(t.dataset.a==='vok'){const v=box.querySelector('#vtx').value.trim();if(v&&applyVoice([v]))close()}});

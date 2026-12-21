@@ -93,6 +93,7 @@ export default {
       if (p[1] === 'me') return me(req, env, p, h);
       if (p[1] === 'tts') return tts(req, env, h);
       if (p[1] === 'scan') return scan(req, env, h);
+      if (p[1] === 'voice') return voice(req, env, h);
       // 실시간 방: /api/room/<6자리>/ops (GET ?since=, POST)  ·  /api/room/<6자리>/ws (WebSocket)
       if (p[1] === 'room') {
         if (!/^\d{6}$/.test(p[2] || '')) return J(h, { error: 'bad room' }, 400);
@@ -376,4 +377,35 @@ async function scan(req, env, h) {
   const val = (c, i) => { if (/^[●○◯]$/.test(c)) return parOf(i) + (c === '●' ? 0 : 0); const t = c.replace(/[^0-9+\-]/g, ''); if (!/^[+-]?\d+$/.test(t)) return 0; const v = rel ? parOf(i) + parseInt(t, 10) : parseInt(t, 10); return v >= 1 && v <= 15 ? v : 0 };
   const players = rows.map(r => ({ name: r.name, scores: r.cells.map(val) })).filter(p => p.scores.some(v => v));
   return J(h, { ok: true, players, note: clip(String(j.note || ''), 120) });
+}
+
+// ---------- 말로 입력 도우미: 폰이 못 알아들은 문장을 AI가 선수 이름에 맞춰 풀어 줌 ----------
+async function voice(req, env, h) {
+  if (!env.AI) return J(h, { error: 'off' }, 503);
+  if (req.method !== 'POST') return J(h, { error: 'post only' }, 405);
+  const o = req.headers.get('Origin') || '';
+  if (!(env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).includes(o)) return J(h, { error: 'origin' }, 403);
+  let b = {}; try { b = await req.json() } catch (e) {}
+  const alts = (Array.isArray(b.alts) ? b.alts : [b.text]).map(x => clip(String(x || ''), 200)).filter(Boolean).slice(0, 4);
+  const pl = (Array.isArray(b.players) ? b.players : []).slice(0, 8).map(p => ({ n: clip(String(p.n || ''), 16), al: clip(String(p.al || ''), 40) }));
+  const par = Math.max(3, Math.min(6, +b.par || 4)), me = clip(String(b.me || ''), 16);
+  if (!alts.length || !pl.length) return J(h, { error: 'empty' }, 400);
+  const day = 'voicen:' + new Date().toISOString().slice(0, 10), n = +(await env.MEDIA.get(day) || 0);
+  if (n >= (+env.VOICE_DAY_MAX || 3000)) return J(h, { error: 'limit' }, 429);
+  await env.MEDIA.put(day, String(n + 1), { expirationTtl: 172800 });
+  const prompt = `골프 라운드 중 한국어 음성 인식 결과다. 받아쓰기가 틀렸을 수 있다(비슷한 발음, 띄어쓰기, 호칭 오인식).
+이 홀은 파${par}. 선수 명단: ${pl.map(p => p.n + (p.al ? '(부르는 이름: ' + p.al + ')' : '')).join(', ')}.${me ? ` "나/저/내가"는 ${me}.` : ''}
+받아쓰기 후보(앞이 가장 그럴듯함):
+${alts.map((a, i) => (i + 1) + '. ' + a).join('\n')}
+누가 몇 타인지 선수 명단의 이름으로 풀어라. 버디=파-1, 파=파, 보기=파+1, 더블=파+2, 트리플=파+3, 이글=파-2, 양파=파×2, 숫자는 타수.
+"나머지 파/모두 파"는 말하지 않은 선수에게 파. 확실하지 않은 선수는 빼라. 명단에 없는 이름은 만들지 마라.
+JSON만 출력: {"scores":{"선수이름":타수}}`;
+  let out;
+  try { out = await env.AI.run(env.VOICE_MODEL || '@cf/meta/llama-3.3-70b-instruct-fp8-fast', { messages: [{ role: 'user', content: prompt }], max_tokens: 200, temperature: 0 }) }
+  catch (e) { return J(h, { error: 'ai' }, 502) }
+  const txt = typeof out === 'string' ? out : (out.response && typeof out.response === 'object' ? JSON.stringify(out.response) : (out.response || ''));
+  const m = String(txt).match(/\{[\s\S]*\}/); let j = null; try { j = JSON.parse(m ? m[0] : txt) } catch (e) {}
+  const sc = {}; const names = new Set(pl.map(p => p.n));
+  if (j && j.scores && typeof j.scores === 'object') for (const [k, v] of Object.entries(j.scores)) { const x = Math.round(+v); if (names.has(k) && x >= 1 && x <= 15) sc[k] = x }
+  return J(h, { ok: true, scores: sc });
 }
