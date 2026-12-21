@@ -1,1 +1,9 @@
-{"id": "r6958482", "status": "claimed", "pc": "CLOUD-122114", "ts": 1797831699}
+{
+ "id": "r6958482",
+ "status": "ok",
+ "pc": "CLOUD-122114",
+ "ts": 1797831822,
+ "filled": 17,
+ "added": 0,
+ "note": "GolfPass·golfingrecord 화이트가 17홀에서 1yd 안으로 일치, 공식 홀 안내(1번 324m, 6번 403m)와도 맞음. 15번은 398/368yd 로 달라 0"
+}
