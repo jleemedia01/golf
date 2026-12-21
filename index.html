@@ -277,9 +277,12 @@ const unlock=()=>{const c=ac();if(!c)return;try{const b=c.createBuffer(1,1,22050
 ['touchend','click'].forEach(ev=>document.addEventListener(ev,unlock,true));
 const BUF=new Map();
 function clip(vo,id){const k=vo+'/'+id;if(!BUF.has(k))BUF.set(k,fetch(`${AB}audio/${vo}/${id}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((res,rej)=>ac().decodeAudioData(a,res,rej))).catch(e=>{BUF.delete(k);throw e}));return BUF.get(k)}
+// 미리 녹음한 클립이 없는 문장은 서버가 타입캐스트로 만들어 준다 (한 번 만든 문장은 저장해 두고 재사용)
+function ttsClip(vo,text){const k='tts/'+vo+'/'+text;if(!BUF.has(k))BUF.set(k,fetch(API+'/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({vo,text})}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((res,rej)=>ac().decodeAudioData(a,res,rej))).catch(e=>{BUF.delete(k);throw e}));return BUF.get(k)}
 let VQ=Promise.resolve(),curSrc=[];
 function speak(ids,text,vo){if(!C.sound||vo==='off')return;vo=vo||'hyelee';ids=ids.filter(Boolean);const Cs=CLIPS[vo];
   VQ=VQ.then(()=>new Promise(done=>{const fin=()=>setTimeout(done,150);
+    if((!Cs||!ids.length||!ids.every(i=>Cs.has(i)))&&text&&window.TTS_OK&&ac()){ttsClip(vo,text).then(b=>{const c=ac(),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(c.currentTime+.05);curSrc.push(s);setTimeout(fin,b.duration*1000+120)}).catch(()=>{try{const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,6000)}catch(_){fin()}});return}
     if(!Cs||!ids.length||!ids.every(i=>Cs.has(i))||!ac()){try{const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,6000)}catch(_){fin()}return}
     Promise.all(ids.map(i=>clip(vo,i))).then(bufs=>{const c=ac();let t=c.currentTime+.05;bufs.forEach(b=>{const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(t);t+=b.duration+.12;curSrc.push(s)});setTimeout(fin,(t-c.currentTime)*1000)}).catch(fin)}))}
 function hush(){curSrc.forEach(s=>{try{s.stop()}catch(_){}});curSrc=[];try{speechSynthesis.cancel()}catch(_){}VQ=Promise.resolve()}
@@ -416,7 +419,7 @@ function onRemote(o){scheduleR(o.id,o.h,false);if(C.follow&&o.h>S.cur&&holeDone(
 
 // ---------- 사진·영상 공유 (골프콩 서버: Cloudflare Worker + KV) ----------
 const API=(()=>{try{return localStorage.getItem('gk-api')}catch(e){}})()||'https://golfkong-api.jleemedia01.workers.dev';
-let MEDIA_OK=false;fetch(API+'/',{cache:'no-store'}).then(r=>r.ok&&r.json()).then(j=>{if(j&&j.name==='golfkong-api'){MEDIA_OK=true;window.LOGIN_OK=!!j.login;if(j.login&&!S)render();if(j.rooms&&!SRV){SRV=true;if(S){live();pull(!S.seq);flush()}}if(S){mediaSync();render()}}}).catch(()=>{});
+let MEDIA_OK=false;fetch(API+'/',{cache:'no-store'}).then(r=>r.ok&&r.json()).then(j=>{if(j&&j.name==='golfkong-api'){MEDIA_OK=true;window.LOGIN_OK=!!j.login;window.TTS_OK=!!j.tts;if(j.login&&!S)render();if(j.rooms&&!SRV){SRV=true;if(S){live();pull(!S.seq);flush()}}if(S){mediaSync();render()}}}).catch(()=>{});
 const mkRand=()=>{const a='abcdefghijkmnpqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(10));return [...b].map(x=>a[x%32]).join('')};
 function newMK(){S.mk=S.mk||mkRand();S.mkTs=S.mkTs||now();return S.mk}
 function setMK(mk,ts){if(!/^[a-z0-9]{8,16}$/.test(mk||'')||!S)return;if(!S.mk||(ts&&ts<(S.mkTs||9e15))){const ch=S.mk!==mk;S.mk=mk;S.mkTs=ts||S.mkTs;if(ch&&MEDIA_OK)setTimeout(mediaSync,500)}}

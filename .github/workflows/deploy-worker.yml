@@ -36,6 +36,11 @@ jobs:
           printf '\n[[kv_namespaces]]\nbinding = "MEDIA"\nid = "%s"\n' "$id" >> wrangler.toml
       - name: 배포
         run: npx -y wrangler@3 deploy
+      - name: 타입캐스트 음성 키
+        env:
+          TC: ${{ secrets.TYPECAST_API_KEY }}
+        run: |
+          if [ -n "$TC" ]; then printf '%s' "$TC" | npx -y wrangler@3 secret put TYPECAST_API_KEY; else echo "::warning::TYPECAST_API_KEY 없음"; fi
       - name: 카카오 로그인 시크릿
         env:
           KAKAO_SECRET: ${{ secrets.KAKAO_CLIENT_SECRET }}

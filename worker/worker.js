@@ -76,10 +76,11 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
     const u = new URL(req.url), p = u.pathname.split('/').filter(Boolean);
     try {
-      if (p[0] !== 'api') return J(h, { ok: true, name: 'golfkong-api', rooms: true, login: !!(env.KAKAO_REST && env.KAKAO_SECRET) });
+      if (p[0] !== 'api') return J(h, { ok: true, name: 'golfkong-api', rooms: true, tts: !!env.TYPECAST_API_KEY, login: !!(env.KAKAO_REST && env.KAKAO_SECRET) });
       // 카카오 로그인 (선택): 기록을 계정에 보관. 방 참가에는 필요 없음
       if (p[1] === 'kakao') return kakao(req, env, u, p, h);
       if (p[1] === 'me') return me(req, env, p, h);
+      if (p[1] === 'tts') return tts(req, env, h);
       // 실시간 방: /api/room/<6자리>/ops (GET ?since=, POST)  ·  /api/room/<6자리>/ws (WebSocket)
       if (p[1] === 'room') {
         if (!/^\d{6}$/.test(p[2] || '')) return J(h, { error: 'bad room' }, 400);
@@ -224,4 +225,31 @@ async function me(req, env, p, h) {
   // 기록 삭제(탈퇴): 서버에 보관한 기록과 로그인을 지운다
   if (!p[2] && req.method === 'DELETE') { await Promise.all([env.MEDIA.delete('h:' + w.uid), env.MEDIA.delete('s:' + w.tok)]); return J(h, { ok: true }) }
   return J(h, { error: 'not found' }, 404);
+}
+
+// ---------- 타입캐스트 음성 (미리 녹음해 둔 클립이 없는 문장: 거리·이름이 들어간 안내 등) ----------
+const VOICES = { hyelee: 'tc_62e8f21e979b3860fe2f6a24', heesu: 'tc_6afe5f98176d7a1ba4cde0d0' };
+async function tts(req, env, h) {
+  if (!env.TYPECAST_API_KEY) return J(h, { error: 'tts off' }, 503);
+  if (req.method !== 'POST') return J(h, { error: 'post only' }, 405);
+  const o = req.headers.get('Origin') || '';
+  if (!(env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).includes(o)) return J(h, { error: 'origin' }, 403);
+  let b = {}; try { b = await req.json() } catch (e) {}
+  const text = clip(String(b.text || '').replace(/\s+/g, ' ').trim(), 160), vo = VOICES[b.vo] ? b.vo : 'hyelee';
+  if (!text) return J(h, { error: 'empty' }, 400);
+  const dg = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(vo + '|' + text));
+  const key = 'tts:' + [...new Uint8Array(dg)].map(x => x.toString(16).padStart(2, '0')).join('');
+  const hit = await env.MEDIA.get(key, { type: 'arrayBuffer', cacheTtl: 86400 });
+  const aud = { ...h, 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=2592000' };
+  if (hit) return new Response(hit, { headers: aud });
+  // 하루 새로 만드는 횟수 제한 (크레딧 보호)
+  const day = 'ttsn:' + new Date().toISOString().slice(0, 10), n = +(await env.MEDIA.get(day) || 0);
+  if (n >= (+env.TTS_DAY_MAX || 1500)) return J(h, { error: 'limit' }, 429);
+  await env.MEDIA.put(day, String(n + 1), { expirationTtl: 172800 });
+  const r = await fetch('https://api.typecast.ai/v1/text-to-speech', { method: 'POST', headers: { 'X-API-KEY': env.TYPECAST_API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ voice_id: VOICES[vo], text, model: 'ssfm-v30', language: 'kor', prompt: { emotion_type: 'preset', emotion_preset: 'normal', emotion_intensity: 1 }, output: { audio_format: 'mp3', audio_tempo: 1, target_lufs: -14 } }) });
+  if (!r.ok) return J(h, { error: 'typecast ' + r.status }, 502);
+  const buf = await r.arrayBuffer();
+  await env.MEDIA.put(key, buf, { expirationTtl: 60 * 60 * 24 * 90 });
+  return new Response(buf, { headers: aud });
 }
