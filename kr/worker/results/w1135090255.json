@@ -1,9 +1,9 @@
 {
  "id": "w1135090255",
  "status": "review",
- "pc": "CLOUD-122015",
- "note": "재확인(같은 실행): GolfPass 조합 카드만 있고 9홀 코스별 파 구분 불가",
- "at": "2026-12-20T15:23:27",
- "round": 2,
- "ts": 1797747808
+ "pc": "JLEE",
+ "note": "6홀 코스 4개(V,A,B,C) 24홀이라 9/18홀 형식에 못 넣음. 공식 luna-x.cc 는 HTTP 456 차단. hillskycc.com/main/site/course/index.do, index2~4.do 에 홀별 파와 m 거리 있음(루나엑스 로고 병기)",
+ "at": "2026-12-21T11:37:56",
+ "round": 3,
+ "ts": 1797820676
 }
