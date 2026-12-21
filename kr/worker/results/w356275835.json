@@ -1,9 +1,10 @@
 {
  "id": "w356275835",
- "status": "review",
- "pc": "CLOUD-122010",
- "note": "오산 미공군기지 골프장. golfingrecord(https://www.golfingrecord.com/golf-scorecard/2e9cacd5-2c31-511f-1109-61cf5455873d)는 폐장 표시·레드티만, Hole19 'Osan Golf Club'은 4·5번 홀 파가 달라 같은 곳인지 불확실. 51fss.com 열람 불가",
- "at": "2026-12-20T10:19:38",
- "round": 2,
- "ts": 1797729578
+ "status": "ok",
+ "pc": "JLEE",
+ "note": "공식 페이지의 스코어카드 PDF(2024/05 게시). 단위 표기는 없으나 미군 시설 카드라 야드로 판단. 전반 화이트 합계 표기가 홀 합과 9 다름",
+ "at": "2026-12-21T10:54:30",
+ "round": 3,
+ "ts": 1797818071,
+ "holes": 18
 }
