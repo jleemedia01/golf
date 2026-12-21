@@ -338,6 +338,11 @@ def region_of(c):
     if not sgg and t.get('addr:city'): sgg = t['addr:city']
     return sido, sgg
 
+def site_url(u):  # 홈페이지 주소: http(s) 만
+    u = (u or '').strip().split(';')[0].strip()
+    if u and '://' not in u: u = 'http://' + u
+    return u if re.match(r'https?://[^\s"\'<>]+$', u) else None
+
 def hole_rec(no, f=None, par=None, m=None, hc=None, msrc=None, yd=None):
     h = {'no': no, 'par': par, 'm': m, 'mSrc': msrc, 'hc': hc}
     if yd: h['yd'] = yd
@@ -426,7 +431,8 @@ for c in courses:
            'lat': c['c'][0], 'lon': c['c'][1],
            'holes': int(tag_holes) if tag_holes else (man or {}).get('holesTotal') or (nh if nh >= 9 else None),
            'mapped': nh, 'complete': complete, 'web': bool(man),
-           'website': t.get('website') or t.get('contact:website') or None}
+           'website': site_url((man or {}).get('website') or t.get('website') or t.get('contact:website')),
+           'par': any(len(sc['holes']) >= 9 and all(h['par'] for h in sc['holes']) for sc in subs)}  # 파만 있어도 라운드 가능
     index.append(rec)
     if subs:
         out = dict(rec)
@@ -446,7 +452,7 @@ for d in manual:
     nh = sum(len(x['holes']) for x in subs)
     rec = {'slug': slug, 'osm': None, 'name': d['name'], 'nameEn': None, 'sido': d.get('sido', ''), 'sgg': d.get('sgg', ''),
            'lat': d.get('lat'), 'lon': d.get('lon'), 'holes': d.get('holesTotal') or nh, 'mapped': nh, 'complete': True, 'web': True,
-           'website': d.get('website')}
+           'website': site_url(d.get('website')), 'par': True}
     index.append(rec)
     out = dict(rec); out['courses'] = subs; out['sources'] = d.get('sources', [])
     out['note'] = '공략(strategy)은 파·거리 같은 사실 정보만으로 자동 작성한 것이며 골프장 공식 공략이 아닙니다.'

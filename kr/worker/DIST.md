@@ -10,6 +10,7 @@
    - 골프장 사이트는 셸에서 안 열린다. WebFetch(또는 웹페이지 읽기 도구)와, 있으면 클라우드 브라우저를 쓴다. 여러 골프장을 한 번에 같이 연다.
 3. 아래 '넣어도 되는 경우'면 `kr/worker/tmp/<id>.dist.json` 을 만들어 `python3 kr/worker/dist.py submit PC <id> kr/worker/tmp/<id>.dist.json`
 4. 아니면 `python3 kr/worker/dist.py skip PC <id> "이유와 확인한 주소"`. 한 곳에 10분 넘게 쓰지 않는다.
+5. claim 에서 `website` 가 비어 있던 골프장의 **공식 홈페이지**를 찾았으면(직접 열어 이름·지역이 맞는지 확인) `python3 kr/worker/dist.py site PC <id> 주소` 로 적는다. 앱의 홈페이지 링크에 쓴다. 거리를 못 찾아도 적는다.
 
 ## 넣어도 되는 경우 (하나라도 맞으면)
 - 공식 홈페이지에 레귤러(화이트) 티의 홀별 거리가 있고 단위(m/yd)가 분명하다.

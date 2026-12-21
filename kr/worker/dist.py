@@ -3,6 +3,7 @@
 #   python3 kr/worker/dist.py claim PC이름 [개수]        다음 골프장 맡기 (이미 있는 파·출처·메모도 보여 줌)
 #   python3 kr/worker/dist.py submit PC이름 ID 파일.json  검사 → 거리만 넣고 올리기 (파·핸디캡은 바꾸지 않음)
 #   python3 kr/worker/dist.py skip PC이름 ID "이유"       거리를 확인 못 함
+#   python3 kr/worker/dist.py site PC이름 ID URL        공식 홈페이지 주소 기록
 #   python3 kr/worker/dist.py status                     진행 상황
 import sys, os, json, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -91,10 +92,18 @@ def skip(pc, i, note):
     if w.push(f'kr dist {pc}: {i} 거리 확인 못 함', [sp(i)]): print('DONE')
     else: reset(); print('PUSH-FAIL  다시 skip 하세요')
 
+def site(pc, i, url):  # 공식 홈페이지 주소만 기록 (앱의 홈페이지 링크)
+    if not url.startswith(('http://', 'https://')) or any(x in url for x in ('hole19', 'golfpass', '18birdies', 'golfingrecord', 'papahun', 'naver.', 'kakao', 'tistory')): print('FAIL  공식 홈페이지 주소(http...)만'); return
+    w.sync(); M = manual()
+    if i not in M: print('ERROR 홀 정보 파일이 없는 ID', i); return
+    mp, d = M[i]; d['website'] = url; wj(mp, d)
+    if w.push(f'kr dist {pc}: {d["name"]} 홈페이지', [mp]): print('DONE')
+    else: reset(); print('PUSH-FAIL  다시 하세요')
+
 def status():
     w.sync(); _, _, q = queue(); S = [rj(os.path.join(D, f)) or {} for f in os.listdir(D) if f.endswith('.json')]
     print(f'남음 {len(q)}곳 · 채움 {sum(s.get("status") == "ok" for s in S)}곳 · 확인 못 함 {sum(s.get("status") == "skip" for s in S)}곳')
 
 if __name__ == '__main__':
-    a = sys.argv[1:]; f = {'claim': claim, 'submit': submit, 'skip': skip, 'status': status}.get(a[0] if a else '')
+    a = sys.argv[1:]; f = {'claim': claim, 'submit': submit, 'skip': skip, 'site': site, 'status': status}.get(a[0] if a else '')
     f(*a[1:]) if f else print('사용법은 파일 맨 위를 보세요')
