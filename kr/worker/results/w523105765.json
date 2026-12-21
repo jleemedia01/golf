@@ -1,9 +1,10 @@
 {
  "id": "w523105765",
- "status": "review",
- "pc": "CLOUD-122015",
- "note": "재확인(같은 실행): 공식 사이트 열리지 않음. GolfPass Mountain/Lake 카드와 Hole19 Lake 파 7개 홀 다름, Valley 자료 없음",
- "at": "2026-12-20T15:23:26",
- "round": 2,
- "ts": 1797747806
+ "status": "ok",
+ "pc": "JLEE",
+ "note": "공식 홈페이지 코스제원 표, 핸디캡 표기 없음",
+ "at": "2026-12-21T11:06:37",
+ "round": 3,
+ "ts": 1797818798,
+ "holes": 27
 }
