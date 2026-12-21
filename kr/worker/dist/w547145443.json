@@ -1,1 +1,7 @@
-{"id": "w547145443", "status": "claimed", "pc": "JLEE", "ts": 1797836478}
+{
+ "id": "w547145443",
+ "status": "skip",
+ "pc": "JLEE",
+ "ts": 1797836822,
+ "note": "공식(maronnewday.com/html/course01~03.asp)은 티 표기 없는 거리 합계 6530m = 백티(GolfPass 화이트 5569m, 블랙 6530m). Golfify 'White' 7141yd 도 같은 백티 값. 화이트 홀별 거리 없음"
+}
