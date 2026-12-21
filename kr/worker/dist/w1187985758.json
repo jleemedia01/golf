@@ -1,7 +1,1 @@
-{
- "id": "w1187985758",
- "status": "skip",
- "pc": "CLOUD-122114",
- "ts": 1797832528,
- "note": "티별·홀별 거리 자료 없음(Hole19 한 티만, 단위 충돌). 후기 글들(clien, goodfinanceinfo)에는 거리 없음"
-}
+{"id": "w1187985758", "status": "claimed", "pc": "JLEE", "ts": 1797832921}
