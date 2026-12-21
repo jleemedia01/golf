@@ -1,1 +1,7 @@
-{"id": "w621557551", "status": "claimed", "pc": "CLOUD-122114", "ts": 1797830373}
+{
+ "id": "w621557551",
+ "status": "skip",
+ "pc": "CLOUD-122114",
+ "ts": 1797830522,
+ "note": "춘향 화이트 홀별 거리 없음(Hole19 는 백티만). 몽룡 홀별 파 자료 없음. 공식 https://www.sangnokresort.co.kr/M060601 은 코스 총거리(각 3222m)만, 공략도 https://www.sangnokresort.co.kr/M060602 는 스크립트로 떠서 클라우드에서 못 읽음 — 회사 PC에서 확인 필요"
+}
