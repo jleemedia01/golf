@@ -5,6 +5,10 @@
 <title>골프콩</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta property="og:title" content="골프콩 · 동반자랑 같이 웃으면서 치는 스코어카드">
+<meta property="og:description" content="QR 한 번이면 동반자 폰에 같은 스코어카드가 실시간으로">
+<meta property="og:image" content="https://jleemedia01.github.io/golf/og.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="골프콩"><meta name="theme-color" content="#1f5a43">
 <style>
@@ -857,7 +861,7 @@ function cardView(){const P=players(),n=NH(),halves=n>9?[[0,9],[9,n]]:[[0,n]];
 // ---------- 시작 ----------
 let HOME=false,KALL=null,NEAR=null;
 // 로고 시안 1~5 (메뉴에서 바꾸기, 주소에 ?logo=3 으로 미리보기)
-const LOGO=()=>{const q=+(new URLSearchParams(location.search).get('logo')||0);return q>=1&&q<=5?q:(C.logo||3)};
+const LOGO=()=>{const q=+(new URLSearchParams(location.search).get('logo')||0);return q>=1&&q<=5?q:(C.logo||1)};
 const logoImg=(cls)=>`<img class="${cls}" src="img/logo/l${LOGO()}.webp" alt="골프콩">`;
 let draft={course:null,base:null,names:['','','',''],q:'',det:null,code:''};
 function startView(){const d=draft;
