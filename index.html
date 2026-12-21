@@ -426,7 +426,7 @@ function onRemote(o){scheduleR(o.id,o.h,false);if(C.follow&&o.h>S.cur&&holeDone(
 
 // ---------- 사진·영상 공유 (골프콩 서버: Cloudflare Worker + KV) ----------
 const API=(()=>{try{return localStorage.getItem('gk-api')}catch(e){}})()||'https://golfkong-api.jleemedia01.workers.dev';
-let MEDIA_OK=false;fetch(API+'/',{cache:'no-store'}).then(r=>r.ok&&r.json()).then(j=>{if(j&&j.name==='golfkong-api'){MEDIA_OK=true;window.LOGIN_OK=!!j.login;window.TTS_OK=!!j.tts;if(j.login&&!S)render();if(j.rooms&&!SRV){SRV=true;if(S){live();pull(!S.seq);flush()}}if(S){mediaSync();render()}}}).catch(()=>{});
+let MEDIA_OK=false;fetch(API+'/',{cache:'no-store'}).then(r=>r.ok&&r.json()).then(j=>{if(j&&j.name==='golfkong-api'){MEDIA_OK=true;window.LOGIN_OK=!!j.login;window.TTS_OK=!!j.tts;window.SCAN_OK=!!j.scan;if(j.login&&!S)render();if(j.rooms&&!SRV){SRV=true;if(S){live();pull(!S.seq);flush()}}if(S){mediaSync();render()}}}).catch(()=>{});
 const mkRand=()=>{const a='abcdefghijkmnpqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(10));return [...b].map(x=>a[x%32]).join('')};
 function newMK(){S.mk=S.mk||mkRand();S.mkTs=S.mkTs||now();return S.mk}
 function setMK(mk,ts){if(!/^[a-z0-9]{8,16}$/.test(mk||'')||!S)return;if(!S.mk||(ts&&ts<(S.mkTs||9e15))){const ch=S.mk!==mk;S.mk=mk;S.mkTs=ts||S.mkTs;if(ch&&MEDIA_OK)setTimeout(mediaSync,500)}}
@@ -1087,6 +1087,31 @@ function ladderPlay(o){const P=(o.pl||[]).filter(id=>S.players[id]).map(id=>Obje
     if(pay.length)toast(pay.map(r=>`${r.p.n} ${r.it}`).join(' · '))};
   requestAnimationFrame(frame)}
 
+// ---------- 📷 스코어 사진으로 넣기: 캐디 태블릿·종이 스코어카드·스크린골프 결과 화면을 찍으면 서버가 읽어서 채움 ----------
+function scanPick(){if(!S||!S.course){toast('라운드를 시작한 뒤 쓸 수 있어요');return}if(!window.SCAN_OK){toast('서버에 연결되면 다시 눌러 주세요');return}
+  const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files&&i.files[0];if(f)scanRun(f)};i.click()}
+async function scanRun(f){const box=sheet(`<h2 style="margin-top:12px">📷 스코어 사진 읽는 중</h2><div class="card"><p class="mute" id="scp" style="margin:0">사진을 보내고 있어요… (10~30초)</p></div>`,()=>{});
+  const say=t=>{const e=box.querySelector('#scp');if(e)e.textContent=t};
+  try{const im=await mLoadImg(f),{b}=await shrink(im,1800,.85);const img=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)});
+    say('점수를 읽고 있어요…');const P=players(),pars=Array.from({length:NH()},(_,k)=>hole(k).par);
+    const r=await fetch(API+'/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({img,names:P.map(p=>p.n),pars})});const j=await r.json().catch(()=>({}));
+    if(!document.body.contains(box))return;box.remove();
+    if(!r.ok||!j.ok||!j.players.length){toast(r.status===429?'오늘 사진 읽기 한도를 넘었어요. 내일 다시 해 주세요':'점수를 읽지 못했어요. 표가 화면에 꽉 차게, 반듯하게 다시 찍어 주세요');return}
+    scanReview(j)}catch(e){if(document.body.contains(box))box.remove();toast('사진을 보내지 못했어요. 신호를 확인해 주세요')}}
+function scanMatch(nm){const P=players(),n=String(nm||'').replace(/\s/g,'');if(!n)return null;
+  return P.find(p=>p.n===nm)||P.find(p=>p.n.replace(/\s/g,'')===n)||P.find(p=>(p.al||'').split(',').map(x=>x.trim()).includes(n))||P.find(p=>p.n.includes(n)||n.includes(p.n))||P.find(p=>p.n[0]===n[0]&&p.n.slice(-1)===n.slice(-1))||null}
+function scanReview(j){const P=players(),N=NH(),used=new Set();
+  const rows=j.players.map(x=>{let p=scanMatch(x.name);if(p&&used.has(p.id))p=null;if(p)used.add(p.id);return{x,pid:p?p.id:''}});
+  const opt=sel=>`<option value="">넣지 않기</option>${P.map(p=>`<option value="${p.id}"${p.id===sel?' selected':''}>${esc(p.n)}</option>`).join('')}`;
+  const box=sheet(`<h2 style="margin-top:12px">📷 이렇게 읽었어요</h2><div class="card" style="overflow-x:auto">
+    <p class="mute" style="margin:0 0 8px;font-size:13px">사진 속 이름을 우리 방 선수와 맞춰 주세요. 틀린 칸은 넣은 뒤 그 홀에서 고치면 돼요.${j.note?'<br>⚠️ '+esc(j.note):''}</p>
+    ${rows.map((r0,k)=>`<div style="margin-bottom:12px"><div class="row" style="gap:8px;align-items:center"><b style="min-width:70px">${esc(r0.x.name||'?')}</b>→<select class="t" data-sr="${k}" style="height:42px;flex:1">${opt(r0.pid)}</select></div>
+      <div style="font-size:13px;margin-top:4px;white-space:nowrap">${r0.x.scores.slice(0,N).map((v,i)=>`<span style="display:inline-block;min-width:22px;text-align:center;padding:2px;border-radius:6px;background:${v?(v<hole(i).par?'#dbeafe':v>hole(i).par?'#fde2e2':'#eef3ee'):'#f3f3f3'}">${v||'·'}</span>`).join('')}</div></div>`).join('')}
+    <button class="btn o" data-a="scok">이대로 점수 넣기</button><div style="height:6px"></div><button class="btn l s" data-a="scre">다시 찍기</button></div>`,
+   (t,close,bx)=>{if(t.dataset.a==='scre'){close();scanPick();return}
+     if(t.dataset.a==='scok'){let n=0;bx.querySelectorAll('[data-sr]').forEach(e=>{const pid=e.value,r0=rows[+e.dataset.sr];if(!pid)return;r0.x.scores.slice(0,N).forEach((v,i)=>{if(v&&sc(pid,i)!==v){emit({t:'s',id:pid,h:i,v});n++}})});
+       close();save();render();toast(n?`✅ ${n}칸을 넣었어요`:'바뀐 점수가 없어요')}});}
+
 // ---------- 화면 ----------
 function render(){const A=$('#app');if(!S||HOME){A.innerHTML=startView();return}
   if(!S.course){A.innerHTML=`<header><div class="wrap"><h1>⛳ 골프콩</h1><span class="sync" id="sync"></span></div></header><div class="wrap"><div class="card" style="text-align:center"><h2>방 ${S.room} 불러오는 중…</h2><p class="mute">동반자가 만든 라운드를 받아오고 있어요.</p><button class="btn l" data-a="leave2">처음 화면으로</button></div></div>`;setStatus();return}
@@ -1121,7 +1146,7 @@ function cardView(){const P=players(),n=NH(),halves=n>9?[[0,9],[9,n]]:[[0,n]];
   +halves.map(([a,b])=>`<div class="card tbl"><table><tr><th></th>${S.course.holes.slice(a,b).map((x,k)=>`<th>${a+k+1}${isBae(a+k)?'<small>🔥</small>':''}</th>`).join('')}<th>계</th></tr>
   <tr><th>파</th>${S.course.holes.slice(a,b).map(x=>`<th>${x.par}</th>`).join('')}<th>${S.course.holes.slice(a,b).reduce((s,x)=>s+x.par,0)}</th></tr>
   ${P.map(p=>{let s=0;const cells=[];for(let i=a;i<b;i++){const v=sc(p.id,i),d=v-hole(i).par;s+=v;cells.push(`<td data-go="${i}"><span class="${v?'k '+KC[kind(v,hole(i).par)]:''}">${v||'·'}</span></td>`)}
-    return `<tr><td class="n">${esc(p.n)}</td>${cells.join('')}<td class="tot">${s||''}</td></tr>`}).join('')}</table></div>`).join('')+netCard()+(window.FUN?FUN.cardBtn()+'<div style="height:8px"></div>':'')+`<button class="btn o" data-a="sharecard" style="margin:4px 0 8px">📸 결과 카드 만들어 단톡방에 공유</button><button class="btn l" data-a="reel" style="margin:0 0 8px">🎬 쇼츠 영상 만들기 (세로 영상)</button>${MEDIA_OK&&S.mk&&Object.keys(S.media||{}).length?`<button class="btn l" data-a="msave" style="margin:0 0 8px">📥 방 앨범 사진·영상 모두 저장 (${Object.keys(S.media||{}).length}개)</button>`:''}${MEDIA_OK&&S.mk?`<button class="btn l" data-a="album" style="margin:0 0 16px">🖼️ 라운드 앨범 (사진·영상·스코어) 공유</button>`:''}`}
+    return `<tr><td class="n">${esc(p.n)}</td>${cells.join('')}<td class="tot">${s||''}</td></tr>`}).join('')}</table></div>`).join('')+netCard()+(window.FUN?FUN.cardBtn()+'<div style="height:8px"></div>':'')+`<button class="btn o" data-a="sharecard" style="margin:4px 0 8px">📸 결과 카드 만들어 단톡방에 공유</button><button class="btn l" data-a="scan" style="margin:0 0 8px">📷 스코어 사진으로 넣기 (캐디 태블릿·스크린 결과)</button><button class="btn l" data-a="reel" style="margin:0 0 8px">🎬 쇼츠 영상 만들기 (세로 영상)</button>${MEDIA_OK&&S.mk&&Object.keys(S.media||{}).length?`<button class="btn l" data-a="msave" style="margin:0 0 8px">📥 방 앨범 사진·영상 모두 저장 (${Object.keys(S.media||{}).length}개)</button>`:''}${MEDIA_OK&&S.mk?`<button class="btn l" data-a="album" style="margin:0 0 16px">🖼️ 라운드 앨범 (사진·영상·스코어) 공유</button>`:''}`}
 
 // ---------- 시작 ----------
 let HOME=false,KALL=null,NEAR=null;
@@ -1220,7 +1245,7 @@ function menu(){const P=players();
    <div class="card"><b>선수</b> <span class="mute" style="font-size:13px">얼굴을 누르면 캐릭터·목소리를 바꿔요</span>${P.map(p=>`<button class="it2" data-ed="${p.id}">${avatar(p,'happy','av sm')}<b>${esc(p.n)}</b><span class="mute">${(VOS.find(v=>v[0]===(p.vo||'hyelee'))||[])[1]||''} ›</span></button>`).join('')}
     <div class="row" style="margin-top:8px"><input class="t" id="np" placeholder="선수 추가" aria-label="새 선수 이름"><button class="btn s" style="width:80px;height:50px" data-a="padd">추가</button></div></div>
    <div class="card">${[['sound','이 폰에서 리액션·레프리 소리 켜기'],['remote','다른 폰이 넣은 점수도 소리 내기'],['ref','레프리 (홀 위너·배판 안내)'],['follow','다른 폰이 다음 홀을 넣으면 따라가기'],['auto','모두 입력하면 자동으로 다음 홀'],['fun','🎲 홀 미션·이모지 던지기'],['gps','그린까지 거리 (GPS)'],['caddie','음성 캐디 — 홀마다 파·거리 안내, 그린 도착·다음 티 자동']].map(([k,t])=>`<label class="tg"><input type="checkbox" data-cf="${k}" ${C[k]?'checked':''}><span>${t}</span></label>`).join('')}</div>
-   <div class="card"><button class="btn o" data-a="ladder">☕ 그늘집 사다리타기</button><div style="height:8px"></div><a class="btn l" href="about.html" style="text-decoration:none">📖 골프콩 소개·사용법</a></div>
+   <div class="card"><button class="btn o" data-a="mscan">📷 스코어 사진으로 넣기</button><div style="height:8px"></div><button class="btn o" data-a="ladder">☕ 그늘집 사다리타기</button><div style="height:8px"></div><a class="btn l" href="about.html" style="text-decoration:none">📖 골프콩 소개·사용법</a></div>
    <div class="card"><b>로고 시안</b><div class="cgrid" style="margin-top:8px;grid-template-columns:repeat(5,1fr)">${[1,2,3,4,5].map(k=>`<button data-logo="${k}" class="${LOGO()===k?'on':''}"><img src="img/logo/l${k}.webp" alt="시안 ${k}" style="object-fit:contain;border-radius:0"><span>시안 ${k}</span></button>`).join('')}</div></div>
    <div class="card"><b>캐디 레프리</b> <span class="mute" style="font-size:13px">위너·배판 안내할 때 나오는 캐디</span><div class="cgrid" style="margin-top:8px">${[5,1,2,3,4].map(k=>`<button data-cad="${k}" class="${(C.caddy||5)===k?'on':''}"><img src="${k===5?'img/caddy/k_happy.webp':'img/caddy/c'+k+'_happy.webp'}" alt="캐디 ${k}"><span>${k===5?'표정 캐디':'캐디 '+k}</span></button>`).join('')}</div></div>
    ${S.course&&siteLinks(S.course.key)?`<div class="card"><b>${esc(S.course.name)}</b>${siteLinks(S.course.key)}</div>`:''}
@@ -1232,6 +1257,7 @@ function menu(){const P=players();
     if(t.dataset.a==='padd'){const n=document.querySelector('#np').value.trim();if(n){const k=players().length;emit({t:'p',id:pid(),n,o:k,c:DEFCH(k),vo:'hyelee'});close();menu()}}
     if(t.dataset.a==='share')share();
     if(t.dataset.a==='ladder'){close();ladderSetup();return}
+    if(t.dataset.a==='mscan'){close();scanPick();return}
     if(t.dataset.a==='unstash'){document.querySelectorAll('.sheet').forEach(x=>x.remove());if(!unstash())toast('돌아갈 라운드를 찾지 못했어요');return}
     if(t.dataset.a==='leave'&&confirm('이 폰에서 라운드를 나갈까요? 기록은 다른 폰에 그대로 남아요.')){if(es)es.close();S=null;localStorage.removeItem(KEY);outbox=[];save();history.replaceState(null,'',location.pathname);close()}
     
@@ -1260,6 +1286,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   if(a==='h18'){draft.course=draft.free?freeCourse(draft.free,18):twice(draft.base);render();return}
   if(a==='rechoose'){draft.free=null;draft.course=null;draft.det=null;render();return}
   if(a==='demo'){demoRound();return}
+  if(a==='scan'){scanPick();return}
   if(a==='kdel'){kLogout(true);return}
   if(a==='klogout'){if(confirm('로그아웃할까요? 이 폰의 기록은 남아요.'))kLogout(false);return}
   if(a==='addname'){draft.names.push('');render();return}

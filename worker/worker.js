@@ -87,11 +87,12 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
     const u = new URL(req.url), p = u.pathname.split('/').filter(Boolean);
     try {
-      if (p[0] !== 'api') return J(h, { ok: true, name: 'golfkong-api', rooms: true, keep: Math.max(2, Math.min(3650, +env.KEEP_DAYS || 60)), tts: !!env.TYPECAST_API_KEY, login: !!(env.KAKAO_REST && env.KAKAO_SECRET) });
+      if (p[0] !== 'api') return J(h, { ok: true, name: 'golfkong-api', rooms: true, keep: Math.max(2, Math.min(3650, +env.KEEP_DAYS || 60)), tts: !!env.TYPECAST_API_KEY, scan: !!env.AI, login: !!(env.KAKAO_REST && env.KAKAO_SECRET) });
       // 카카오 로그인 (선택): 기록을 계정에 보관. 방 참가에는 필요 없음
       if (p[1] === 'kakao') return kakao(req, env, u, p, h);
       if (p[1] === 'me') return me(req, env, p, h);
       if (p[1] === 'tts') return tts(req, env, h);
+      if (p[1] === 'scan') return scan(req, env, h);
       // 실시간 방: /api/room/<6자리>/ops (GET ?since=, POST)  ·  /api/room/<6자리>/ws (WebSocket)
       if (p[1] === 'room') {
         if (!/^\d{6}$/.test(p[2] || '')) return J(h, { error: 'bad room' }, 400);
@@ -334,4 +335,39 @@ async function tts(req, env, h) {
   const buf = await r.arrayBuffer();
   await env.MEDIA.put(key, buf, { expirationTtl: 60 * 60 * 24 * 90 });
   return new Response(buf, { headers: aud });
+}
+
+// ---------- 스코어 사진 읽기: 캐디 태블릿(스마트스코어 등)·종이 스코어카드·스크린골프 결과 화면 → 선수별 홀 타수 ----------
+async function scan(req, env, h) {
+  if (!env.AI) return J(h, { error: 'scan off' }, 503);
+  if (req.method !== 'POST') return J(h, { error: 'post only' }, 405);
+  const o = req.headers.get('Origin') || '';
+  if (!(env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).includes(o)) return J(h, { error: 'origin' }, 403);
+  let b = {}; try { b = await req.json() } catch (e) {}
+  const img = String(b.img || '');
+  if (!/^data:image\/(jpeg|png|webp);base64,/.test(img) || img.length > 2_800_000) return J(h, { error: 'image' }, 400);
+  const day = 'scann:' + new Date().toISOString().slice(0, 10), n = +(await env.MEDIA.get(day) || 0);
+  if (n >= (+env.SCAN_DAY_MAX || 400)) return J(h, { error: 'limit' }, 429);
+  await env.MEDIA.put(day, String(n + 1), { expirationTtl: 172800 });
+  const names = (Array.isArray(b.names) ? b.names : []).map(x => clip(String(x), 16)).slice(0, 8);
+  const pars = (Array.isArray(b.pars) ? b.pars : []).map(x => +x || 0).slice(0, 36);
+  const prompt = `이 사진은 한국 골프 스코어 화면이다(골프장 캐디 태블릿 스마트스코어 화면, 종이 스코어카드, 또는 스크린골프 결과 화면).
+각 선수의 홀별 타수를 읽어라.
+- 이 방 선수 이름: ${names.join(', ') || '(모름)'} — 사진의 이름과 같은 사람이면 이 이름을 그대로 써라. 닉네임·성만 다를 수 있다.
+- 이 코스의 홀별 파: ${pars.join(',') || '(모름)'}.
+- 화면이 파 기준 상대값(0, 1, -1, +2, ●, ○ 등)으로 보이면 파를 더해 실제 타수로 바꿔라. 이미 타수면 그대로.
+- 전반(OUT)·후반(IN)·합계(TOTAL) 칸은 빼고 홀 칸만. 안 보이거나 빈 홀은 0.
+- 홀 순서는 1번 홀부터. 후반이 10번부터 시작하면 이어서 적어라.
+반드시 JSON만 출력: {"players":[{"name":"이름","scores":[홀1,홀2,...]}],"note":"읽기 어려웠던 점(없으면 빈 문자열)"}`;
+  const model = env.SCAN_MODEL || '@cf/mistralai/mistral-small-3.1-24b-instruct';
+  let out;
+  try {
+    out = await env.AI.run(model, { messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: img } }] }], max_tokens: 1500, temperature: 0 });
+  } catch (e) { return J(h, { error: 'ai', detail: String(e).slice(0, 200) }, 502) }
+  const txt = typeof out === 'string' ? out : (out.response && typeof out.response === 'object' ? JSON.stringify(out.response) : (out.response || (out.choices && out.choices[0] && out.choices[0].message && out.choices[0].message.content) || ''));
+  const m = String(txt).match(/\{[\s\S]*\}/);
+  let j = null; try { j = JSON.parse(m ? m[0] : txt) } catch (e) {}
+  if (!j || !Array.isArray(j.players)) return J(h, { error: 'read', raw: String(txt).slice(0, 400) }, 422);
+  const players = j.players.slice(0, 8).map(p => ({ name: clip(String(p.name || ''), 16), scores: (Array.isArray(p.scores) ? p.scores : []).slice(0, 36).map(v => { v = Math.round(+v || 0); return v >= 1 && v <= 15 ? v : 0 }) })).filter(p => p.scores.some(v => v));
+  return J(h, { ok: true, players, note: clip(String(j.note || ''), 120) });
 }
