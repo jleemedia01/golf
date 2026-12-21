@@ -1,1 +1,7 @@
-{"id": "w253456063", "status": "claimed", "pc": "JLEE", "ts": 1797833541}
+{
+ "id": "w253456063",
+ "status": "skip",
+ "pc": "JLEE",
+ "ts": 1797833842,
+ "note": "누리·마루 미추가: GolfPass 누리 카드는 가람과 같은 거리(복사 오류), Golfify는 마루 파가 GolfPass와 같지만 같은 원자료로 보여 두 곳이 안 됨. 저장 9홀 1개뿐. https://www.golfify.io/courses/o-phel-golf-club-maru https://www.golfify.io/courses/o-phel-golf-club-nuri"
+}
