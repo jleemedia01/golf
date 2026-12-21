@@ -1,1 +1,9 @@
-{"id": "w735355770", "status": "claimed", "pc": "JLEE", "ts": 1797831940}
+{
+ "id": "w735355770",
+ "status": "ok",
+ "pc": "JLEE",
+ "ts": 1797832122,
+ "filled": 9,
+ "added": 0,
+ "note": "공식 코스안내 표의 White 열. 단위 표기 없으나 Back 합 2586m(=2828yd)이 알려진 총 2821과 맞아 m"
+}
