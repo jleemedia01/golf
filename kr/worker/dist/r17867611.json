@@ -1,1 +1,9 @@
-{"id": "r17867611", "status": "claimed", "pc": "JLEE", "ts": 1797824521}
+{
+ "id": "r17867611",
+ "status": "ok",
+ "pc": "JLEE",
+ "ts": 1797824714,
+ "filled": 36,
+ "added": 0,
+ "note": "공식 ipark-golf 코스안내(api.ipark-golf.com/api/v1/courses) whiteTee m, 4코스 파 모두 일치"
+}
