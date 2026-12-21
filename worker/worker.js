@@ -402,7 +402,7 @@ async function voice(req, env, h) {
 JSON만 출력: {"text":"바꾼 문장"}`;
   const VM = { l: '@cf/meta/llama-3.3-70b-instruct-fp8-fast', m: '@cf/mistralai/mistral-small-3.1-24b-instruct' };
   let out;
-  try { out = await env.AI.run(VM[b.m] || env.VOICE_MODEL || VM.l, { messages: [{ role: 'user', content: prompt }], max_tokens: 200, temperature: 0 }) }
+  try { out = await env.AI.run(VM[b.m] || env.VOICE_MODEL || VM.m, { messages: [{ role: 'user', content: prompt }], max_tokens: 200, temperature: 0 }) }
   catch (e) { return J(h, { error: 'ai' }, 502) }
   const txt = typeof out === 'string' ? out : (out.response && typeof out.response === 'object' ? JSON.stringify(out.response) : (out.response || ''));
   const m = String(txt).match(/\{[\s\S]*\}/); let j = null; try { j = JSON.parse(m ? m[0] : txt) } catch (e) {}
