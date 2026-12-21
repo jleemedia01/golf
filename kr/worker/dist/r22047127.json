@@ -1,1 +1,7 @@
-{"id": "r22047127", "status": "claimed", "pc": "JLEE", "ts": 1797824793}
+{
+ "id": "r22047127",
+ "status": "skip",
+ "pc": "JLEE",
+ "ts": 1797824994,
+ "note": "공식 홈페이지는 자동 요청에 406이라 열지 않음. GolfPass 화이트와 GolfAdvisor 화이트가 홀마다 10m 넘게 다름(호주 1번 494 대 478yd, 합계 USA 3194 대 3118yd). Hole19는 블랙티만. https://www.bearsbestcheongnagc.com/ https://www.golfpass.com/courses/38625-bear-s-best-cheongna-golf-club-usa-course/scorecard-and-layout https://golfadvisor.com/courses/38623-bear-s-best-cheongna-golf-club-australia-course/ https://www.hole19golf.com/courses/bear-s-best-golf-club-cheongna"
+}
