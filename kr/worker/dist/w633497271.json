@@ -1,1 +1,7 @@
-{"id": "w633497271", "status": "claimed", "pc": "CLOUD-122114", "ts": 1797830525}
+{
+ "id": "w633497271",
+ "status": "skip",
+ "pc": "CLOUD-122114",
+ "ts": 1797830937,
+ "note": "GolfPass 는 9홀만(Regular 3121yd, 화이트/레드 코스 표기 혼동), Hole19 는 백티만. 공식 https://panaceagc.com/course/course.asp 는 클라우드에서 안 열림 — 회사 PC에서 확인 필요"
+}
