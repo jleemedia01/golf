@@ -372,7 +372,7 @@ async function flush(){if(S&&S.demo){outbox=outbox.filter(o=>o.r!==S.room);retur
   sending=false;setStatus('ok')}
 let lastSnap=0;
 function sendSnap(){if(!S||now()-lastSnap<5000)return;lastSnap=now();const pl={};for(const id in S.players){const{img,...r}=S.players[id];pl[id]=r}
-  const o={t:'snap',d:{course:S.course&&{key:S.course.key,name:S.course.name},courseTs:S.courseTs,players:pl,sc:S.sc,gr:S.gr,mk:S.mk,mkTs:S.mkTs,here:S.here,pars:S.pars,pin:S.pin,...(window.FUN?FUN.snap():{})},r:S.room,by:ME,ts:now()};
+  const o={t:'snap',d:{course:S.course&&{key:S.course.key,name:S.course.name},courseTs:S.courseTs,players:pl,sc:S.sc,mk:S.mk,mkTs:S.mkTs,here:S.here,pars:S.pars,pin:S.pin,...(window.FUN?FUN.snap():{})},r:S.room,by:ME,ts:now()};
   if(JSON.stringify(o).length<3900){outbox.push(o)}
   for(const id in S.players){const p=S.players[id];if(p.img&&!p.del)outbox.push({t:'p',id,n:p.n,o:p.o,c:p.c,vo:p.vo,img:p.img,r:S.room,by:ME,ts:p.ts})}
   save();flush()}
